@@ -1,0 +1,288 @@
+# TASKS.md — the build, task by task
+
+Every piece of the app is specified here **before** the hackathon, so on the day nobody has to design anything.
+To build a task, prompt:
+
+```
+Do task T14 from docs/TASKS.md. Follow CLAUDE.md. Show me a short plan first, then build it.
+```
+
+Each task says who owns it, what it waits on, which files it may touch, **how the code should work**, and when it's done.
+Tasks inside a phase can run in parallel. Bringing a pre-built app is allowed, so aim to finish phases 0–3
+(the MVP + a working APK) **before Thursday**, use the event for phase 4, and Friday morning for phase 5.
+
+```
+Phase 0  T01 scaffold ─┬─ T02 theme ──────────────┐
+                       ├─ T03 types ── T04 mocks ─┤
+Phase 1                ├─ T05 client ── T06 endpoints ── T07 query hooks
+                       ├─ T08 format   T09 sort   T10 ui kit   T11 strings
+Phase 2  (on mocks)    ├─ T12–T15 deposits         T16–T19 loans
+Phase 3                └─ T20 switch to real API + fixes ── T31 installable APK
+Phase 4  T21 calc → T22 calculator   T23 compare store → T24 select UI → T25 compare screen
+         T26 prefs    T27 best-offer badge    T28 More screen
+Phase 5  T29 review sweep    T30 README + demo
+```
+
+Owners: **L** lead · **A** API & data · **D** deposits · **N** loans · **X** design/QA (no Claude).
+Each role's queue and files are in `docs/roles/<role>.md`; progress is in `docs/status/<role>.md`.
+Phase 4 goes to whoever is free once their phase 1–3 work is done: A takes the calculator, D the compare flow, N preferences and the More screen.
+See docs/PLAN.md for who is who.
+
+---
+
+## Phase 0 — foundation (everyone else waits on this, so do it first and fast)
+
+### T01 · Scaffold · L
+- **Files:** whole project skeleton, `app/_layout.tsx`, `app/(tabs)/_layout.tsx`, placeholder screens.
+- **How it works:**
+  - Expo (latest SDK) + TypeScript strict + Expo Router. Install only the libraries in CLAUDE.md §2.
+  - `app/_layout.tsx`: wraps the app in `QueryClientProvider` (one `QueryClient`, `retry: 1`) and the `CompareProvider` placeholder (empty for now, filled in T23). Stack navigator, header hidden for tabs.
+  - `app/(tabs)/_layout.tsx`: 4 tabs, Ionicons: Депозити (`wallet`), Кредити (`cash`), Спореди (`git-compare`), Повеќе (`ellipsis-horizontal`). Tab bar colours from `src/theme` (use temporary values if T02 isn't in yet).
+  - Each tab file only renders `<XScreen />` from `src/features/<x>/`. Placeholder screens show their name.
+  - Create every folder from CLAUDE.md §4. Keep `docs/`, `.claude/skills/` and `CLAUDE.md` as they are.
+  - Add `CLAUDE.local.md` to `.gitignore` (each person's role import, see docs/roles/README.md). Keep `scripts/set-role.js`.
+- **Done when:** `npx expo start` runs, all 4 tabs open on a phone in Expo Go, `tsc` passes, pushed to `main`.
+
+### T02 · Theme tokens · X (lead's AI types it in if X dictates values)
+- **Files:** `src/theme/colors.ts`, `spacing.ts`, `typography.ts`, `index.ts`.
+- **How it works:**
+  - `colors`: `primary` (NBRM navy), `primaryDark`, `accent` (gold), `background`, `surface` (cards), `text`, `textMuted`, `border`, `success` (best offer), `danger` (errors). Values picked from nbrm.mk with a colour picker.
+  - `spacing`: `xs 4, sm 8, md 12, lg 16, xl 24, xxl 32`. `radius`: `sm 6, md 10, lg 16`.
+  - `typography`: `title 22/bold`, `subtitle 17/semibold`, `body 15`, `caption 13`, `rate 28/bold` (the big % on cards).
+  - `index.ts` exports `theme = { colors, spacing, radius, typography }`.
+- **Done when:** values are in and the tab bar uses them.
+
+### T03 · Raw and domain types · A (domain types approved by L)
+- **Waits on:** saved samples in `docs/api-samples/`.
+- **Files:** `src/api/raw-types.ts`, `src/domain/types.ts`.
+- **How it works:**
+  - `raw-types.ts`: one type per endpoint response, field names **copied exactly** from the JSON samples (typos included). Request body types too: `RawDepositRequest`, `RawLoanRequest`.
+  - `domain/types.ts`: the clean types from CLAUDE.md §5 (`Bank`, `Currency`, `RateType`, `LoanType`, `Deposit`, `Loan`), plus:
+    - `DepositFilters = { currencyId?: number; termMonths?: number; rateTypeId?: number; bankIds?: number[] }`
+    - `LoanFilters = { loanTypeId?: number; incomeTypeId?: number; currencyId?: number; rateTypeId?: number; termMonths?: number; bankIds?: number[] }`
+    - `IncomeType = { id: number; name: string }`, and term options as plain `number[]` (months).
+    - `SortKey` per list and `SortOrder = 'asc' | 'desc'`.
+  - The AI lists any raw field it can't map and any domain field with no source. L decides.
+- **Done when:** both files compile, the unmapped-fields list is answered.
+
+### T04 · Mock data · A
+- **Files:** `src/api/mocks/*.json` (copies of the real samples), `src/api/mocks/index.ts`.
+- **How it works:** exports the raw samples, so `endpoints.ts` can return them when `USE_MOCKS` is true. At least 8 deposits and 8 loans with different banks, currencies and terms, so sorting and filtering can be tested.
+- **Done when:** D, N and C can import mock data. Push by 10:45.
+
+---
+
+## Phase 1 — data layer and shared UI
+
+### T05 · API client and config · A
+- **Files:** `src/api/config.ts`, `src/api/client.ts`.
+- **How it works:**
+  - `config.ts`: `BASE_URL = 'https://sporedi.nbrm.mk/to/api/public/'`, `USE_MOCKS = true`, `REQUEST_TIMEOUT_MS = 15000`.
+  - `client.ts`: `postJson<T>(path: string, body: object = {}): Promise<T>`
+    - `fetch(BASE_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body), signal })`.
+    - Timeout with `AbortController`.
+    - Non-2xx → throw `new ApiError(status, message)`. Network error / timeout → `ApiError(0, 'network')`.
+  - `getJson<T>(path: string): Promise<T>`: same, with `method: 'GET'` and no body (for the 4 GET endpoints).
+  - `ApiError extends Error { status: number }`. Helper `userMessage(err)` returns Macedonian text: no internet / server error / timeout.
+- **Done when:** a quick call to `currency` from a test button returns data on a phone (then remove the button).
+
+### T06 · Endpoints and mappers · A
+- **Waits on:** T03, T04, T05.
+- **Files:** `src/api/endpoints.ts`, `src/api/mappers.ts`.
+- **How it works:**
+  - One async function per endpoint, each returns **domain** types:
+    `getBanks()`, `getCurrencies()`, `getRateTypes()`, `getLoanTypes()`, `getDeposits(filters)`, `getLoans(filters)`,
+    and from the GET endpoints `getDepositTerms()`, `getLoanTerms()`, `getIncomeTypes()`, `getBank(id)`.
+  - Each: if `USE_MOCKS`, map the mock; else `postJson(path, toRequestBody(filters))`, then map.
+  - `mappers.ts`: `mapDeposit(raw): Deposit`, `mapLoan(raw): Loan`, `mapBank`, … and `toDepositRequest(filters)` / `toLoanRequest(filters)` which turn domain filters into the raw request field names.
+  - Filter out `isActive === false` in lookups.
+  - Paging: ask for one big page (`Page: 1, PageSize: 500`). If the API caps the size, loop pages until the response has fewer than the page size.
+  - **Sorting is NOT sent to the server.** Lists are sorted on the phone (T09), so changing the sort is instant and needs no network.
+  - If server-side filtering turns out not to work for some field, filter that field on the phone in the mapper layer and note it in `docs/api-samples/NOTES.md`.
+- **Done when:** with mocks on, `getDeposits({ currencyId: <MKD id> })` returns only MKD deposits as domain objects.
+
+### T07 · Query hooks · A
+- **Waits on:** T06.
+- **Files:** `src/api/queries.ts`.
+- **How it works:**
+  - `useBanks()`, `useCurrencies()`, `useRateTypes()`, `useLoanTypes()`, `useIncomeTypes()`, `useDepositTerms()`, `useLoanTerms()`: `staleTime: 24h`.
+  - `useDeposits(filters)`, `useLoans(filters)`: key `['deposits', filters]`, `staleTime: 10 min`, `placeholderData: keepPreviousData` (the list doesn't flash empty when a filter changes).
+  - `useDepositById(id)` / `useLoanById(id)`: there is **no detail endpoint**, so search every cached `['deposits', …]` query (`queryClient.getQueriesData`) for the id. If not found (app was reopened on a detail screen), return `undefined`; the screen shows "Понудата не е пронајдена" + back button.
+- **Done when:** D and N can import the hooks and get mock data.
+
+### T08 · Formatting · A
+- **Files:** `src/lib/format.ts` + test.
+- **How it works (no `Intl` locales, written by hand):**
+  - `formatMoney(60000, 'MKD')` → `60.000,00 ден.`; EUR → `60.000,00 €`; other → `60.000,00 USD`; `null` → `—`.
+  - `formatPercent(3.1)` → `3,10%`.
+  - `formatTerm(12)` → `12 месеци`, `1` → `1 месец`, `null/0` → `По видување`.
+  - `formatDate('2026-12-14T10:00:39')` → `14.12.2026`.
+- **Done when:** tests pass.
+
+### T09 · Sorting · A
+- **Files:** `src/lib/sort.ts` + test.
+- **How it works:** `sortBy<T>(list: T[], key: keyof T, order: SortOrder): T[]`, returns a new array; numbers compare numerically, strings with `localeCompare('mk')`, `null`/`undefined` always last whatever the order. Ties are broken by `bankName` so the order is stable.
+- Sort options:
+  - Deposits: rate (default, high→low), bank (A→Ш), min amount (low→high), term (short→long).
+  - Loans: rate (default, low→high), ЕКС (low→high), max amount (high→low), term.
+- **Done when:** tests pass.
+
+### T10 · UI kit · X writes the spec, L builds it
+- **Files:** `src/ui/*.tsx`.
+- **How it works (all props-only, theme tokens only):**
+  - `Screen` — safe-area wrapper with background colour and optional title.
+  - `Card({ children, onPress?, onLongPress?, selected? })` — surface, radius md, shadow; gold border when `selected`.
+  - `Chip({ label, tone?: 'default'|'accent'|'success' })` — small rounded label.
+  - `Select({ label, value, options: {id, label}[], onChange, allowAll? })` — tap opens a bottom `Modal` with the options; "Сите" when `allowAll`.
+  - `SortBar({ options, value, order, onChange })` — horizontal scroll of chips; tapping the active one flips the order, with an arrow icon.
+  - `BankAvatar({ name })` — circle with the bank's initials, colour picked from the name's hash (the API has no logos).
+  - `Loading`, `ErrorState({ message, onRetry })`, `EmptyState({ message, onReset? })`.
+  - `UpdatedAt({ iso })` — small "Ажурирано на 14.12.2026".
+- **Done when:** each renders on a phone in a temporary showcase screen (then delete the screen).
+
+### T11 · Strings · X
+- **Files:** `src/i18n/mk.ts`.
+- **How it works:** one exported object `t` with every UI text, grouped: `t.tabs.deposits`, `t.filters.currency`, `t.sort.rate`, `t.states.empty`, `t.compare.title`, `t.disclaimer` … Components use `t.x.y`, never literal text.
+- Include the data disclaimer from sporedi.nbrm.mk: the data comes from the banks and savings houses, which are responsible for its accuracy; terms may differ, so check with the bank before deciding.
+- **Done when:** D and N have the keys they need (they ask X for missing ones).
+
+---
+
+## Phase 2 — the two main screens, on mock data
+
+### T12 · DepositCard · D
+- **Files:** `src/features/deposits/components/DepositCard.tsx`.
+- **How it works:** props `{ deposit, isBest?, selected?, onPress, onLongPress }`.
+  Layout, top to bottom: row of `BankAvatar` + bank name (2 lines max) | big `formatPercent(nominalRate)` right-aligned in `typography.rate`.
+  Chips row: term, currency, rate type, and "Најдобра понуда" (success tone) when `isBest`.
+  Footer: min amount on the left, `UpdatedAt` on the right.
+- **Done when:** a list of mock cards looks right on a small phone (no text cut off).
+
+### T13 · Deposit filters · D
+- **Files:** `src/features/deposits/hooks/useDepositFilters.ts`, `components/DepositFilterBar.tsx`.
+- **How it works:**
+  - Hook holds `filters` and `sort` in `useState`. Defaults like the website: currency MKD, term 12 months, rate type all; sort by rate desc. Returns `{ filters, setFilter(key, value), sort, setSort, reset }`.
+  - (Later, T26 makes the hook load/save the last filters.)
+  - Filter bar: three `Select`s in a row (currency from `useCurrencies`, term from `useDepositTerms()` (the API's own list of terms) plus 'По видување', rate type from `useRateTypes`), then the `SortBar` under them.
+- **Done when:** changing a filter changes the `filters` object (log it once, then remove the log).
+
+### T14 · DepositsScreen · D
+- **Waits on:** T07, T10, T12, T13.
+- **Files:** `src/features/deposits/DepositsScreen.tsx`, `app/(tabs)/index.tsx`.
+- **How it works:**
+  - `useDepositFilters()` → `useDeposits(filters)` → `sortBy(data, sort.key, sort.order)` in a `useMemo`.
+  - `isBest` = the item with the highest `nominalRate` in the current list (all of them if tied).
+  - `FlatList` of `DepositCard`, header = filter bar + result count ("12 понуди"), pull-to-refresh → `refetch()`.
+  - States: `isLoading` → `Loading`; `isError` → `ErrorState` with retry; empty → `EmptyState` with "Ресетирај филтри".
+  - Tap card → `router.push('/deposit/' + id)`. Long-press → nothing yet (T24 adds compare selection).
+- **Done when:** filtering, sorting, refresh and all 4 states work on Android and iOS with mocks.
+
+### T15 · DepositDetailScreen · D
+- **Files:** `src/features/deposits/DepositDetailScreen.tsx`, `app/deposit/[id].tsx`.
+- **How it works:** `useDepositById(id)`. Header: bank avatar, name, big rate. Then a list of label/value rows for every field (currency, term, min amount, rate type, sight deposit yes/no, updated). The "Други информации" text in full. Button "Отвори на страната на банката" → `Linking.openURL(url)` (opens the phone's browser, which is allowed, it's not a WebView). Placeholder slot for the calculator (T22). Not-found state from T07.
+- **Done when:** every mock deposit opens with all fields filled or shown as `—`.
+
+### T16–T19 · Loans · N
+Same as T12–T15 for loans, with these differences:
+- **T16 LoanCard:** big number = nominal rate, and under it "ЕКС 7,45%" (total cost rate). Chips: loan type, currency, rate type, "Девизна клаузула" if `fxClause`, "Со обезбедување"/"Без обезбедување". Footer: max amount.
+- **T17 filters:** loan type (`useLoanTypes`), currency, rate type, term (`useLoanTerms`), and income type (`useIncomeTypes`) in a second row or a "Повеќе филтри" sheet. Default sort: nominal rate low→high. Sort options from T09.
+- **T18 LoansScreen:** `isBest` = lowest `totalCostRate` (ЕКС is what the loan really costs, so it's the fair "best").
+- **T19 LoanDetailScreen:** all fields, plus a one-line explanation under ЕКС: "Вкупна цена на кредитот: каматата плус сите надоместоци, изразена како годишен процент." and under девизна клаузула what it means.
+
+---
+
+## Phase 3 — real data and a real install
+
+### T20 · Switch to the real API · A (with D and N)
+- Set `USE_MOCKS = false`. Test every screen against the live API. For each mismatch: save the real response to `docs/api-samples/`, then fix **only** the mapper. Screens should need no change; if they do, the domain type was wrong, so tell L.
+- **Done when:** both lists show live data with filters working, on Android and iPhone. **This is the MVP. Merge by 16:45.**
+
+### T31 · Installable APK · L (do the first build as soon as T01 exists, not on Friday)
+- **Why:** the jury installs the app on an NBRM phone. Expo Go doesn't count; a simulator gets fewer points.
+- **Files:** `eas.json`, `app.json` (name "Спореди", `android.package` e.g. `mk.nbrm.sporedi.hackathon`, icon, splash in NBRM colours).
+- **How it works:**
+  - `npm i -g eas-cli`, `eas login` (free Expo account), `eas build:configure`.
+  - In `eas.json` add a `preview` profile with `"android": { "buildType": "apk" }`.
+  - `eas build -p android --profile preview` builds in the cloud and gives a download link + QR for the `.apk`.
+    On the free plan the queue can take 10–30+ minutes, so never start the final build after 11:00 on Friday.
+  - Install it on an Android phone (allow "install unknown apps"), turn off wifi once to check the error state, check that no dev server is needed.
+  - Keep the last good `.apk` on a laptop **and** a USB stick, so it can be installed even if the internet fails.
+  - iOS: NBRM installs it on their own test iPhones with their Apple account and trusts it (confirmed in the online meeting).
+    Confirm at registration which format they want (the project or a build). Meanwhile, test iOS with Expo Go on the team's iPhone.
+- **Done when:** an APK built from `main` installs and runs on a phone that has never had Expo Go.
+
+---
+
+## Phase 4 — creative features (at the event, in this order)
+
+### T21 · Calculations · A (pure functions, no dependencies: can be done any time A is waiting)
+- **Files:** `src/lib/calc.ts` + test.
+- **How it works:**
+  - `depositInterest(amount, ratePercent, months)` = `amount × ratePercent/100 × months/12` (simple interest, before tax).
+  - `loanMonthlyPayment(principal, ratePercent, months)`: `r = ratePercent/100/12`; if `r === 0` → `principal / months`; else `principal × r / (1 − (1 + r)^−months)`.
+  - `loanTotalPaid(...)` = monthly × months; `loanTotalInterest` = total − principal.
+  - Round to 2 decimals only when displaying, never inside the maths.
+- **Done when:** tests pass (check one loan against any online annuity calculator).
+
+### T22 · Calculator card · A
+- **Files:** `src/features/calculator/components/DepositCalculator.tsx`, `LoanCalculator.tsx`.
+- **How it works:** a `TextInput` with numeric keyboard for the amount (deposit default 100.000, loan default = the offer's max amount or 300.000), and for loans a term input defaulting to the offer's term. Results update as you type. Deposit shows interest earned and total at the end. Loan shows monthly payment, total paid and total interest. Every result is labelled "Проценка", with a one-line note that the bank's real calculation may differ.
+- D and N place it in their detail screens (one line each, A tells them which).
+- **Done when:** typing changes the result instantly; empty or 0 input shows `—`, not `NaN`.
+
+### T23 · Compare selection store · D
+- **Files:** `src/store/compareSelection.tsx`, then L adds the provider in `app/_layout.tsx`.
+- **How it works:** a React context, no library. State `{ kind: 'deposit' | 'loan' | null, items: (Deposit | Loan)[] }`. Functions: `toggle(item, kind)`, `isSelected(id)`, `clear()`. Max **3** items. Selecting a different kind than the current one asks "Започни нова споредба?" and clears. Holds the item objects themselves, so the compare screen needs no fetch.
+- **Done when:** a test button can add/remove items and the count is right.
+
+### T24 · Selecting offers to compare · D + N (each owner adds it to their own list screen)
+- **How it works:** long-press a card → `toggle()`. Selected cards get the gold border (`Card selected`). When 1+ items are selected, a floating bar at the bottom of the list says "Избрани 2/3 · Спореди" → navigates to the Спореди tab. Trying to add a 4th shows a short message.
+- **Done when:** works the same in both lists.
+
+### T25 · CompareScreen · D
+- **Files:** `src/features/compare/CompareScreen.tsx`, `app/(tabs)/compare.tsx`.
+- **How it works:**
+  - Empty state: how to use it ("Држете притиснато на понуда за да ја додадете").
+  - Otherwise a table: first column = row labels (fixed), then one column per offer (horizontal `ScrollView` if needed). Header row = bank avatar + name + ✕ to remove.
+  - Deposit rows: rate, term, currency, min amount, rate type, updated. Loan rows: rate, ЕКС, max amount, term, currency, rate type, FX clause, secured.
+  - In each numeric row the best value is highlighted (success colour): deposits → highest rate; loans → lowest rate and lowest ЕКС, highest max amount.
+  - Under the table: the calculator for the same amount across all selected offers ("За 100.000 ден. на 12 месеци: Банка А 3.100 ден., Банка Б 2.600 ден.") — this is the strongest demo moment.
+- **Done when:** comparing 3 deposits and 3 loans both look clean on a small phone.
+
+### T26 · Preferences · N
+- **Files:** `src/store/preferences.ts`.
+- **How it works:** AsyncStorage helpers `loadPrefs()` / `savePrefs()`, key `sporedi.prefs.v1`, shape `{ favouriteBankIds: number[], lastDepositFilters, lastLoanFilters }`. Wrap every read/write in try/catch, and on any error fall back to defaults. D and N call them from their filter hooks: load once on mount, save on change.
+- Optional: a "Мои банки" toggle in the filter bar that limits results to the favourite banks (sets `filters.bankIds`), and a place in the More screen to choose them. This is the "user chooses which banks" feature from the slides.
+- **Done when:** filters survive closing and reopening the app.
+
+### T27 · Best-offer badge polish · D + N
+Already computed in T14/T18. Make sure it shows on only the top result(s), and the detail screen also says "Најдобра понуда за избраните филтри".
+
+### T28 · More screen · N or X
+- **Files:** `src/features/more/MoreScreen.tsx`, `app/(tabs)/more.tsx`.
+- **How it works:** sections: "За апликацијата" (what it does, that the data comes from the NBRM API), the full data disclaimer (T11), "Мои банки" picker (if T26 optional part done), a glossary (номинална каматна стапка, ЕКС, девизна клаузула, депозит по видување) in collapsible rows, app version.
+
+---
+
+## Phase 5 — finish (Fri morning; final version installed by 12:00)
+
+### T29 · Review sweep · L
+Prompt:
+```
+Review the whole repo against CLAUDE.md. List: rule violations (WebView, raw API names outside src/api,
+hard-coded colours or strings, any, console.log), dead code, missing loading/error/empty states, files with
+no clear purpose. Don't fix anything yet. Order the list by how bad it would look to a code reviewer.
+```
+Fix the top items only. **Code freeze 11:30, tag `v1.0-demo`.**
+
+### T30 · README and demo · X
+README: what the app does, 3–4 screenshots, how to run (`npm install`, `npx expo start`, scan with Expo Go), the architecture diagram from CLAUDE.md §3, team names. Demo script (max 4 minutes) is in docs/PLAN.md §4. Record a backup screen video of the demo.
+
+---
+
+## If time is short, cut in this order
+1. T28 More screen → keep only the disclaimer
+2. T26 favourites (keep last-filters only, or drop both)
+3. T22 loan calculator (keep the deposit one)
+4. T25 calculator row under the compare table
+Never cut: loading/error/empty states, both platforms working, the compare screen.
