@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "sporedi-mobile",
+    "name": "Спореди",
     "slug": "sporedi-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -28,7 +28,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#1F3A6E",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
