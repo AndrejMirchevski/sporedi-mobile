@@ -46,7 +46,7 @@ See docs/PLAN.md for who is who.
   - `app.json`: name `Спореди`, keep the slug.
   - Create every folder from CLAUDE.md §4. Keep `docs/`, `.claude/`, `AGENTS.md`, `CLAUDE.md` and `scripts/set-role.js` as they are.
   - Add `CLAUDE.local.md` to `.gitignore` (each person's role import, see docs/roles/README.md). Keep `scripts/set-role.js`.
-- **Done when:** `npx expo start` runs, all 4 tabs open on a phone in Expo Go, `tsc` passes, pushed to `main`.
+- **Done when:** `npx expo start` runs, all 4 tabs open on a phone in Expo Go, `tsc` passes, merged to `main` via PR.
 
 ### T02 · Theme tokens · X (lead's AI types it in if X dictates values)
 - **Files:** `src/theme/colors.ts`, `spacing.ts`, `typography.ts`, `index.ts`.
