@@ -11,7 +11,7 @@ The Deposits agent builds the mirror image of your screens. Look at theirs so th
 
 ## Your files (only you edit these)
 `src/features/loans/**`, `src/features/more/**`, `src/store/preferences.ts`,
-`app/(tabs)/loans.tsx`, `app/(tabs)/more.tsx`, `app/loan/[id].tsx`.
+`src/app/(tabs)/loans.tsx`, `src/app/(tabs)/more.tsx`, `src/app/loan/[id].tsx`.
 
 ## Your task queue (in order)
 1. **T16** LoanCard → **T17** filters → **T18** LoansScreen → **T19** LoanDetailScreen (all on mocks first).

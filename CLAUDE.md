@@ -54,7 +54,7 @@ installed and ready**. Presentation max **4 minutes**.
 | Concern | Choice |
 |---|---|
 | Framework | Expo (latest SDK), React Native, **TypeScript strict** |
-| Navigation | Expo Router (file-based, `app/` folder), bottom tabs |
+| Navigation | Expo Router (file-based, routes in `src/app/`), bottom tabs |
 | Server data | TanStack Query v5 (`@tanstack/react-query`) |
 | HTTP | built-in `fetch` (no axios) |
 | Styling | `StyleSheet.create` + tokens from `src/theme` (no UI kit, no Tailwind) |
@@ -65,10 +65,17 @@ installed and ready**. Presentation max **4 minutes**.
 
 Anything else needs approval. When an AI suggests a new package, say no unless the lead agreed.
 
+### Expo rules (from Expo's own AGENTS.md, imported below)
+This project uses **Expo SDK 58**. Expo changes a lot between versions: check the versioned docs
+(https://docs.expo.dev/versions/v58.0.0/) before using any Expo or React Native API, never trust memory.
+Where AGENTS.md and this file disagree, this file wins (e.g. only the Lead adds libraries).
+
+@AGENTS.md
+
 ## 3. Architecture
 
 ```
-app/  (routes, thin)          → only layout + composes a feature screen
+src/app/  (routes, thin)      → only layout + composes a feature screen
   │
 src/features/<feature>/       → screens, feature components, feature hooks
   │   uses
@@ -104,17 +111,17 @@ src/store/                    → persisted user prefs (favourite banks, last fi
 ## 4. Folder structure
 
 ```
-app/
-  _layout.tsx               # QueryClientProvider, theme, Stack
-  (tabs)/
-    _layout.tsx             # bottom tabs: Депозити, Кредити, Спореди, Повеќе
-    index.tsx               # → DepositsScreen
-    loans.tsx               # → LoansScreen
-    compare.tsx             # → CompareScreen
-    more.tsx                # → MoreScreen (about, language, data source info)
-  deposit/[id].tsx          # → DepositDetailScreen
-  loan/[id].tsx             # → LoanDetailScreen
 src/
+  app/                        # routes only (Expo Router): every file here is a screen
+    _layout.tsx               # QueryClientProvider, theme, Stack
+    (tabs)/
+      _layout.tsx             # bottom tabs: Депозити, Кредити, Спореди, Повеќе
+      index.tsx               # → DepositsScreen
+      loans.tsx               # → LoansScreen
+      compare.tsx             # → CompareScreen
+      more.tsx                # → MoreScreen (about, language, data source info)
+    deposit/[id].tsx          # → DepositDetailScreen
+    loan/[id].tsx             # → LoanDetailScreen
   api/        client.ts endpoints.ts queries.ts raw-types.ts mappers.ts config.ts mocks/
   domain/     types.ts
   features/
@@ -131,6 +138,7 @@ src/
 docs/         PLAN.md TASKS.md PROMPTS.md api-samples/ roles/ (one brief per role) status/ (one file per role)
 .claude/skills/  next/ done/   # the /next and /done commands
 CLAUDE.local.md  # personal, gitignored: imports your role brief (made by scripts/set-role.js)
+AGENTS.md        # Expo's rules for AI agents (from the template, imported into this file)
 scripts/set-role.js
 ```
 
@@ -264,7 +272,18 @@ export type Loan = {
 - [ ] Only touched files in your own area (see your role brief), or agreed with the owner
 - [ ] Your `docs/status/<role>.md` is updated (done task, interfaces, requests)
 
-## 9. What the AI should NOT do
+## 9. Git workflow (every agent follows this)
+
+- `main` is always runnable. **Never commit or push to `main` directly**; only the Lead merges into it, through pull requests.
+- **One short branch per task**, always created from the latest `main`: `git checkout main && git pull && git checkout -b feat/t14-deposits-screen`.
+  Name: `feat/t<number>-<short-name>`, or `fix/<short-name>` for a bug.
+- Commit message: `feat(area): what (T14)`.
+- Finish with `git push -u origin <branch>` and `gh pr create --fill --base main`, then the task's branch is done.
+  Never reuse an old branch for a new task.
+- Never add a package (`npx expo install <package>` changes `package.json` and `package-lock.json`, which conflict between branches). Only the Lead adds libraries, always with `npx expo install`, never `npm install <package>`.
+- Merge conflict? Stop and tell your person. Never resolve a conflict in a file your role doesn't own.
+
+## 10. What the AI should NOT do
 
 - Don't rewrite files outside the area named in the prompt.
 - Don't change `src/domain/types.ts`, `src/theme/*` or `src/api/raw-types.ts` unless the prompt says so — these are shared contracts.

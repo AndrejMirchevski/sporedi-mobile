@@ -8,7 +8,7 @@ Together you build one app (see `CLAUDE.md`). Your job is to keep the whole thin
 Own the skeleton, the shared contracts and the builds. If two areas disagree, you decide (and update the docs).
 
 ## Your files (only you edit these)
-`app/_layout.tsx`, `app/(tabs)/_layout.tsx`, `src/domain/types.ts`, `src/ui/**`, `app.json`, `eas.json`, `package.json`,
+`src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `src/domain/types.ts`, `src/ui/**`, `app.json`, `eas.json`, `package.json`,
 `.gitignore`, `CLAUDE.md`, `docs/TASKS.md`, `docs/PLAN.md`, `docs/roles/**`.
 
 ## Your task queue (in order)
@@ -17,7 +17,10 @@ Own the skeleton, the shared contracts and the builds. If two areas disagree, yo
 3. Review and approve the domain types the API agent proposes in **T03** (you own `src/domain/types.ts`).
 4. **T10** UI kit, from the Design person's spec in `docs/status/design.md` and the tokens in `src/theme`.
 5. Merge PRs, keep `main` runnable, rebuild the APK after big merges.
-6. When Deposits finishes **T23**: add `CompareProvider` to `app/_layout.tsx`.
+   Review with `gh pr list` / `gh pr diff <n>`, merge with `gh pr merge <n> --squash --delete-branch`.
+   Merge the API agent's PRs first: everyone else builds on their types and mocks.
+   (Only exception to "never push to main": the very first commit, before the repo exists on GitHub.)
+6. When Deposits finishes **T23**: add `CompareProvider` to `src/app/_layout.tsx`.
 7. **T29** review sweep, final APK build (Friday 10:30), tag `v1.0-final`.
 
 ## You receive

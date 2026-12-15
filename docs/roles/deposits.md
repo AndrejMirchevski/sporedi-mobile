@@ -12,7 +12,7 @@ and look at theirs so the two tabs feel like one app.
 
 ## Your files (only you edit these)
 `src/features/deposits/**`, `src/features/compare/**`, `src/store/compareSelection.tsx`,
-`app/(tabs)/index.tsx`, `app/(tabs)/compare.tsx`, `app/deposit/[id].tsx`.
+`src/app/(tabs)/index.tsx`, `src/app/(tabs)/compare.tsx`, `src/app/deposit/[id].tsx`.
 
 ## Your task queue (in order)
 1. **T12** DepositCard → **T13** filters → **T14** DepositsScreen → **T15** DepositDetailScreen (all on mocks first).
@@ -29,7 +29,7 @@ and look at theirs so the two tabs feel like one app.
 
 ## You provide
 - To Loans: the pattern (card, filter bar, screen states) and the T24 selection steps.
-- To Lead: `CompareProvider` export for `app/_layout.tsx`.
+- To Lead: `CompareProvider` export for `src/app/_layout.tsx`.
 
 ## Special rules for you
 - Need a new field, filter or hook? Don't write it yourself. Ask API in your status file, and use a mock value meanwhile.

@@ -33,13 +33,18 @@ See docs/PLAN.md for who is who.
 ## Phase 0 — foundation (everyone else waits on this, so do it first and fast)
 
 ### T01 · Scaffold · L
-- **Files:** whole project skeleton, `app/_layout.tsx`, `app/(tabs)/_layout.tsx`, placeholder screens.
+- **Files:** whole project skeleton, `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, placeholder screens.
 - **How it works:**
   - Expo (latest SDK) + TypeScript strict + Expo Router. Install only the libraries in CLAUDE.md §2.
-  - `app/_layout.tsx`: wraps the app in `QueryClientProvider` (one `QueryClient`, `retry: 1`) and the `CompareProvider` placeholder (empty for now, filled in T23). Stack navigator, header hidden for tabs.
-  - `app/(tabs)/_layout.tsx`: 4 tabs, Ionicons: Депозити (`wallet`), Кредити (`cash`), Спореди (`git-compare`), Повеќе (`ellipsis-horizontal`). Tab bar colours from `src/theme` (use temporary values if T02 isn't in yet).
+  - `src/app/_layout.tsx`: wraps the app in `QueryClientProvider` (one `QueryClient`, `retry: 1`) and the `CompareProvider` placeholder (empty for now, filled in T23). Stack navigator, header hidden for tabs.
+  - `src/app/(tabs)/_layout.tsx`: 4 tabs, Ionicons: Депозити (`wallet`), Кредити (`cash`), Спореди (`git-compare`), Повеќе (`ellipsis-horizontal`). Tab bar colours from `src/theme` (use temporary values if T02 isn't in yet).
   - Each tab file only renders `<XScreen />` from `src/features/<x>/`. Placeholder screens show their name.
-  - Create every folder from CLAUDE.md §4. Keep `docs/`, `.claude/skills/` and `CLAUDE.md` as they are.
+  - The Expo template puts routes in `src/app/` (keep that). Delete the template's example code: `src/app/explore.tsx`,
+    `src/components/`, `src/constants/`, `src/hooks/`, `src/global.css` (if nothing needs it) and `scripts/reset-project.js`
+    (+ its `reset-project` script in `package.json`). Delete `LICENSE` (it is Expo's licence; the code goes to NBRM).
+    Replace `README.md` with a 5-line placeholder (T30 writes the real one).
+  - `app.json`: name `Спореди`, keep the slug.
+  - Create every folder from CLAUDE.md §4. Keep `docs/`, `.claude/`, `AGENTS.md`, `CLAUDE.md` and `scripts/set-role.js` as they are.
   - Add `CLAUDE.local.md` to `.gitignore` (each person's role import, see docs/roles/README.md). Keep `scripts/set-role.js`.
 - **Done when:** `npx expo start` runs, all 4 tabs open on a phone in Expo Go, `tsc` passes, pushed to `main`.
 
@@ -168,7 +173,7 @@ See docs/PLAN.md for who is who.
 
 ### T14 · DepositsScreen · D
 - **Waits on:** T07, T10, T12, T13.
-- **Files:** `src/features/deposits/DepositsScreen.tsx`, `app/(tabs)/index.tsx`.
+- **Files:** `src/features/deposits/DepositsScreen.tsx`, `src/app/(tabs)/index.tsx`.
 - **How it works:**
   - `useDepositFilters()` → `useDeposits(filters)` → `sortBy(data, sort.key, sort.order)` in a `useMemo`.
   - `isBest` = the item with the highest `nominalRate` in the current list (all of them if tied).
@@ -178,7 +183,7 @@ See docs/PLAN.md for who is who.
 - **Done when:** filtering, sorting, refresh and all 4 states work on Android and iOS with mocks.
 
 ### T15 · DepositDetailScreen · D
-- **Files:** `src/features/deposits/DepositDetailScreen.tsx`, `app/deposit/[id].tsx`.
+- **Files:** `src/features/deposits/DepositDetailScreen.tsx`, `src/app/deposit/[id].tsx`.
 - **How it works:** `useDepositById(id)`. Header: bank avatar, name, big rate. Then a list of label/value rows for every field (currency, term, min amount, rate type, sight deposit yes/no, updated). The "Други информации" text in full. Button "Отвори на страната на банката" → `Linking.openURL(url)` (opens the phone's browser, which is allowed, it's not a WebView). Placeholder slot for the calculator (T22). Not-found state from T07.
 - **Done when:** every mock deposit opens with all fields filled or shown as `—`.
 
@@ -231,7 +236,7 @@ Same as T12–T15 for loans, with these differences:
 - **Done when:** typing changes the result instantly; empty or 0 input shows `—`, not `NaN`.
 
 ### T23 · Compare selection store · D
-- **Files:** `src/store/compareSelection.tsx`, then L adds the provider in `app/_layout.tsx`.
+- **Files:** `src/store/compareSelection.tsx`, then L adds the provider in `src/app/_layout.tsx`.
 - **How it works:** a React context, no library. State `{ kind: 'deposit' | 'loan' | null, items: (Deposit | Loan)[] }`. Functions: `toggle(item, kind)`, `isSelected(id)`, `clear()`. Max **3** items. Selecting a different kind than the current one asks "Започни нова споредба?" and clears. Holds the item objects themselves, so the compare screen needs no fetch.
 - **Done when:** a test button can add/remove items and the count is right.
 
@@ -240,7 +245,7 @@ Same as T12–T15 for loans, with these differences:
 - **Done when:** works the same in both lists.
 
 ### T25 · CompareScreen · D
-- **Files:** `src/features/compare/CompareScreen.tsx`, `app/(tabs)/compare.tsx`.
+- **Files:** `src/features/compare/CompareScreen.tsx`, `src/app/(tabs)/compare.tsx`.
 - **How it works:**
   - Empty state: how to use it ("Држете притиснато на понуда за да ја додадете").
   - Otherwise a table: first column = row labels (fixed), then one column per offer (horizontal `ScrollView` if needed). Header row = bank avatar + name + ✕ to remove.
@@ -259,7 +264,7 @@ Same as T12–T15 for loans, with these differences:
 Already computed in T14/T18. Make sure it shows on only the top result(s), and the detail screen also says "Најдобра понуда за избраните филтри".
 
 ### T28 · More screen · N or X
-- **Files:** `src/features/more/MoreScreen.tsx`, `app/(tabs)/more.tsx`.
+- **Files:** `src/features/more/MoreScreen.tsx`, `src/app/(tabs)/more.tsx`.
 - **How it works:** sections: "За апликацијата" (what it does, that the data comes from the NBRM API), the full data disclaimer (T11), "Мои банки" picker (if T26 optional part done), a glossary (номинална каматна стапка, ЕКС, девизна клаузула, депозит по видување) in collapsible rows, app version.
 
 ---

@@ -11,10 +11,10 @@ So the plan is: build the MVP before Thursday, use the event for creative featur
 
 | # | Role | Owns (only this person's AI edits these) | Uses Claude? |
 |---|---|---|---|
-| 1 | **Lead / integrator** (Andrej) | repo, `CLAUDE.md`, docs, `app/_layout.tsx`, `app/(tabs)/_layout.tsx`, `src/domain/types.ts`, `src/ui/**` (T10), `eas.json`/`app.json` + APK builds (T31), merges PRs | yes |
+| 1 | **Lead / integrator** (Andrej) | repo, `CLAUDE.md`, docs, `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `src/domain/types.ts`, `src/ui/**` (T10), `eas.json`/`app.json` + APK builds (T31), merges PRs | yes |
 | 2 | **API & data + calculator** | `src/api/**`, `src/lib/format.ts`, `src/lib/sort.ts`, `src/lib/calc.ts`, `src/features/calculator/**`, `docs/api-samples/` | yes |
-| 3 | **Deposits + compare** | `src/features/deposits/**`, `src/features/compare/**`, `src/store/compareSelection.tsx`, `app/(tabs)/index.tsx`, `app/(tabs)/compare.tsx`, `app/deposit/[id].tsx` | yes |
-| 4 | **Loans + preferences + More** | `src/features/loans/**`, `src/features/more/**`, `src/store/preferences.ts`, `app/(tabs)/loans.tsx`, `app/(tabs)/more.tsx`, `app/loan/[id].tsx` | yes |
+| 3 | **Deposits + compare** | `src/features/deposits/**`, `src/features/compare/**`, `src/store/compareSelection.tsx`, `src/app/(tabs)/index.tsx`, `src/app/(tabs)/compare.tsx`, `src/app/deposit/[id].tsx` | yes |
+| 4 | **Loans + preferences + More** | `src/features/loans/**`, `src/features/more/**`, `src/store/preferences.ts`, `src/app/(tabs)/loans.tsx`, `src/app/(tabs)/more.tsx`, `src/app/loan/[id].tsx` | yes |
 | 5 | **Design, QA & presentation** (no Claude) | `src/theme/**`, UI kit spec (Lead builds it), `src/i18n/mk.ts`, `README.md`, slides, testing on devices | no |
 
 Why person 5 fits the role without Claude: design tokens, Macedonian copy, device testing on Android and iOS,
