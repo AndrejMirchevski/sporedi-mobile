@@ -11,6 +11,17 @@ export const mk = {
     server: 'Серверот не одговара како што треба. Обидете се повторно подоцна.',
     timeout: 'Барањето трае предолго. Обидете се повторно.',
   },
+  ui: {
+    all: 'Сите',
+    retry: 'Обиди се повторно',
+    resetFilters: 'Ресетирај филтри',
+    updatedAt: 'Ажурирано на',
+    loading: 'Се вчитува…',
+    close: 'Затвори',
+    selected: 'избрано',
+    sortAscending: 'растечки',
+    sortDescending: 'опаѓачки',
+  },
   format: {
     empty: '—',
     denar: 'ден.',

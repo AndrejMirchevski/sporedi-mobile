@@ -1,0 +1,75 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+
+import type { SortOrder } from '@/domain/types';
+import { mk } from '@/i18n/mk';
+import { colors, radius, spacing, typography } from '@/theme';
+
+export type SortOption<K extends string> = {
+  key: K;
+  label: string;
+  /** Order used when the user switches to this option (e.g. rate high→low for deposits). */
+  defaultOrder: SortOrder;
+};
+
+type Props<K extends string> = {
+  options: SortOption<K>[];
+  value: K;
+  order: SortOrder;
+  onChange: (key: K, order: SortOrder) => void;
+};
+
+const ICON_SIZE = 14;
+const CHIP_HEIGHT = 36;
+/** Extends the 36px chip to a 44px touch target. */
+const HIT_SLOP = { top: 4, bottom: 4 };
+
+/**
+ * Horizontal row of sort chips. Tapping another chip sorts by it in its `defaultOrder`;
+ * tapping the active chip flips the order (arrow shows the direction).
+ */
+export function SortBar<K extends string>({ options, value, order, onChange }: Props<K>) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+      {options.map((option) => {
+        const active = option.key === value;
+        const flipped: SortOrder = order === 'asc' ? 'desc' : 'asc';
+        const direction = order === 'asc' ? mk.ui.sortAscending : mk.ui.sortDescending;
+
+        return (
+          <Pressable
+            key={option.key}
+            onPress={() => onChange(option.key, active ? flipped : option.defaultOrder)}
+            hitSlop={HIT_SLOP}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            accessibilityLabel={active ? `${option.label}, ${direction}` : option.label}
+            style={({ pressed }) => [styles.chip, active && styles.active, pressed && styles.pressed]}
+          >
+            <Text style={[styles.label, active && styles.labelActive]}>{option.label}</Text>
+            {active ? (
+              <Ionicons name={order === 'asc' ? 'arrow-up' : 'arrow-down'} size={ICON_SIZE} color={colors.onPrimary} />
+            ) : null}
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { gap: spacing.sm, paddingVertical: spacing.xs },
+  chip: {
+    height: CHIP_HEIGHT,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.lg,
+    backgroundColor: colors.primarySoft,
+  },
+  active: { backgroundColor: colors.primary },
+  pressed: { opacity: 0.8 },
+  label: { ...typography.caption, fontWeight: '600', color: colors.primary },
+  labelActive: { color: colors.onPrimary },
+});
