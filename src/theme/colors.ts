@@ -29,4 +29,16 @@ export const colors = {
   success: '#2E7D32',
   /** Errors. */
   danger: '#C62828',
+  /** Text and icons on navy or other dark fills. */
+  onPrimary: '#FFFFFF',
+  /** Pale navy fill: default chips, inactive sort chips. */
+  primarySoft: '#E3EAF5',
+  /** Pale green fill behind success chips. */
+  successSoft: '#E5F2E6',
+  /** Dimmed backdrop behind bottom sheets. */
+  overlay: 'rgba(1, 36, 82, 0.5)',
+  /** Card shadows (navy-tinted, like nbrm.mk). */
+  shadow: '#012452',
+  /** Bank avatar backgrounds; white initials must stay readable on each. */
+  avatarPalette: ['#002F6A', '#1152AF', '#00695C', '#6A4C93', '#8C6D2C', '#37474F'],
 } as const;

@@ -11,6 +11,12 @@ Newest entries on top. Keep each entry to a few lines.
   - text `#1A2342` (body), textMuted `#6B6B6B` (site grey `#727272` darkened for contrast), link `#1E6EDF`
   - success `#2E7D32`, danger `#C62828` (`.bg-success`, `.bg-danger`)
 
+- T10 UI kit built by Lead **without a Design spec** (2026-12-16): navy header with a gold line under it, white cards
+  with a soft navy shadow, pale-navy chips, navy buttons, bottom-sheet selects. Design can adjust the look any time:
+  colours in `src/theme/colors.ts` (new tokens `onPrimary`, `primarySoft`, `successSoft`, `overlay`, `shadow`,
+  `avatarPalette`), sizes in `src/theme/spacing.ts` / `typography.ts`, and per-component styles at the bottom of each
+  `src/ui/*.tsx`. Send changes as a list (component → what to change) to Lead, or edit the theme files directly.
+
 ## Now working on
 - (nothing yet)
 
