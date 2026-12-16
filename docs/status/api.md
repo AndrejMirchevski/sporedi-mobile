@@ -4,11 +4,12 @@ Written by the API agent (or person) at the end of every task. All agents read e
 Newest entries on top. Keep each entry to a few lines.
 
 ## Now working on
-- (nothing; T06 waiting for PR merge, next: T07 query hooks)
+- (nothing; T07 waiting for PR merge, next: T08 formatting)
 
 ## Done
 | Task | When | Notes |
 |---|---|---|
+| T07 Query hooks | 2026-12-16 | `src/api/queries.ts`. `tsc` + lint pass. **Live check passed** on a real phone in Expo Go with `USE_MOCKS = false`: 198 MKD deposits, 165 loans, 14 banks, no error. Rates are percent (12-month MKD top 3: М Банка 3.1, Централна кооперативна 3, Универзална инвестициона 2.6, all Фиксна), so no conversion is needed. `USE_MOCKS` is back to `true`. |
 | T06 Endpoints and mappers | 2026-12-16 | `endpoints.ts` + `mappers.ts` + `filters.ts` (phone-side filtering, split out to keep files short). No paging (whole list in one call), sight = `IsSightDeposit: true`, `bankIds` filtered on the phone; mocks filtered on the phone. Mock check: `getDeposits({ currencyId: 1 })` → 15 MKD deposits; all mock bank names matched. `tsc` + lint pass. |
 | T05 API client and config | 2026-12-16 | `client.ts` + `config.ts`, `errors` strings added to `mk.ts` (Lead allowed it for this task). **Cloudflare test passed** on a real phone in Expo Go: live `POST currency` returned data. |
 | T04 Mock data | 2026-12-16 | 10 samples copied to `src/api/mocks/`, typed exports, `tsc` and lint pass. |
@@ -23,6 +24,11 @@ Newest entries on top. Keep each entry to a few lines.
 - `src/api/endpoints.ts` (for `queries.ts` only; screens use the T07 hooks): `getBanks(): Promise<Bank[]>`, `getCurrencies(): Promise<Currency[]>`, `getRateTypes(): Promise<RateType[]>`, `getLoanTypes(): Promise<LoanType[]>`, `getIncomeTypes(): Promise<IncomeType[]>`, `getDepositTerms(): Promise<number[]>` (0 = sight), `getLoanTerms(): Promise<number[]>`, `getBank(id): Promise<Bank>`, `getDeposits(filters?: DepositFilters): Promise<Deposit[]>`, `getLoans(filters?: LoanFilters): Promise<Loan[]>`. Lists come back **unsorted** (sort with T09). Inactive lookup items are removed. Banks and currencies are kept in memory for offer calls; the `get*` lookup functions always load fresh.
 - `src/api/filters.ts` (for `src/api/` only): filtering offers on the phone, on domain types. `filterByBanks<T extends { bankId: number | null }>(offers: T[], bankIds?: number[]): T[]` (empty/missing `bankIds` = all banks; offers with `bankId: null` are dropped when banks are chosen), `filterDeposits(deposits, filters, lookups: FilterLookups): Deposit[]`, `filterLoans(loans, filters, lookups: FilterLookups): Loan[]` (all filters, used in mock mode). `src/api/mappers.ts` exports the mappers, `toDepositRequest` / `toLoanRequest`, `unwrap` and `nameKey` (name comparison that ignores case and extra spaces).
 - **Offers and banks:** offers are linked to banks by name. If a name doesn't match, `bankId` is `null` and `bankName` is the API's text. **Cards and detail screens must show `bankName` and never need `bankId`**; `bankId` is only for the bank filter and favourites. If the bank/currency lookup fails, offers still load (`bankId` null, `currency` = Cyrillic label like `МКД`).
+- `src/api/queries.ts` (**screens use only these hooks**). Each returns a TanStack `useQuery` result (`data`, `isPending`, `isError`, `error`, `refetch`, `isRefetching`); show errors with `userMessage(error)` from `@/api/client`. Import from `@/api/queries`.
+  - Lookups, cached 24 h: `useBanks(): Bank[]`, `useCurrencies(): Currency[]`, `useRateTypes(): RateType[]`, `useLoanTypes(): LoanType[]`, `useIncomeTypes(): IncomeType[]`, `useDepositTerms(): number[]` (0 = sight), `useLoanTerms(): number[]`.
+  - Offers, cached 10 min: `useDeposits(filters: DepositFilters = {}): Deposit[]`, `useLoans(filters: LoanFilters = {}): Loan[]`. The key compares filters by value, so a new object each render is fine. While filters change, the previous list stays in `data` and `isPlaceholderData` is true. Lists are unsorted: sort on the phone with T09.
+  - Detail: `useDepositById(id: string): Deposit | undefined`, `useLoanById(id: string): Loan | undefined`. They search the cached lists only. `undefined` means show "Понудата не е пронајдена" + a back button. Not reactive: they read the cache on every render.
+  - `queryKeys`: key builders (`queryKeys.deposits(filters)`, `queryKeys.banks`, …) for invalidation.
 - `src/api/config.ts`: `BASE_URL`, `USE_MOCKS` (currently `true`), `REQUEST_TIMEOUT_MS` (15000).
 - `docs/api-samples/*.json`: real API responses (deposit/loan are subsets). Read `docs/api-samples/NOTES.md` before using them: deposit `maxAmount` is the minimum amount, offers have no `bankId`, no field is ever null.
 
