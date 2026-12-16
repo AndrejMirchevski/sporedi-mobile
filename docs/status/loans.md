@@ -4,22 +4,24 @@ Written by the Loans agent (or person) at the end of every task. All agents read
 Newest entries on top. Keep each entry to a few lines.
 
 ## Now working on
-- (nothing; T17 done, waiting for PR merge, next: T18 LoansScreen)
+- (nothing; T18 done, waiting for phone check and PR merge, next: T19 LoanDetailScreen)
 
 ## Done
 | Task | When | Notes |
 |---|---|---|
+| T18 LoansScreen | 2026-12-16 | `LoansScreen.tsx` + `components/LoanList.tsx` (mirrors `DepositList`: filter bar, count, sorted `FlatList`, loading/error/empty, pull-to-refresh, old list dimmed while new filters load). "Најдобра понуда" = lowest СВТ, all ties; СВТ 0 means unknown and never wins, so no badge if all are 0. Card tap → `/loan/[id]`, which is a **placeholder** (`src/app/loan/[id].tsx`) until T19. **Also in T18 (Andrej's request):** new filter "Обезбеден" (Сите / Да / Не) on `Loan.secured`, applied on the phone in `LoanList` (the API has no such filter; state `secured` / `setSecured` lives in `useLoanFilters` but outside `filters`, so no new request). Filter names as on sporedi.nbrm.mk (Валута, Рок, Тип на каматна стапка, Тип на кредит, Примања во, Обезбеден); filter bar is a 2-column grid in that order. Shared `mk.filters.*` keys for both tabs; `mk.detail.*` labels aligned (`rateType`, `loanType`, `incomeType`, `secured`, `minAmount` = "Минимален износ на депозит", as in NOTES.md). The site's own table column names could not be read (texts are not in its public JS), so card labels ("Минимум", "Најмногу", "СВТ") are unchanged: Design should compare them with the site. `tsc` + lint pass (typed routes needed the dev server started once). Not yet checked on a phone. |
 | T17 Loan filters | 2026-12-16 | `hooks/useLoanFilters.ts` + `components/LoanFilterBar.tsx`. Default: MKD only, term and all other filters "Сите" (decided by Andrej), sort nominal rate low → high. Two rows of selects (currency, term, rate type / loan type, income type) + `SortBar`. `ready` mirrors Deposits. `tsc` + lint pass. Not mounted yet (T18), not checked on a phone. |
 | T16 LoanCard | 2026-12-16 | `components/LoanCard.tsx`: bank, big nominal rate with `СВТ x,xx%` under it (`СВТ —` if СВТ is 0), chips (type, currency, rate type, девизна клаузула, обезбедување, best), footer = max amount, then `UpdatedAt` on its own line. `LoansScreen` temporarily shows 5 mock cards (T18 replaces it). `tsc` + lint pass. Not yet checked on a phone. |
 
 ## Interfaces (what others can use from my area)
+- `LoanList({ state })` in `components/LoanList.tsx`: the whole list for a `useLoanFilters()` state that is `ready`. Applies `state.secured` itself.
 - `LoanCard({ loan, isBest?, selected?, onPress, onLongPress? })` in `src/features/loans/components/LoanCard.tsx`. `isBest` = lowest СВТ (T18 decides).
 
-- `useLoanFilters(): { filters, setFilter(key, value), sort, setSort(key, order), reset, ready }` in `src/features/loans/hooks/useLoanFilters.ts`. Call `useLoans(filters)` only when `ready`.
-- `LoanFilterBar({ filters, onFilterChange, sort, onSortChange })` in `src/features/loans/components/LoanFilterBar.tsx`.
+- `useLoanFilters(): { filters, setFilter(key, value), secured, setSecured(value), sort, setSort(key, order), reset, ready }` in `src/features/loans/hooks/useLoanFilters.ts`. Call `useLoans(filters)` only when `ready`.
+- `LoanFilterBar({ filters, onFilterChange, secured, onSecuredChange, sort, onSortChange })` in `src/features/loans/components/LoanFilterBar.tsx`.
 
 ## Requests to others
 <!-- Format: - [ ] @Role: what you need, why, which task it blocks -->
 
 ## Breaking changes
-<!-- Anything others must update because of my change -->
+- Done at Andrej's request during T18, in files I don't own: `src/i18n/mk.ts` (filter and detail label texts, new `filters.secured`), `src/ui/Select.tsx` (label may wrap to 2 lines, `LABEL_LINES = 2`), `src/features/deposits/components/DepositFilterBar.tsx` (see deposits.md). Lead/Design/Deposits: please review in the PR.

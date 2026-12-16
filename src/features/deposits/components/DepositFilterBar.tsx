@@ -23,7 +23,7 @@ const SORT_OPTIONS: SortOption<DepositSortKey>[] = [
   { key: 'termMonths', label: mk.sort.term, defaultOrder: DEPOSIT_SORT_ORDERS.termMonths },
 ];
 
-/** Currency, term and rate type selects, with the sort chips under them. */
+/** Currency and term side by side, rate type under them, then the sort chips (names as on sporedi.nbrm.mk). */
 export function DepositFilterBar({ filters, onFilterChange, sort, onSortChange }: Props) {
   const currencies = useCurrencies().data ?? [];
   const terms = useDepositTerms().data ?? [];
@@ -46,6 +46,9 @@ export function DepositFilterBar({ filters, onFilterChange, sort, onSortChange }
           onChange={(value) => onFilterChange('termMonths', value ?? undefined)}
           allowAll
         />
+      </View>
+      {/* Alone in its row, so "Тип на каматна стапка" has the full width and is not cut off. */}
+      <View style={styles.row}>
         <Select
           label={mk.filters.rateType}
           value={filters.rateTypeId ?? null}

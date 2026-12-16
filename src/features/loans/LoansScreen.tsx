@@ -1,28 +1,18 @@
-import { ScrollView, StyleSheet } from 'react-native';
-
-import { useLoans } from '@/api/queries';
-import { LoanCard } from '@/features/loans/components/LoanCard';
 import { mk } from '@/i18n/mk';
-import { colors, spacing } from '@/theme';
+import { Loading } from '@/ui/Loading';
 import { Screen } from '@/ui/Screen';
 
-const PREVIEW_COUNT = 5;
+import { LoanList } from './components/LoanList';
+import { useLoanFilters } from './hooks/useLoanFilters';
 
-/** Temporary: shows a few cards so LoanCard can be checked on a phone. T18 replaces it with the real screen. */
+/** Loans tab: filterable, sortable list of loan offers. */
 export function LoansScreen() {
-  const { data = [] } = useLoans();
+  const state = useLoanFilters();
 
   return (
     <Screen title={mk.tabs.loans}>
-      <ScrollView contentContainerStyle={styles.content}>
-        {data.slice(0, PREVIEW_COUNT).map((loan, index) => (
-          <LoanCard key={loan.id} loan={loan} isBest={index === 0} onPress={() => undefined} />
-        ))}
-      </ScrollView>
+      {/* Wait for the default currency, so the first request already has its filter. */}
+      {state.ready ? <LoanList state={state} /> : <Loading />}
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  content: { padding: spacing.lg, gap: spacing.md, backgroundColor: colors.background },
-});

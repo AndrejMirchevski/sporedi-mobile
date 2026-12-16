@@ -11,6 +11,13 @@ export type LoanFilterState = {
   filters: LoanFilters;
   /** Changes one filter; `undefined` removes it ("Сите"). */
   setFilter: <K extends keyof LoanFilters>(key: K, value: LoanFilters[K]) => void;
+  /**
+   * "Обезбеден": `true` = only secured loans, `false` = only unsecured, `undefined` = all.
+   * The API cannot filter on it, so `LoanList` applies it on the phone (and it stays out of `filters`,
+   * so changing it does not trigger a new request).
+   */
+  secured: boolean | undefined;
+  setSecured: (value: boolean | undefined) => void;
   sort: LoanSort;
   setSort: (key: LoanSortKey, order: SortOrder) => void;
   /** Back to the defaults (MKD, everything else "Сите", sorted by nominal rate low → high). */
@@ -27,6 +34,7 @@ export function useLoanFilters(): LoanFilterState {
   const currencies = useCurrencies();
   // Only what the user changed; everything else comes from the defaults.
   const [overrides, setOverrides] = useState<LoanFilters>({});
+  const [secured, setSecured] = useState<boolean | undefined>(undefined);
   const [sort, setSortState] = useState<LoanSort>(DEFAULT_LOAN_SORT);
 
   const defaultCurrencyId = currencies.data?.find((c) => c.code === DEFAULT_CURRENCY_CODE)?.id;
@@ -44,8 +52,9 @@ export function useLoanFilters(): LoanFilterState {
 
   const reset = useCallback(() => {
     setOverrides({});
+    setSecured(undefined);
     setSortState(DEFAULT_LOAN_SORT);
   }, []);
 
-  return { filters, setFilter, sort, setSort, reset, ready: !currencies.isPending };
+  return { filters, setFilter, secured, setSecured, sort, setSort, reset, ready: !currencies.isPending };
 }
