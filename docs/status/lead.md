@@ -4,17 +4,18 @@ Written by the Lead agent (or person) at the end of every task. All agents read 
 Newest entries on top. Keep each entry to a few lines.
 
 ## Now working on
-- (nothing; T01 waiting for PR merge, next: T31 first APK build)
+- (nothing; T02 waiting for PR merge, next: T31 first APK build)
 
 ## Done
 | Task | When | Notes |
 |---|---|---|
+| T02 Theme tokens | 2026-12-16 | Real colours from nbrm.mk CSS (list in design.md). New tokens: `primaryLight`, `accentDark`, `link`. Gold only for fills/icons/badges. |
 | T01 Scaffold | 2026-12-15 | Template code removed, folders from CLAUDE.md §4 created, 4 placeholder tabs, QueryClientProvider, temporary theme values. Needs a quick Expo Go check of the 4 tabs. |
 
 ## Interfaces (what others can use from my area)
 - `src/app/_layout.tsx`: `QueryClientProvider` (`retry: 1`) and a Stack with headers hidden. A comment marks where `CompareProvider` goes (T23).
 - `src/app/(tabs)/_layout.tsx`: 4 tabs. Each tab file only renders `<XScreen />` from `src/features/<x>/`. Replace the placeholder screens in place (`DepositsScreen`, `LoansScreen`, `CompareScreen`, `MoreScreen`).
-- `src/theme`: `import { colors, spacing, radius, typography, theme } from '@/theme'`. **Colour values are temporary placeholders**; Design replaces them in T02 (names stay the same).
+- `src/theme`: `import { colors, spacing, radius, typography, theme } from '@/theme'`. Colours come from nbrm.mk (T02). New tokens: `primaryLight`, `accentDark` (gold text only), `link`. Gold `accent` is for fills, icons and badges, never text.
 - `src/i18n/mk.ts`: `mk` object for all UI strings; add your own sections, don't hard-code text.
 - Path alias `@/` points to `src/`.
 - Installed: `@tanstack/react-query`, `@react-native-async-storage/async-storage`, `@expo/vector-icons`, ESLint (`npx expo lint`).
