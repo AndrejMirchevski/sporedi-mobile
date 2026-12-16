@@ -1,3 +1,7 @@
+/** Approved explanation of девизна клаузула, shared by the detail screen hint and the glossary. */
+const FX_CLAUSE_EXPLANATION =
+  'Ако денарот ја загуби вредноста во однос на странската валута, ратата станува поголема.';
+
 /** All UI strings (Macedonian). Components never hard-code text. */
 export const mk = {
   tabs: {
@@ -81,14 +85,15 @@ export const mk = {
     yes: 'Да',
     no: 'Не',
     openBankPage: 'Повеќе за услугата',
+    showMore: 'Прикажи повеќе',
+    showLess: 'Прикажи помалку',
     bankPageGone:
       'Страницата за услугата не е достапна, ја отворивме почетната страница на банката.',
     openBankPageFailed: 'Страната на банката не може да се отвори.',
     bestForFilters: 'Најдобра понуда за избраните филтри',
     totalCostHint:
       'Стапка на вкупни трошоци: вкупната каматна стапка која ги вклучува сите трошоци на кредитот.',
-    fxClauseHint:
-      'Кредитот е врзан за курсот на странска валута (најчесто евро). Ако курсот расте, расте и ратата.',
+    fxClauseHint: FX_CLAUSE_EXPLANATION,
   },
   compare: {
     title: 'Спореди',
@@ -137,7 +142,7 @@ export const mk = {
     },
     fxClause: {
       term: 'Девизна клаузула',
-      text: 'Кредит во денари врзан за курсот на странска валута. Ако денарот ја загуби вредноста во однос на странската валута, ратата станува поголема.',
+      text: `Кредит во денари врзан за курсот на странска валута. ${FX_CLAUSE_EXPLANATION}`,
     },
     sightDeposit: {
       term: 'Депозит по видување',

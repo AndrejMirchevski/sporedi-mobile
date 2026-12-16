@@ -12,6 +12,8 @@ type Props = {
   scroll?: boolean;
   /** Shows a ← button on the left of the header (detail screens): pass `router.back`. */
   onBack?: () => void;
+  /** Fixed bar at the bottom, above the system navigation bar (e.g. the bank-page button on detail screens). Use with `scroll`. */
+  footer?: React.ReactNode;
   children: React.ReactNode;
 };
 
@@ -23,7 +25,7 @@ const MIN_TOUCH = 44;
  * Base layout for every screen: navy header (with the nbrm.mk gold line under it),
  * safe-area padding at the top and the pale app background.
  */
-export function Screen({ title, scroll = false, onBack, children }: Props) {
+export function Screen({ title, scroll = false, onBack, footer, children }: Props) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -58,6 +60,9 @@ export function Screen({ title, scroll = false, onBack, children }: Props) {
       ) : (
         <View style={styles.content}>{children}</View>
       )}
+      {footer ? (
+        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>{footer}</View>
+      ) : null}
     </View>
   );
 }
@@ -77,5 +82,13 @@ const styles = StyleSheet.create({
   titleWithBack: { paddingLeft: 0 },
   goldLine: { height: GOLD_LINE, backgroundColor: colors.accent },
   content: { flex: 1 },
+  footer: {
+    backgroundColor: colors.surface,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    gap: spacing.sm,
+  },
   scrollContent: { padding: spacing.lg, gap: spacing.md },
 });

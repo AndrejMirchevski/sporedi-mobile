@@ -10,10 +10,10 @@ import { colors, spacing, typography } from '@/theme';
 import { BankAvatar } from '@/ui/BankAvatar';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { CollapsibleText } from '@/ui/CollapsibleText';
+import { DetailRow } from '@/ui/DetailRow';
 import { Screen } from '@/ui/Screen';
 import { StateMessage } from '@/ui/StateMessage';
-
-import { DetailRow } from './components/DetailRow';
 
 const NO_VALUE = '—';
 
@@ -53,8 +53,15 @@ export function DepositDetailScreen() {
 
   const { url } = deposit;
 
+  const footer = url ? (
+    <>
+      {linkNote ? <Text style={styles.note}>{linkNote}</Text> : null}
+      <Button label={mk.detail.openBankPage} icon="open-outline" loading={opening} onPress={() => openBankPage(url)} />
+    </>
+  ) : undefined;
+
   return (
-    <Screen title={deposit.bankName} onBack={router.back} scroll>
+    <Screen title={deposit.bankName} onBack={router.back} scroll footer={footer}>
       <Card>
         <View style={styles.top}>
           <BankAvatar name={deposit.bankName} />
@@ -72,15 +79,11 @@ export function DepositDetailScreen() {
 
       <Card>
         <Text style={styles.heading}>{mk.detail.info}</Text>
-        <Text style={styles.info}>{deposit.info.trim() || NO_VALUE}</Text>
+        <CollapsibleText text={deposit.info.trim() || NO_VALUE} />
       </Card>
 
       {/* T22: DepositCalculator goes here. */}
 
-      {url ? (
-        <Button label={mk.detail.openBankPage} icon="open-outline" loading={opening} onPress={() => openBankPage(url)} />
-      ) : null}
-      {linkNote ? <Text style={styles.note}>{linkNote}</Text> : null}
     </Screen>
   );
 }
@@ -91,5 +94,4 @@ const styles = StyleSheet.create({
   rate: { ...typography.rate, color: colors.primary, flexShrink: 0, textAlign: 'right' },
   heading: { ...typography.subtitle, color: colors.text },
   note: { ...typography.body, color: colors.textMuted },
-  info: { ...typography.body, color: colors.text },
 });
