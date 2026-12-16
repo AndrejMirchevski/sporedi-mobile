@@ -4,7 +4,7 @@ Written by the API agent (or person) at the end of every task. All agents read e
 Newest entries on top. Keep each entry to a few lines.
 
 ## Now working on
-- (nothing; T07 waiting for PR merge, next: T08 formatting)
+- (nothing; T08 waiting for PR merge, next: T09 sorting)
 
 ## Done
 | Task | When | Notes |
@@ -29,6 +29,7 @@ Newest entries on top. Keep each entry to a few lines.
   - Offers, cached 10 min: `useDeposits(filters: DepositFilters = {}): Deposit[]`, `useLoans(filters: LoanFilters = {}): Loan[]`. The key compares filters by value, so a new object each render is fine. While filters change, the previous list stays in `data` and `isPlaceholderData` is true. Lists are unsorted: sort on the phone with T09.
   - Detail: `useDepositById(id: string): Deposit | undefined`, `useLoanById(id: string): Loan | undefined`. They search the cached lists only. `undefined` means show "Понудата не е пронајдена" + a back button. Not reactive: they read the cache on every render.
   - `queryKeys`: key builders (`queryKeys.deposits(filters)`, `queryKeys.banks`, …) for invalidation.
+- `src/lib/format.ts` (pure, import from `@/lib/format`): `formatMoney(amount: number | null, currency: string): string` (`60.000,00 ден.`, EUR `€`, other codes as given, null → `—`), `formatPercent(value: number): string` (`3,10%`), `formatTerm(months: number | null): string` (`12 месеци`, `1 месец`, null/0 → `По видување`), `formatDate(iso: string): string` (`16.12.2026`, bad input → `—`). Tests: `npm test`; put new tests next to the code as `*.test.ts`.
 - `src/api/config.ts`: `BASE_URL`, `USE_MOCKS` (currently `true`), `REQUEST_TIMEOUT_MS` (15000).
 - `docs/api-samples/*.json`: real API responses (deposit/loan are subsets). Read `docs/api-samples/NOTES.md` before using them: deposit `maxAmount` is the minimum amount, offers have no `bankId`, no field is ever null.
 
