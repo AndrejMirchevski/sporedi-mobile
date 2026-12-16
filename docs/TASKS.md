@@ -235,6 +235,17 @@ Same as T12–T15 for loans, with these differences:
 - D and N place it in their detail screens (one line each, A tells them which).
 - **Done when:** typing changes the result instantly; empty or 0 input shows `—`, not `NaN`.
 
+### T32 · Advanced filters ("Повеќе филтри") · A (logic) + D (deposits UI) + N (loans UI)
+- **Why:** users think "I have 50.000 ден." or "6 to 24 months", not one exact term.
+- **Logic (A):** `src/lib/advancedFilters.ts`, pure functions + tests:
+  - Deposits: `termMin`/`termMax` (months, inclusive), `myAmount` (keep offers whose `minAmount` is null or `<= myAmount`), `minRate` (`nominalRate >= minRate`).
+  - Loans: `amountNeeded` (keep offers whose `maxAmount` is null or `>= amountNeeded`), `maxTotalCostRate` (`totalCostRate <= value`, the СВТ), `termMin`/`termMax`.
+  - Empty/undefined value = no filter. Sight deposits (`termMonths` null) are excluded by a term range.
+- **UI (D and N, each on their own screen):** a "Повеќе филтри" button under the filter bar with a count badge of active advanced filters. It opens a bottom sheet (same style as `Select`) with the inputs (numeric keyboards, two term selects for од/до) and "Примени" / "Ресетирај". Applied on the phone after the API result, before sorting.
+- A term range replaces the exact term select: setting a range sets the term select to "Сите", and choosing an exact term clears the range.
+- All texts in `mk.ts` (`filters.advanced` section). T26 later saves these with the other filters.
+- **Done when:** on both tabs, each filter changes the list and count, the badge shows the number of active filters, and reset brings back the full list.
+
 ### T23 · Compare selection store · D
 - **Files:** `src/store/compareSelection.tsx`, then L adds the provider in `src/app/_layout.tsx`.
 - **How it works:** a React context, no library. State `{ kind: 'deposit' | 'loan' | null, items: (Deposit | Loan)[] }`. Functions: `toggle(item, kind)`, `isSelected(id)`, `clear()`. Max **3** items. Selecting a different kind than the current one asks "Започни нова споредба?" and clears. Holds the item objects themselves, so the compare screen needs no fetch.
@@ -286,8 +297,9 @@ README: what the app does, 3–4 screenshots, how to run (`npm install`, `npx ex
 ---
 
 ## If time is short, cut in this order
-1. T28 More screen → keep only the disclaimer
-2. T26 favourites (keep last-filters only, or drop both)
-3. T22 loan calculator (keep the deposit one)
-4. T25 calculator row under the compare table
+1. T32 advanced filters
+2. T28 More screen → keep only the disclaimer
+3. T26 favourites (keep last-filters only, or drop both)
+4. T22 loan calculator (keep the deposit one)
+5. T25 calculator row under the compare table
 Never cut: loading/error/empty states, both platforms working, the compare screen.

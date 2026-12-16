@@ -20,6 +20,7 @@ The Deposits agent builds the mirror image of your screens. Look at theirs so th
 4. **T24** selection on the loans list (follow the steps Deposits writes in `docs/status/deposits.md`).
 5. **T26** preferences (save last filters for both tabs; tell Deposits the two lines to add) → **T27** best-offer badge (loans side)
    → **T28** More screen (content from Design).
+6. **T32** "Повеќе филтри" bottom sheet on the loans screen (uses A's `advancedFilters.ts`; mirror Deposits' version).
 
 ## You receive
 - From API: hooks, `format*`, `sortBy`, mocks, calculator (see "Interfaces" in `docs/status/api.md`).
