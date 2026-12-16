@@ -67,5 +67,13 @@ the fix is on NBRM's side (allow-list the app), not ours.
 - `SortBy` (response field name, e.g. `nominalInterestRate`) + `SortOrder` (`asc`/`desc`) work.
 - **`BankId` takes one number only.** An array or `"1,2"` → 400; `BankIds` is ignored. Multi-bank filtering (`bankIds`) must be done on the phone.
 - An unknown or inactive id (e.g. `CurrencyId: 99`) → 400 with a Macedonian `message`, not an empty list.
+
+### How the app uses them (T06)
+
+- **No `Page`/`PageSize`:** the app asks for the whole list in one call (verified above). A page-size loop would stop
+  early if the server capped the page below the requested size.
+- **Sight deposits** (`termMonths: 0` in the app) are requested with `IsSightDeposit: true`, not `DeadlineMonths: 0`.
+- **Several banks** (`bankIds`) are filtered on the phone after mapping (offers are linked to banks by name).
+- **Mock mode** (`USE_MOCKS`) applies every filter on the phone, since the samples cannot be filtered by a server.
 - The website itself calls `POST bank`, every `GET bank/{id}` (for logos), `POST interestRateType`, `POST currency`,
   `GET depositDeadlineMonths` and `POST deposit`.
