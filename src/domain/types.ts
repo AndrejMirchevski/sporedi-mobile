@@ -76,7 +76,7 @@ export type Loan = {
   termMonths: number | null;
   /** Номинална каматна стапка, percent. */
   nominalRate: number;
-  /** ЕКС – вкупна цена на кредитот, percent. */
+  /** СВТ – стапка на вкупни трошоци, percent. */
   totalCostRate: number;
   /** "Други информации" from the bank. */
   info: string;

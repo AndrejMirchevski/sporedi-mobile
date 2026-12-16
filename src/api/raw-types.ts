@@ -141,7 +141,7 @@ export type RawLoan = {
   deadlineMonths: number;
   /** Percent. */
   nominalInterestRate: number;
-  /** ЕКС, percent. */
+  /** СВТ, percent. */
   totalCostRate: number;
   /** Free text from the bank, can be long. */
   additionalData: string;

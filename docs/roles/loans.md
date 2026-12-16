@@ -5,8 +5,8 @@ The other agents are **Lead**, **API** and **Deposits**; the **Design** person w
 Together you build one app (see `CLAUDE.md`). Your job: the loans screens, then preferences and the More screen.
 
 ## Your mission
-Make comparing loans understandable for ordinary people: show the nominal rate *and* the ЕКС (total cost),
-explain the terms (ЕКС, девизна клаузула), and make the cheapest loan obvious.
+Make comparing loans understandable for ordinary people: show the nominal rate *and* the СВТ (total cost),
+explain the terms (СВТ, девизна клаузула), and make the cheapest loan obvious.
 The Deposits agent builds the mirror image of your screens. Look at theirs so the two tabs feel like one app.
 
 ## Your files (only you edit these)

@@ -214,7 +214,7 @@ export type Loan = {
   maxAmount: number | null;
   termMonths: number | null;
   nominalRate: number;       // номинална каматна стапка %
-  totalCostRate: number;     // ЕКС – вкупна цена на кредитот %
+  totalCostRate: number;     // СВТ – стапка на вкупни трошоци %
   updatedAt: string;
   url?: string;
 };
@@ -236,7 +236,7 @@ export type Loan = {
 
 ### Must have (MVP — done by Thu 17:00)
 1. Deposits list: filter by currency, term, rate type; sort by rate (default high → low), bank, amount, term.
-2. Loans list: filter by loan type, currency, rate type; sort by nominal rate, ЕКС, amount, term.
+2. Loans list: filter by loan type, currency, rate type; sort by nominal rate, СВТ, amount, term.
 3. Offer card on a phone = bank name, big rate %, key facts as chips. Tap → detail screen with all fields + link to bank.
 4. Loading / error / empty states, pull to refresh, "Ажурирано на" date shown.
 5. Works on Android and iOS via Expo Go, **and** builds as an installable Android APK (T31).
@@ -249,7 +249,7 @@ export type Loan = {
 9. "Најдобра понуда" badge on the best rate for the current filters.
 
 ### Nice to have (only if everything above works)
-10. Dark mode, MK/EN/AL language switch, explanation tooltips (what is ЕКС, what is девизна клаузула).
+10. Dark mode, MK/EN/AL language switch, explanation tooltips (what is СВТ, what is девизна клаузула).
 
 ## 7. Conventions
 
