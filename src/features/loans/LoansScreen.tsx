@@ -1,18 +1,28 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 
+import { useLoans } from '@/api/queries';
+import { LoanCard } from '@/features/loans/components/LoanCard';
 import { mk } from '@/i18n/mk';
-import { colors, typography } from '@/theme';
+import { colors, spacing } from '@/theme';
+import { Screen } from '@/ui/Screen';
 
-/** Placeholder screen, replaced by the real feature. */
+const PREVIEW_COUNT = 5;
+
+/** Temporary: shows a few cards so LoanCard can be checked on a phone. T18 replaces it with the real screen. */
 export function LoansScreen() {
+  const { data = [] } = useLoans();
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{mk.tabs.loans}</Text>
-    </View>
+    <Screen title={mk.tabs.loans}>
+      <ScrollView contentContainerStyle={styles.content}>
+        {data.slice(0, PREVIEW_COUNT).map((loan, index) => (
+          <LoanCard key={loan.id} loan={loan} isBest={index === 0} onPress={() => undefined} />
+        ))}
+      </ScrollView>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
-  title: { ...typography.title, color: colors.primary },
+  content: { padding: spacing.lg, gap: spacing.md, backgroundColor: colors.background },
 });
