@@ -1,0 +1,77 @@
+import { useMemo } from 'react';
+import { FlatList, StyleSheet, Text } from 'react-native';
+import { router } from 'expo-router';
+
+import { userMessage } from '@/api/client';
+import { useDeposits } from '@/api/queries';
+import { mk } from '@/i18n/mk';
+import { sortBy } from '@/lib/sort';
+import { colors, spacing, typography } from '@/theme';
+import { EmptyState } from '@/ui/EmptyState';
+import { ErrorState } from '@/ui/ErrorState';
+import { Loading } from '@/ui/Loading';
+
+import type { DepositFilterState } from '../hooks/useDepositFilters';
+import { DepositCard } from './DepositCard';
+import { DepositFilterBar } from './DepositFilterBar';
+
+/** Opacity of the old list while the list for new filters loads. */
+const REFRESHING_OPACITY = 0.5;
+
+type Props = {
+  /** Filters and sort from `useDepositFilters`, which must be `ready`. */
+  state: DepositFilterState;
+};
+
+/** Filter bar plus the sorted deposit offers, with loading, error and empty states. */
+export function DepositList({ state }: Props) {
+  const { filters, setFilter, sort, setSort, reset } = state;
+  const { data, isPending, isError, error, refetch, isRefetching, isPlaceholderData } = useDeposits(filters);
+
+  const deposits = useMemo(() => sortBy(data ?? [], sort.key, sort.order), [data, sort]);
+
+  // The highest rate gets the badge (all of them if tied); a rate of 0 is not "best".
+  const bestRate = useMemo(() => Math.max(0, ...deposits.map((d) => d.nominalRate)), [deposits]);
+
+  const header = (
+    <>
+      <DepositFilterBar filters={filters} onFilterChange={setFilter} sort={sort} onSortChange={setSort} />
+      {deposits.length > 0 && <Text style={styles.count}>{mk.card.offersCount(deposits.length)}</Text>}
+    </>
+  );
+
+  let empty = null;
+  if (isPending) {
+    empty = <Loading />;
+  } else if (isError) {
+    empty = <ErrorState message={userMessage(error)} onRetry={refetch} />;
+  } else {
+    empty = <EmptyState message={mk.states.emptyDeposits} onReset={reset} />;
+  }
+
+  return (
+    <FlatList
+      data={deposits}
+      keyExtractor={(item) => item.id}
+      contentContainerStyle={styles.list}
+      style={isPlaceholderData ? styles.refreshing : undefined}
+      ListHeaderComponent={header}
+      ListEmptyComponent={empty}
+      refreshing={isRefetching && !isPlaceholderData}
+      onRefresh={refetch}
+      renderItem={({ item }) => (
+        <DepositCard
+          deposit={item}
+          isBest={bestRate > 0 && item.nominalRate === bestRate}
+          onPress={() => router.push({ pathname: '/deposit/[id]', params: { id: item.id } })}
+        />
+      )}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  list: { flexGrow: 1, padding: spacing.lg, gap: spacing.md },
+  refreshing: { opacity: REFRESHING_OPACITY },
+  count: { ...typography.caption, color: colors.textMuted },
+});

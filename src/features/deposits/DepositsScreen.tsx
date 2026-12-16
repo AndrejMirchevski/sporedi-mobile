@@ -1,43 +1,18 @@
-import { FlatList, StyleSheet } from 'react-native';
-
-import { useDeposits } from '@/api/queries';
 import { mk } from '@/i18n/mk';
-import { spacing } from '@/theme';
 import { Loading } from '@/ui/Loading';
 import { Screen } from '@/ui/Screen';
 
-import { DepositCard } from './components/DepositCard';
+import { DepositList } from './components/DepositList';
+import { useDepositFilters } from './hooks/useDepositFilters';
 
-const PREVIEW_COUNT = 5;
-
-/** Temporary preview of DepositCard on mock data. T14 replaces it with the real screen. */
+/** Deposits tab: filterable, sortable list of deposit offers. */
 export function DepositsScreen() {
-  const { data, isPending } = useDeposits();
-  const deposits = (data ?? []).slice(0, PREVIEW_COUNT);
+  const state = useDepositFilters();
 
   return (
     <Screen title={mk.tabs.deposits}>
-      {isPending ? (
-        <Loading />
-      ) : (
-        <FlatList
-          data={deposits}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.list}
-          renderItem={({ item, index }) => (
-            <DepositCard
-              deposit={item}
-              isBest={index === 0}
-              selected={index === 1}
-              onPress={() => undefined}
-            />
-          )}
-        />
-      )}
+      {/* Wait for the default currency, so the first request already has its filter. */}
+      {state.ready ? <DepositList state={state} /> : <Loading />}
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  list: { padding: spacing.lg, gap: spacing.md },
-});
