@@ -4,11 +4,12 @@ Written by the API agent (or person) at the end of every task. All agents read e
 Newest entries on top. Keep each entry to a few lines.
 
 ## Now working on
-- (nothing; T08 waiting for PR merge, next: T09 sorting)
+- (nothing; T09 waiting for PR merge, next: T20 when Deposits/Loans are on mocks)
 
 ## Done
 | Task | When | Notes |
 |---|---|---|
+| T09 Sorting | 2026-12-16 | `src/lib/sort.ts` + test. 14 tests pass, `tsc` + lint pass. |
 | T07 Query hooks | 2026-12-16 | `src/api/queries.ts`. `tsc` + lint pass. **Live check passed** on a real phone in Expo Go with `USE_MOCKS = false`: 198 MKD deposits, 165 loans, 14 banks, no error. Rates are percent (12-month MKD top 3: М Банка 3.1, Централна кооперативна 3, Универзална инвестициона 2.6, all Фиксна), so no conversion is needed. `USE_MOCKS` is back to `true`. |
 | T06 Endpoints and mappers | 2026-12-16 | `endpoints.ts` + `mappers.ts` + `filters.ts` (phone-side filtering, split out to keep files short). No paging (whole list in one call), sight = `IsSightDeposit: true`, `bankIds` filtered on the phone; mocks filtered on the phone. Mock check: `getDeposits({ currencyId: 1 })` → 15 MKD deposits; all mock bank names matched. `tsc` + lint pass. |
 | T05 API client and config | 2026-12-16 | `client.ts` + `config.ts`, `errors` strings added to `mk.ts` (Lead allowed it for this task). **Cloudflare test passed** on a real phone in Expo Go: live `POST currency` returned data. |
@@ -30,6 +31,7 @@ Newest entries on top. Keep each entry to a few lines.
   - Detail: `useDepositById(id: string): Deposit | undefined`, `useLoanById(id: string): Loan | undefined`. They search the cached lists only. `undefined` means show "Понудата не е пронајдена" + a back button. Not reactive: they read the cache on every render.
   - `queryKeys`: key builders (`queryKeys.deposits(filters)`, `queryKeys.banks`, …) for invalidation.
 - `src/lib/format.ts` (pure, import from `@/lib/format`): `formatMoney(amount: number | null, currency: string): string` (`60.000,00 ден.`, EUR `€`, other codes as given, null → `—`), `formatPercent(value: number): string` (`3,10%`), `formatTerm(months: number | null): string` (`12 месеци`, `1 месец`, null/0 → `По видување`), `formatDate(iso: string): string` (`16.12.2026`, bad input → `—`). Tests: `npm test`; put new tests next to the code as `*.test.ts`.
+- `src/lib/sort.ts` (pure, import from `@/lib/sort`): `sortBy<T extends { bankName: string }>(list: readonly T[], key: keyof T, order: SortOrder): T[]` (new array; numbers numeric, text `localeCompare('mk')`, null/undefined always last, ties by `bankName` A→Ш). Defaults: `DEFAULT_DEPOSIT_SORT` (`nominalRate` desc), `DEFAULT_LOAN_SORT` (`nominalRate` asc). Natural order per key when the user picks a sort option: `DEPOSIT_SORT_ORDERS` (rate desc, bank asc, min amount asc, term asc), `LOAN_SORT_ORDERS` (rate asc, ЕКС asc, max amount desc, term asc), e.g. `sortBy(list, key, DEPOSIT_SORT_ORDERS[key])`.
 - `src/api/config.ts`: `BASE_URL`, `USE_MOCKS` (currently `true`), `REQUEST_TIMEOUT_MS` (15000).
 - `docs/api-samples/*.json`: real API responses (deposit/loan are subsets). Read `docs/api-samples/NOTES.md` before using them: deposit `maxAmount` is the minimum amount, offers have no `bankId`, no field is ever null.
 
