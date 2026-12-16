@@ -69,7 +69,7 @@ Full details per person: `docs/roles/<role>.md`. Agent setup: `docs/roles/README
 1. **(20 s)** The problem: the website table is hard to read on a phone.
 2. **(60 s)** Депозити, MKD, 12 months → sorted cards, best offer badge → tap → detail → calculator: "100.000 ден. → you earn X ден."
 3. **(60 s)** Long-press 3 offers → Спореди → side by side, best values highlighted, the same amount compared across banks.
-4. **(40 s)** Кредити → ЕКС explained → monthly payment estimate. Favourite banks, filters remembered.
+4. **(40 s)** Кредити → СВТ explained → monthly payment estimate. Favourite banks, filters remembered.
 5. **(30 s)** It runs on **both** Android (installed APK) and iPhone. Own native UI, data from the NBRM API, no WebView.
 6. **(30 s)** Code is clean and documented: one architecture slide (CLAUDE.md §3 diagram). Ready for NBRM to publish.
 

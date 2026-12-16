@@ -129,7 +129,7 @@ See docs/PLAN.md for who is who.
 - **How it works:** `sortBy<T>(list: T[], key: keyof T, order: SortOrder): T[]`, returns a new array; numbers compare numerically, strings with `localeCompare('mk')`, `null`/`undefined` always last whatever the order. Ties are broken by `bankName` so the order is stable.
 - Sort options:
   - Deposits: rate (default, high→low), bank (A→Ш), min amount (low→high), term (short→long).
-  - Loans: rate (default, low→high), ЕКС (low→high), max amount (high→low), term.
+  - Loans: rate (default, low→high), СВТ (low→high), max amount (high→low), term.
 - **Done when:** tests pass.
 
 ### T10 · UI kit · X writes the spec, L builds it
@@ -189,10 +189,10 @@ See docs/PLAN.md for who is who.
 
 ### T16–T19 · Loans · N
 Same as T12–T15 for loans, with these differences:
-- **T16 LoanCard:** big number = nominal rate, and under it "ЕКС 7,45%" (total cost rate). Chips: loan type, currency, rate type, "Девизна клаузула" if `fxClause`, "Со обезбедување"/"Без обезбедување". Footer: max amount.
+- **T16 LoanCard:** big number = nominal rate, and under it "СВТ 7,45%" (total cost rate). Chips: loan type, currency, rate type, "Девизна клаузула" if `fxClause`, "Со обезбедување"/"Без обезбедување". Footer: max amount.
 - **T17 filters:** loan type (`useLoanTypes`), currency, rate type, term (`useLoanTerms`), and income type (`useIncomeTypes`) in a second row or a "Повеќе филтри" sheet. Default sort: nominal rate low→high. Sort options from T09.
-- **T18 LoansScreen:** `isBest` = lowest `totalCostRate` (ЕКС is what the loan really costs, so it's the fair "best").
-- **T19 LoanDetailScreen:** all fields, plus a one-line explanation under ЕКС: "Вкупна цена на кредитот: каматата плус сите надоместоци, изразена како годишен процент." and under девизна клаузула what it means.
+- **T18 LoansScreen:** `isBest` = lowest `totalCostRate` (СВТ is what the loan really costs, so it's the fair "best").
+- **T19 LoanDetailScreen:** all fields, plus a one-line explanation under СВТ: "Стапка на вкупни трошоци: вкупната каматна стапка која ги вклучува сите трошоци на кредитот." and under девизна клаузула what it means.
 
 ---
 
@@ -249,8 +249,8 @@ Same as T12–T15 for loans, with these differences:
 - **How it works:**
   - Empty state: how to use it ("Држете притиснато на понуда за да ја додадете").
   - Otherwise a table: first column = row labels (fixed), then one column per offer (horizontal `ScrollView` if needed). Header row = bank avatar + name + ✕ to remove.
-  - Deposit rows: rate, term, currency, min amount, rate type, updated. Loan rows: rate, ЕКС, max amount, term, currency, rate type, FX clause, secured.
-  - In each numeric row the best value is highlighted (success colour): deposits → highest rate; loans → lowest rate and lowest ЕКС, highest max amount.
+  - Deposit rows: rate, term, currency, min amount, rate type, updated. Loan rows: rate, СВТ, max amount, term, currency, rate type, FX clause, secured.
+  - In each numeric row the best value is highlighted (success colour): deposits → highest rate; loans → lowest rate and lowest СВТ, highest max amount.
   - Under the table: the calculator for the same amount across all selected offers ("За 100.000 ден. на 12 месеци: Банка А 3.100 ден., Банка Б 2.600 ден.") — this is the strongest demo moment.
 - **Done when:** comparing 3 deposits and 3 loans both look clean on a small phone.
 
@@ -265,7 +265,7 @@ Already computed in T14/T18. Make sure it shows on only the top result(s), and t
 
 ### T28 · More screen · N or X
 - **Files:** `src/features/more/MoreScreen.tsx`, `src/app/(tabs)/more.tsx`.
-- **How it works:** sections: "За апликацијата" (what it does, that the data comes from the NBRM API), the full data disclaimer (T11), "Мои банки" picker (if T26 optional part done), a glossary (номинална каматна стапка, ЕКС, девизна клаузула, депозит по видување) in collapsible rows, app version.
+- **How it works:** sections: "За апликацијата" (what it does, that the data comes from the NBRM API), the full data disclaimer (T11), "Мои банки" picker (if T26 optional part done), a glossary (номинална каматна стапка, СВТ, девизна клаузула, депозит по видување) in collapsible rows, app version.
 
 ---
 

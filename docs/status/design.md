@@ -23,9 +23,10 @@ Newest entries on top. Keep each entry to a few lines.
 ## Done
 | Task | When | Notes |
 |---|---|---|
+| T11 Strings | 2026-12-16 | **Done by Lead on Design's behalf** (Design hadn't started). Added to `src/i18n/mk.ts`: `filters`, `sort`, `states`, `card`, `detail`, `compare`, `calculator`, `more`, `glossary`, `disclaimer`. Existing sections untouched. The disclaimer is written from the T11 spec, not copied from sporedi.nbrm.mk; Design can replace it with the exact site text and polish any wording. `tsc` + lint pass. |
 
 ## Interfaces (what others can use from my area)
-- (none yet)
+- `src/i18n/mk.ts`, import `mk`. Groups: `filters`, `sort`, `states`, `card`, `detail`, `compare`, `calculator`, `more`, `glossary` (`{ term, text }` for nominalRate, totalCost, fxClause, sightDeposit), `disclaimer` (`title`, `text`). Two functions: `mk.card.offersCount(n)` ("1 понуда" / "12 понуди") and `mk.compare.selectedBar(n)` ("Избрани 2/3 · Спореди"). Missing a key? Ask Lead or Design.
 
 ## Requests to others
 <!-- Format: - [ ] @Role: what you need, why, which task it blocks -->
