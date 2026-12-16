@@ -6,12 +6,14 @@ import { mk } from '@/i18n/mk';
 import { formatTerm } from '@/lib/format';
 import { LOAN_SORT_ORDERS } from '@/lib/sort';
 import { spacing } from '@/theme';
-import { Select } from '@/ui/Select';
+import { Select, type SelectOption } from '@/ui/Select';
 import { SortBar, type SortOption } from '@/ui/SortBar';
 
 type Props = {
   filters: LoanFilters;
   onFilterChange: <K extends keyof LoanFilters>(key: K, value: LoanFilters[K]) => void;
+  secured: boolean | undefined;
+  onSecuredChange: (value: boolean | undefined) => void;
   sort: LoanSort;
   onSortChange: (key: LoanSortKey, order: SortOrder) => void;
 };
@@ -23,8 +25,15 @@ const SORT_OPTIONS: SortOption<LoanSortKey>[] = [
   { key: 'termMonths', label: mk.sort.term, defaultOrder: LOAN_SORT_ORDERS.termMonths },
 ];
 
-/** Currency, term and rate type selects, a second row with loan and income type, then the sort chips. */
-export function LoanFilterBar({ filters, onFilterChange, sort, onSortChange }: Props) {
+const YES = 'yes';
+const NO = 'no';
+const SECURED_OPTIONS: SelectOption<string>[] = [
+  { id: YES, label: mk.detail.yes },
+  { id: NO, label: mk.detail.no },
+];
+
+/** Filter selects in a 2-column grid (same names and order as sporedi.nbrm.mk), then the sort chips. */
+export function LoanFilterBar({ filters, onFilterChange, secured, onSecuredChange, sort, onSortChange }: Props) {
   const currencies = useCurrencies().data ?? [];
   const terms = useLoanTerms().data ?? [];
   const rateTypes = useRateTypes().data ?? [];
@@ -48,6 +57,8 @@ export function LoanFilterBar({ filters, onFilterChange, sort, onSortChange }: P
           onChange={(value) => onFilterChange('termMonths', value ?? undefined)}
           allowAll
         />
+      </View>
+      <View style={styles.row}>
         <Select
           label={mk.filters.rateType}
           value={filters.rateTypeId ?? null}
@@ -55,8 +66,6 @@ export function LoanFilterBar({ filters, onFilterChange, sort, onSortChange }: P
           onChange={(value) => onFilterChange('rateTypeId', value ?? undefined)}
           allowAll
         />
-      </View>
-      <View style={styles.row}>
         <Select
           label={mk.filters.loanType}
           value={filters.loanTypeId ?? null}
@@ -64,11 +73,20 @@ export function LoanFilterBar({ filters, onFilterChange, sort, onSortChange }: P
           onChange={(value) => onFilterChange('loanTypeId', value ?? undefined)}
           allowAll
         />
+      </View>
+      <View style={styles.row}>
         <Select
           label={mk.filters.incomeType}
           value={filters.incomeTypeId ?? null}
           options={incomeTypes.map((t) => ({ id: t.id, label: t.name }))}
           onChange={(value) => onFilterChange('incomeTypeId', value ?? undefined)}
+          allowAll
+        />
+        <Select
+          label={mk.filters.secured}
+          value={secured === undefined ? null : secured ? YES : NO}
+          options={SECURED_OPTIONS}
+          onChange={(value) => onSecuredChange(value === null ? undefined : value === YES)}
           allowAll
         />
       </View>

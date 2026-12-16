@@ -20,6 +20,8 @@ type Props<T extends string | number> = {
 
 const ICON_SIZE = 20;
 const MIN_TOUCH = 44;
+/** Long names such as "Тип на каматна стапка" wrap instead of being cut off in a half-width field. */
+const LABEL_LINES = 2;
 /** The sheet never covers the whole screen, so the user sees it is a pop-up. */
 const SHEET_MAX_HEIGHT = '70%';
 
@@ -45,7 +47,7 @@ export function Select<T extends string | number>({ label, value, options, onCha
         style={({ pressed }) => [styles.field, pressed && styles.pressed]}
       >
         <View style={styles.fieldText}>
-          <Text style={styles.label} numberOfLines={1}>
+          <Text style={styles.label} numberOfLines={LABEL_LINES}>
             {label}
           </Text>
           <Text style={styles.value} numberOfLines={1}>
