@@ -4,11 +4,12 @@ Written by the API agent (or person) at the end of every task. All agents read e
 Newest entries on top. Keep each entry to a few lines.
 
 ## Now working on
-- (nothing; T09 waiting for PR merge, next: T20 when Deposits/Loans are on mocks)
+- (nothing; T20 waiting for the iPhone check on 2026-12-17 and PR merge, next: T21 calculations)
 
 ## Done
 | Task | When | Notes |
 |---|---|---|
+| T20 Real API | 2026-12-16 | `USE_MOCKS = false` in `config.ts`, no mapper or screen changes needed. **Android check passed** (Andrej): deposits and loans lists, filters, sorts, detail screens, error state. **iPhone check still open: teammate does it on 2026-12-17**; if it finds a mismatch, save the response to `docs/api-samples/` and fix only the mapper. `tsc`, lint and 24 tests pass. |
 | T09 Sorting | 2026-12-16 | `src/lib/sort.ts` + test. 14 tests pass, `tsc` + lint pass. |
 | T07 Query hooks | 2026-12-16 | `src/api/queries.ts`. `tsc` + lint pass. **Live check passed** on a real phone in Expo Go with `USE_MOCKS = false`: 198 MKD deposits, 165 loans, 14 banks, no error. Rates are percent (12-month MKD top 3: М Банка 3.1, Централна кооперативна 3, Универзална инвестициона 2.6, all Фиксна), so no conversion is needed. `USE_MOCKS` is back to `true`. |
 | T06 Endpoints and mappers | 2026-12-16 | `endpoints.ts` + `mappers.ts` + `filters.ts` (phone-side filtering, split out to keep files short). No paging (whole list in one call), sight = `IsSightDeposit: true`, `bankIds` filtered on the phone; mocks filtered on the phone. Mock check: `getDeposits({ currencyId: 1 })` → 15 MKD deposits; all mock bank names matched. `tsc` + lint pass. |
