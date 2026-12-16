@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors, radius, spacing, typography } from '@/theme';
 
@@ -11,27 +11,32 @@ type Props = {
   /** `primary` = navy fill (main action), `secondary` = navy outline. */
   variant?: 'primary' | 'secondary';
   icon?: IconName;
+  /** Shows a spinner instead of the icon and ignores taps. */
+  loading?: boolean;
 };
 
 const ICON_SIZE = 18;
 const MIN_TOUCH = 44;
 
 /** Full-width-friendly button in the NBRM navy style. */
-export function Button({ label, onPress, variant = 'primary', icon }: Props) {
+export function Button({ label, onPress, variant = 'primary', icon, loading = false }: Props) {
   const isPrimary = variant === 'primary';
   const contentColor = isPrimary ? colors.onPrimary : colors.primary;
 
   return (
     <Pressable
       onPress={onPress}
+      disabled={loading}
       accessibilityRole="button"
+      accessibilityState={{ busy: loading }}
       style={({ pressed }) => [
         styles.base,
         isPrimary ? styles.primary : styles.secondary,
         pressed && styles.pressed,
       ]}
     >
-      {icon ? <Ionicons name={icon} size={ICON_SIZE} color={contentColor} /> : null}
+      {loading ? <ActivityIndicator size="small" color={contentColor} /> : null}
+      {icon && !loading ? <Ionicons name={icon} size={ICON_SIZE} color={contentColor} /> : null}
       <Text style={[styles.label, { color: contentColor }]}>{label}</Text>
     </Pressable>
   );

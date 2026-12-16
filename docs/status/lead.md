@@ -20,13 +20,13 @@ Newest entries on top. Keep each entry to a few lines.
 - `src/i18n/mk.ts`: `mk` object for all UI strings; add your own sections, don't hard-code text.
 - Path alias `@/` points to `src/`.
 - **UI kit (T10)**, import each from `@/ui/<Name>` (named exports, props only, no data fetching):
-  - `Screen({ title?, scroll?, children })`: navy header + gold line, safe area, app background. `scroll` wraps children in a padded ScrollView; leave it off when the screen has its own `FlatList`.
+  - `Screen({ title?, scroll?, onBack?, children })`: navy header + gold line, safe area, app background. `onBack` (e.g. `router.back`) adds a ← button (44px, label "Назад") on the left of the header; use it on detail screens. `scroll` wraps children in a padded ScrollView; leave it off when the screen has its own `FlatList`.
   - `Card({ children, onPress?, onLongPress?, selected?, accessibilityLabel? })`: white, padded (`spacing.lg`), children spaced `spacing.md`; gold border when `selected`. Tappable only if a handler is given.
   - `Chip({ label, tone?: 'default' | 'accent' | 'success' })`: non-tappable label. `success` = "Најдобра понуда".
   - `Select<T extends string | number>({ label, value: T | null, options: SelectOption<T>[], onChange(value: T | null), allowAll? })`: `SelectOption<T> = { id: T; label: string }`. Bottom-sheet modal; `allowAll` adds "Сите" which sends `null`. Has `flex: 1`, so put several in a row.
   - `SortBar<K extends string>({ options: SortOption<K>[], value: K, order: SortOrder, onChange(key: K, order: SortOrder) })`: `SortOption<K> = { key, label, defaultOrder }`. New chip → its `defaultOrder` (use `DEPOSIT_SORT_ORDERS[key]` / `LOAN_SORT_ORDERS[key]` from `@/lib/sort`); active chip → flips.
   - `BankAvatar({ name, size? = 44 })`: initials circle, colour fixed per name. Also exports `bankInitials(name)`.
-  - `Button({ label, onPress, variant?: 'primary' | 'secondary', icon? })`: min height 44. Use for "Отвори на страната на банката".
+  - `Button({ label, onPress, variant?: 'primary' | 'secondary', icon?, loading? })`: min height 44. `loading` shows a spinner and ignores taps. Use for "Повеќе за услугата".
   - `Loading()`, `ErrorState({ message, onRetry })` (pass `userMessage(error)`), `EmptyState({ message, onReset? })` ("Ресетирај филтри" button when `onReset`). All fill the space they get (`flex: 1`).
   - `UpdatedAt({ iso })`: "Ажурирано на 14.12.2026".
 - Theme tokens added in T10: `onPrimary`, `primarySoft`, `successSoft`, `overlay`, `shadow`, `avatarPalette`. Strings: `mk.ui.*`.

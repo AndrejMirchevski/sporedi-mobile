@@ -96,9 +96,18 @@ function positiveOrNull(value: number): number | null {
   return value > 0 ? value : null;
 }
 
+/**
+ * Empty → undefined. Otherwise percent-encodes raw Cyrillic or spaces so iOS can open the link;
+ * decoding first keeps already-encoded URLs from being encoded twice.
+ */
 function optionalUrl(url: string): string | undefined {
   const trimmed = url.trim();
-  return trimmed === '' ? undefined : trimmed;
+  if (trimmed === '') return undefined;
+  try {
+    return encodeURI(decodeURI(trimmed));
+  } catch {
+    return encodeURI(trimmed);
+  }
 }
 
 /** Unknown bank names keep the API's text and get `bankId: null`; cards only need `bankName`. */

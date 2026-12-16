@@ -4,11 +4,12 @@ Written by the Deposits agent (or person) at the end of every task. All agents r
 Newest entries on top. Keep each entry to a few lines.
 
 ## Now working on
-- (nothing; T14 done, waiting for PR merge, next: T15 DepositDetailScreen)
+- (nothing; T15 done, waiting for phone check and PR merge, next: T20 live check, then T22 calculator slot)
 
 ## Done
 | Task | When | Notes |
 |---|---|---|
+| T15 DepositDetailScreen | 2026-12-16 | `DepositDetailScreen.tsx` + `components/DetailRow.tsx`; button "Повеќе за услугата" first checks the page with `resolveBankLink` (`src/lib/bankLink.ts`: 404/410 → bank home page + note), inline note if `openURL` throws; URLs are percent-encoded in `optionalUrl` (mappers.ts, edited by Lead); `src/app/deposit/[id].tsx` is now a thin route. Header card (avatar, bank, big rate), all fields (missing → `—`), full "Други информации", bank-page button (only if `url`, via `Linking.openURL`), not-found state with "Назад". Back arrow comes from Lead's new `Screen onBack`. **No best-offer chip here: T27 will pass `isBest` from the list.** Calculator slot is a comment for T22. `tsc` + lint pass. Not yet checked on a phone. |
 | T14 DepositsScreen | 2026-12-16 | `DepositsScreen.tsx` + `components/DepositList.tsx` (filter bar, count, sorted `FlatList`, loading/error/empty, pull-to-refresh, old list dimmed while new filters load). "Најдобра понуда" on all top-rate offers, never when the top rate is 0. Card tap → `/deposit/[id]`; `src/app/deposit/[id].tsx` is a **placeholder** until T15. `tsc` + lint pass (typed routes need the dev server started once). Not yet checked on a phone. |
 | T13 Deposit filters | 2026-12-16 | `hooks/useDepositFilters.ts` + `components/DepositFilterBar.tsx`. `tsc` + lint pass. Not yet run on a phone (the "log filters once" check is left for T14, where the bar is mounted). |
 | T12 DepositCard | 2026-12-16 | `components/DepositCard.tsx`. `tsc` + lint pass. `DepositsScreen` temporarily shows 5 mock cards (T14 replaces it); card tap does nothing until T15 adds the route. Not yet checked on a phone. |
