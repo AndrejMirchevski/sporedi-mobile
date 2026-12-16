@@ -20,7 +20,7 @@ Newest entries on top. Keep each entry to a few lines.
 - `src/i18n/mk.ts`: `mk` object for all UI strings; add your own sections, don't hard-code text.
 - Path alias `@/` points to `src/`.
 - **UI kit (T10)**, import each from `@/ui/<Name>` (named exports, props only, no data fetching):
-  - `Screen({ title?, scroll?, onBack?, children })`: navy header + gold line, safe area, app background. `onBack` (e.g. `router.back`) adds a ← button (44px, label "Назад") on the left of the header; use it on detail screens. `scroll` wraps children in a padded ScrollView; leave it off when the screen has its own `FlatList`.
+  - `Screen({ title?, scroll?, onBack?, footer?, children })`: navy header + gold line, safe area, app background. `onBack` (e.g. `router.back`) adds a ← button (44px, label "Назад") on the left of the header; use it on detail screens. `scroll` wraps children in a padded ScrollView; leave it off when the screen has its own `FlatList`.
   - `Card({ children, onPress?, onLongPress?, selected?, accessibilityLabel? })`: white, padded (`spacing.lg`), children spaced `spacing.md`; gold border when `selected`. Tappable only if a handler is given.
   - `Chip({ label, tone?: 'default' | 'accent' | 'success' })`: non-tappable label. `success` = "Најдобра понуда".
   - `Select<T extends string | number>({ label, value: T | null, options: SelectOption<T>[], onChange(value: T | null), allowAll? })`: `SelectOption<T> = { id: T; label: string }`. Bottom-sheet modal; `allowAll` adds "Сите" which sends `null`. Has `flex: 1`, so put several in a row.
@@ -28,6 +28,9 @@ Newest entries on top. Keep each entry to a few lines.
   - `BankAvatar({ name, size? = 44 })`: initials circle, colour fixed per name. Also exports `bankInitials(name)`.
   - `Button({ label, onPress, variant?: 'primary' | 'secondary', icon?, loading? })`: min height 44. `loading` shows a spinner and ignores taps. Use for "Повеќе за услугата".
   - `Loading()`, `ErrorState({ message, onRetry })` (pass `userMessage(error)`), `EmptyState({ message, onReset? })` ("Ресетирај филтри" button when `onReset`). All fill the space they get (`flex: 1`).
+  - `DetailRow({ label, value, hint? })`: one "label … value" line of a detail screen (value column wider, no mid-word hyphenation on Android); `hint` is a small explanation under it. Moved here from `features/deposits` (used by both detail screens).
+  - `Screen footer`: fixed bar under the scroll area, padded by the bottom safe-area inset (above the Android nav bar / iPhone home indicator). Detail screens put the "Повеќе за услугата" button and its note there.
+  - `CollapsibleText({ text, maxLines? = 4 })`: long text cut to `maxLines` with "Прикажи повеќе" / "Прикажи помалку"; used for "Други информации".
   - `UpdatedAt({ iso })`: "Ажурирано на 14.12.2026".
 - Theme tokens added in T10: `onPrimary`, `primarySoft`, `successSoft`, `overlay`, `shadow`, `avatarPalette`. Strings: `mk.ui.*`.
 - Installed: `@tanstack/react-query`, `@react-native-async-storage/async-storage`, `@expo/vector-icons`, ESLint (`npx expo lint`).
