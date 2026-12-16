@@ -1,0 +1,109 @@
+{
+  "isSuccess": true,
+  "data": [
+    {
+      "depozitId": 119963,
+      "bankDescription": "М Банка АД Скопје",
+      "interesetRateTypeDescription": "Фиксна",
+      "currencyDescription": "МКД",
+      "maxAmount": 60000,
+      "deadlineMonths": 12,
+      "isSightDeposit": false,
+      "nominalInterestRate": 3.1,
+      "additionalData": "промо",
+      "urlDeposit": "https://mbank.mk/deposits",
+      "timestamp": "2026-12-16T10:00:25.27"
+    },
+    {
+      "depozitId": 120016,
+      "bankDescription": "Централна кооперативна банка АД Скопје",
+      "interesetRateTypeDescription": "Фиксна",
+      "currencyDescription": "МКД",
+      "maxAmount": 10000,
+      "deadlineMonths": 12,
+      "isSightDeposit": false,
+      "nominalInterestRate": 3,
+      "additionalData": "исплата на камата со истек на депозитот, можност за предвремено разорочување но без исплата на камата, можност за превремено повлекување средства но без исплата на камата, без можност за дополнителна уплата на средства",
+      "urlDeposit": "https://www.ccbank.mk/%D1%85%D0%B8%D1%82_%D0%B4%D0%B5%D0%BF%D0%BE%D0%B7%D0%B8%D1%82.aspx",
+      "timestamp": "2026-12-16T10:00:25.27"
+    },
+    {
+      "depozitId": 120130,
+      "bankDescription": "Универзална инвестициона банка АД Скопје",
+      "interesetRateTypeDescription": "Фиксна",
+      "currencyDescription": "МКД",
+      "maxAmount": 1000,
+      "deadlineMonths": 12,
+      "isSightDeposit": false,
+      "nominalInterestRate": 2.6,
+      "additionalData": "Фиксна каматна стапка -со месечна исплата на камата 2,40%",
+      "urlDeposit": "https://www.unibank.mk/mk-MK/pocetna/fizicki-lica/depoziti.nspx",
+      "timestamp": "2026-12-16T10:00:25.27"
+    },
+    {
+      "depozitId": 120008,
+      "bankDescription": "Централна кооперативна банка АД Скопје",
+      "interesetRateTypeDescription": "Фиксна",
+      "currencyDescription": "МКД",
+      "maxAmount": 10000,
+      "deadlineMonths": 12,
+      "isSightDeposit": false,
+      "nominalInterestRate": 2.06,
+      "additionalData": "растечка КС месечно од 0.30% до 4.00%, месечна исплата на камата, можност за предвремено разорочување, можност за превремено повлекување средства, можност за дополнителна уплата на средства до 6-тиот месец",
+      "urlDeposit": "https://www.ccbank.mk/%D0%BE%D1%82%D0%B2%D0%BE%D1%80%D0%B5%D0%BD_%D0%B4%D0%B5%D0%BF%D0%BE%D0%B7%D0%B8%D1%82.aspx",
+      "timestamp": "2026-12-16T10:00:25.27"
+    },
+    {
+      "depozitId": 120036,
+      "bankDescription": "Шпаркасе банка АД Скопје",
+      "interesetRateTypeDescription": "Фиксна",
+      "currencyDescription": "МКД",
+      "maxAmount": 6000,
+      "deadlineMonths": 12,
+      "isSightDeposit": false,
+      "nominalInterestRate": 1.9,
+      "additionalData": "камата на ден на доспевање на депозитот, можност за неограничени дополнителни уплати, можност за делумни исплати, без автоматско реорочување",
+      "urlDeposit": "https://www.sparkasse.mk/mk/private-clients/shtedenje-i-investiranje/shtedenje/vibe-on-fleksi-depozit-za-mladi",
+      "timestamp": "2026-12-16T10:00:25.27"
+    },
+    {
+      "depozitId": 120138,
+      "bankDescription": "Универзална инвестициона банка АД Скопје",
+      "interesetRateTypeDescription": "Фиксна",
+      "currencyDescription": "МКД",
+      "maxAmount": 15000,
+      "deadlineMonths": 12,
+      "isSightDeposit": false,
+      "nominalInterestRate": 1.8,
+      "additionalData": "1,80 просечна каматна стапка Скалеста, месечно прогресивна камата од 0,05% до 4,50% *Каматата се исплаќа по истекот на рочноста или при затварање на депозитната сметка; *При неисполнување на условот за мин. износ и по истекот на рочноста се пресметува камата по видување; *На состојбата над состојбата од првиот ден од четвртиот месец се пресметува годишна каматна стапка од 0,10%",
+      "urlDeposit": "https://www.unibank.mk/mk-MK/pocetna/fizicki-lica/depoziti.nspx",
+      "timestamp": "2026-12-16T10:00:25.27"
+    },
+    {
+      "depozitId": 119949,
+      "bankDescription": "Штедилницa Можности - Скопје",
+      "interesetRateTypeDescription": "Фиксна",
+      "currencyDescription": "МКД",
+      "maxAmount": 1000,
+      "deadlineMonths": 12,
+      "isSightDeposit": false,
+      "nominalInterestRate": 1.5,
+      "additionalData": "Денарскиот депозит- депонентот може да ја препишува каматата кон депозит на денот на неговото доспевање или да ја подига на месечно ниво.",
+      "urlDeposit": "https://moznosti.com.mk/deposit/%d0%b4%d0%b5%d0%bd%d0%b0%d1%80%d1%81%d0%ba%d0%b8-%d0%b4%d0%b5%d0%bf%d0%be%d0%b7%d0%b8%d1%82%d0%b8-%d0%bd%d0%be%d0%b2%d0%b0-%d1%81%d1%82%d1%80%d0%b0%d0%bd%d0%b0/",
+      "timestamp": "2026-12-16T10:00:25.27"
+    },
+    {
+      "depozitId": 119917,
+      "bankDescription": "ФУЛМ штедилница ДОО Скопје",
+      "interesetRateTypeDescription": "Фиксна",
+      "currencyDescription": "МКД",
+      "maxAmount": 2000,
+      "deadlineMonths": 12,
+      "isSightDeposit": false,
+      "nominalInterestRate": 1.4,
+      "additionalData": "Пресметката на каматата е по дневна конформна метода Има можност за предвремено разорочување Нема можност за дополнителни уплати",
+      "urlDeposit": "https://www.fulm.com.mk/depoziti/",
+      "timestamp": "2026-12-16T10:00:25.27"
+    }
+  ]
+}
