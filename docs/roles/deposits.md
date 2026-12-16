@@ -21,6 +21,7 @@ and look at theirs so the two tabs feel like one app.
 4. **T23** compare selection store (then ask Lead to add the provider) → **T24** selection on the deposits list
    (write the exact steps in your status file so Loans can do the same) → **T25** CompareScreen.
 5. **T27** best-offer badge polish (deposits side).
+6. **T32** "Повеќе филтри" bottom sheet on the deposits screen (uses A's `advancedFilters.ts`; Loans mirrors it).
 
 ## You receive
 - From API: hooks, `format*`, `sortBy`, mocks, calculator (see "Interfaces" in `docs/status/api.md`).

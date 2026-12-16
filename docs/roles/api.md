@@ -20,6 +20,7 @@ Later, when the data layer is done, you build the calculator.
 4. **T08** formatting, **T09** sorting.
 5. **T20** switch to the real API; fix only mappers.
 6. **T21** calculations → **T22** calculator cards; tell Deposits and Loans the one line to add to their detail screens.
+7. **T32** advanced filters logic: `src/lib/advancedFilters.ts` + tests (pure functions); list the signatures in your status file for Deposits and Loans.
 
 ## You receive
 - From Lead: approval of domain types; the app shell.
