@@ -4,11 +4,12 @@ Written by the Loans agent (or person) at the end of every task. All agents read
 Newest entries on top. Keep each entry to a few lines.
 
 ## Now working on
-- (nothing; T32 on `feat/t32-advanced-filters`, waiting for the phone check and PR merge; next: T26 preferences)
+- (nothing; T26 on `feat/t26-preferences`, waiting for the phone check and PR merge; next: T27 best-offer badge, T28 More screen)
 
 ## Done
 | Task | When | Notes |
 |---|---|---|
+| T26 Preferences (last filters) | 2026-12-17 | `src/store/preferences.ts` (+ `preferences.test.ts`): `loadPrefs(): Promise<Prefs>`, `savePrefs(changes: Partial<Prefs>)` (key `sporedi.prefs.v1`, shape `{ favouriteBankIds, lastDepositFilters, lastLoanFilters }`; both never throw, errors fall back to defaults; writes are queued and merge into what is stored, so the two lists cannot overwrite each other). Each list saves `{ filters, sort, advanced }` (loans also `secured`). "Сите" is stored as `null` and read back as an explicit `undefined`, otherwise the default (deposits: 12 months) would return; invalid or old stored values are ignored. `useDepositFilters` and `useLoanFilters` (Deposits file edited at Andrej's request): load once on mount, save on every change, and `ready` now also waits for the load (no flash of defaults). `reset` sets the defaults, which are then saved, so it clears the saved filters. "Мои банки" skipped for now (`favouriteBankIds` is stored but unused). `tsc`, lint and 66 tests pass. **Not yet checked on a phone**: set filters, fully close and reopen the app. |
 | T32 "Повеќе филтри" (loans) | 2026-12-17 | Mirror of the deposits version, as its own page: route `src/app/filters/loans.tsx` → `LoanAdvancedScreen.tsx` (Рок од/до, "Износ што ми треба", "Максимална СВТ (%)"). Same shared store, same term rules; `useLoanFilters` returns `advanced` (no setter), `LoanFilterBar` has the button, `LoanList` applies `applyLoanAdvancedFilters` together with "Обезбеден", before sorting and the best badge. Loans with СВТ 0 are hidden when a СВТ limit is set (the hint says so). T26 should also save `advanced`. Not yet checked on a phone. |
 | fix: selection mode (T24 follow-up) | 2026-12-17 | `LoanList` mirrors `DepositList`: `selecting = compare.kind === 'loan'` → tap toggles, ✕ on `CompareBar` clears, hint `mk.compare.selectionHint`. Details in `docs/status/deposits.md`. Not yet checked on a phone. |
 | T24 Select offers to compare | 2026-12-17 | `LoanList` mirrors `DepositList`: long-press → `toggle(loan, 'loan')`, gold border, `CompareBar`, hint line. Steps in `docs/status/deposits.md`. Not yet checked on a phone. |

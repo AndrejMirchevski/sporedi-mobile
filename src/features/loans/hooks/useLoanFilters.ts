@@ -1,10 +1,11 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useCurrencies } from '@/api/queries';
 import type { LoanFilters, LoanSort, LoanSortKey, SortOrder } from '@/domain/types';
 import type { LoanAdvancedFilters } from '@/lib/advancedFilters';
 import { DEFAULT_LOAN_SORT } from '@/lib/sort';
 import { useAdvancedFilters } from '@/store/advancedFilters';
+import { loadPrefs, savePrefs } from '@/store/preferences';
 
 /** Like the NBRM website: MKD; every other filter starts as "Сите". */
 const DEFAULT_CURRENCY_CODE = 'MKD';
@@ -45,6 +46,32 @@ export function useLoanFilters(): LoanFilterState {
   const [secured, setSecured] = useState<boolean | undefined>(undefined);
   const { loan: advanced, setLoan: setAdvanced } = useAdvancedFilters();
   const [sort, setSortState] = useState<LoanSort>(DEFAULT_LOAN_SORT);
+
+  const [loaded, setLoaded] = useState(false);
+
+  // The last choices are loaded once; until then the list is not shown, so the defaults never flash.
+  useEffect(() => {
+    let cancelled = false;
+    void loadPrefs().then(({ lastLoanFilters: saved }) => {
+      if (cancelled) return;
+      if (saved) {
+        setOverrides(saved.filters);
+        setSecured(saved.secured);
+        setSortState(saved.sort);
+        setAdvanced(saved.advanced);
+      }
+      setLoaded(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [setAdvanced]);
+
+  // Every change is saved (only after the load, so the defaults do not overwrite what was saved).
+  useEffect(() => {
+    if (!loaded) return;
+    void savePrefs({ lastLoanFilters: { filters: overrides, secured, sort, advanced } });
+  }, [loaded, overrides, secured, sort, advanced]);
 
   const defaultCurrencyId = currencies.data?.find((c) => c.code === DEFAULT_CURRENCY_CODE)?.id;
 
@@ -89,6 +116,6 @@ export function useLoanFilters(): LoanFilterState {
     sort,
     setSort,
     reset,
-    ready: !currencies.isPending,
+    ready: loaded && !currencies.isPending,
   };
 }

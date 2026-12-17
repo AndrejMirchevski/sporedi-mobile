@@ -4,6 +4,7 @@ Written by the Deposits agent (or person) at the end of every task. All agents r
 Newest entries on top. Keep each entry to a few lines.
 
 ## Now working on
+- (note: T26 added load/save of the last filters to `useDepositFilters`, done with the Loans hat at Andrej's request, see loans.md; `ready` now also waits for the load)
 - (nothing; T32 on `feat/t32-advanced-filters`, waiting for the phone check and PR merge; next: T27 best-offer badge)
 
 ## Done
