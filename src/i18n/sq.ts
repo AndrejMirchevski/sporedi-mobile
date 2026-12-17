@@ -21,6 +21,7 @@ export const sq: Strings = {
     timeout: 'Kërkesa po zgjat shumë. Provoni përsëri.',
   },
   ui: {
+    clearSearch: 'Pastro kërkimin',
     all: 'Të gjitha',
     retry: 'Provo përsëri',
     resetFilters: 'Rivendos filtrat',
@@ -235,6 +236,9 @@ export const sq: Strings = {
     dateLabel: 'Vlen për',
     hint: 'Kursi mesatar i Bankës Popullore: sa denarë kushton një njësi e monedhës. ▲ dhe ▼ tregojnë ndryshimin nga dita e mëparshme.',
     empty: 'Nuk është publikuar kurs këmbimi në ditët e fundit.',
+    searchPlaceholder: 'Kërko monedhën',
+    source: 'Burimi: lista e kursit të Bankës Popullore',
+    noMatch: (query: string): string => `Nuk ka monedhë për “${query}”`,
     changeUp: (amount: string): string => `u rrit me ${amount}`,
     changeDown: (amount: string): string => `u ul me ${amount}`,
     changeNone: 'pa ndryshim',
