@@ -18,6 +18,7 @@ export const en: Strings = {
     timeout: 'The request is taking too long. Please try again.',
   },
   ui: {
+    clearSearch: 'Clear search',
     all: 'All',
     retry: 'Try again',
     resetFilters: 'Reset filters',
@@ -237,6 +238,9 @@ export const en: Strings = {
     dateLabel: 'Valid for',
     hint: "The National Bank's middle rate: how many denars one unit of the currency costs. ▲ and ▼ show the change since the previous day.",
     empty: 'No exchange rates were published in the last few days.',
+    searchPlaceholder: 'Search currency',
+    source: 'Source: NBRM exchange rate list',
+    noMatch: (query: string): string => `No currency for “${query}”`,
     changeUp: (amount: string): string => `rose by ${amount}`,
     changeDown: (amount: string): string => `fell by ${amount}`,
     changeNone: 'unchanged',
