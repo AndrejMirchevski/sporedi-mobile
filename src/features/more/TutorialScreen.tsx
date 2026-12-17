@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { mk } from '@/i18n/mk';
@@ -7,7 +7,6 @@ import { savePrefs } from '@/store/preferences';
 import { colors, radius, spacing, typography } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
-import { PressableScale } from '@/ui/PressableScale';
 import { Screen } from '@/ui/Screen';
 
 const ICON_SIZE = 24;
@@ -20,20 +19,18 @@ function close() {
   else router.replace('/');
 }
 
-/** Five numbered steps on how to use the app. Opened once on first launch and from the More tab. */
+/**
+ * Five numbered steps on how to use the app. Opened once on first launch (`first=1`, button "Започни")
+ * and any time from the More tab and Home (button "Готово").
+ */
 export function TutorialScreen() {
+  const { first } = useLocalSearchParams<{ first?: string }>();
+
   return (
     <Screen
       title={mk.more.tutorialTitle}
       scroll
-      footer={
-        <View style={styles.footer}>
-          <Button label={mk.more.tutorialDone} onPress={close} />
-          <PressableScale onPress={close} accessibilityRole="button" style={styles.skip}>
-            <Text style={styles.skipText}>{mk.more.tutorialSkip}</Text>
-          </PressableScale>
-        </View>
-      }
+      footer={<Button label={first === '1' ? mk.more.tutorialStart : mk.more.tutorialDone} onPress={close} />}
     >
       <View style={styles.list}>
         {mk.more.tutorialSteps.map((step, index) => (
@@ -68,7 +65,4 @@ const styles = StyleSheet.create({
   texts: { flex: 1, gap: spacing.xs },
   title: { ...typography.subtitle, color: colors.primaryDark },
   text: { ...typography.body, color: colors.text },
-  footer: { gap: spacing.sm },
-  skip: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  skipText: { ...typography.body, color: colors.link, fontWeight: '600' },
 });

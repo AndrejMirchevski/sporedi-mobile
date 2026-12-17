@@ -1,5 +1,5 @@
-import { DepositsScreen } from '@/features/deposits/DepositsScreen';
+import { HomeScreen } from '@/features/home/HomeScreen';
 
 export default function Route() {
-  return <DepositsScreen />;
+  return <HomeScreen />;
 }

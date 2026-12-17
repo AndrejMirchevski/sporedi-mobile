@@ -1,6 +1,7 @@
 import type { Deposit, Loan } from '@/domain/types';
 import { mk } from '@/i18n/mk';
 import { formatDate, formatMoney, formatPercent, formatTerm } from '@/lib/format';
+import { reliableTotalCostRate } from '@/lib/loanCost';
 import type { CompareItem } from '@/store/compareSelection';
 
 export type CompareCell = { text: string; best: boolean };
@@ -57,7 +58,10 @@ export function depositRows(deposits: readonly Deposit[]): CompareRow[] {
   ];
 }
 
-/** Table rows for loans: lowest rate, lowest СВТ and highest maximum amount are marked. */
+/**
+ * Table rows for loans: lowest rate, lowest СВТ and highest maximum amount are marked.
+ * A СВТ lower than the nominal rate is a data error: it is shown but never marked (see `reliableTotalCostRate`).
+ */
 export function loanRows(loans: readonly Loan[]): CompareRow[] {
   return [
     row(
@@ -68,7 +72,7 @@ export function loanRows(loans: readonly Loan[]): CompareRow[] {
     row(
       mk.compare.rows.totalCost,
       loans.map((l) => (l.totalCostRate > 0 ? formatPercent(l.totalCostRate) : UNKNOWN)),
-      bestIndexes(loans.map((l) => l.totalCostRate), 'min'),
+      bestIndexes(loans.map(reliableTotalCostRate), 'min'),
     ),
     row(
       mk.compare.rows.maxAmount,

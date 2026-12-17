@@ -7,6 +7,7 @@ import { useLoans } from '@/api/queries';
 import type { Loan } from '@/domain/types';
 import { mk } from '@/i18n/mk';
 import { applyLoanAdvancedFilters } from '@/lib/advancedFilters';
+import { reliableTotalCostRate } from '@/lib/loanCost';
 import { sortBy } from '@/lib/sort';
 import { useCompareSelection } from '@/store/compareSelection';
 import { colors, spacing, typography } from '@/theme';
@@ -40,9 +41,10 @@ export function LoanList({ state }: Props) {
     return sortBy(applyLoanAdvancedFilters(matching, advanced), sort.key, sort.order);
   }, [data, secured, advanced, sort]);
 
-  // The lowest СВТ gets the badge (all of them if tied). A СВТ of 0 means "unknown", so it never wins.
+  // The lowest СВТ gets the badge (all of them if tied). A СВТ that is 0 or lower than the nominal rate
+  // cannot be trusted, so that loan stays in the list but never wins.
   const bestCost = useMemo(() => {
-    const known = loans.map((loan) => loan.totalCostRate).filter((rate) => rate > 0);
+    const known = loans.map(reliableTotalCostRate).filter((rate): rate is number => rate !== null);
     return known.length > 0 ? Math.min(...known) : null;
   }, [loans]);
 
@@ -90,7 +92,7 @@ export function LoanList({ state }: Props) {
         refreshing={isRefetching && !isPlaceholderData}
         onRefresh={refetch}
         renderItem={({ item, index }) => {
-          const isBest = bestCost !== null && item.totalCostRate === bestCost;
+          const isBest = bestCost !== null && reliableTotalCostRate(item) === bestCost;
           return (
             <LoanCard
               index={index}

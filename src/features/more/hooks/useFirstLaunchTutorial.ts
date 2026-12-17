@@ -15,7 +15,7 @@ export function useFirstLaunchTutorial() {
     if (!navigationReady || checked.current) return;
     checked.current = true;
     void loadPrefs().then((prefs) => {
-      if (!prefs.tutorialSeen) router.push('/more/tutorial');
+      if (!prefs.tutorialSeen) router.push({ pathname: '/more/tutorial', params: { first: '1' } });
     });
   }, [navigationReady]);
 }

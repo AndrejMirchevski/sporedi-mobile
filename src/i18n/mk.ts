@@ -5,6 +5,7 @@ const FX_CLAUSE_EXPLANATION =
 /** All UI strings (Macedonian). Components never hard-code text. */
 export const mk = {
   tabs: {
+    home: 'Почетна',
     deposits: 'Депозити',
     loans: 'Кредити',
     compare: 'Спореди',
@@ -164,6 +165,14 @@ export const mk = {
     period: 'Период',
     forMonths: (n: number): string => `за ${n} месеци`,
   },
+  home: {
+    tagline: 'Спореди камати на кредити и депозити на едно место',
+    bestDeposit: 'Највисока камата на депозит',
+    cheapestLoan: 'Најниска СВТ на кредит',
+    denarDeposit: 'денарски депозит',
+    noOffer: 'Моментално нема понуда за прикажување.',
+    dataFromBanks: (n: number): string => `Податоци од ${n} банки`,
+  },
   more: {
     title: 'Повеќе',
     aboutTitle: 'За апликацијата',
@@ -183,8 +192,10 @@ export const mk = {
       'Позајмувате пари од банка и ги враќате во рати, заедно со камата. Колку е пониска стапката, толку помалку вкупно плаќате.',
     loanExample:
       'Пример: позајмувате 300.000 ден. на пет години со стапка 6%. Месечната рата е околу 5.800 ден., а вкупно враќате околу 348.000 ден.',
-    tutorialTitle: 'Како се користи апликацијата',
-    tutorialSkip: 'Прескокни',
+    tutorialTitle: 'Како се користи',
+    /** Button on the first launch. */
+    tutorialStart: 'Започни',
+    /** Button when the tutorial is opened from the More tab. */
     tutorialDone: 'Готово',
     tutorialSteps: [
       { icon: 'options', title: 'Филтрирајте', text: 'Изберете валута, рок и вид на стапка за да ги видите само понудите што ви требаат.' },
