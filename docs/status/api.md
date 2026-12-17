@@ -4,7 +4,7 @@ Written by the API agent (or person) at the end of every task. All agents read e
 Newest entries on top. Keep each entry to a few lines.
 
 ## Now working on
-- (nothing; T20 waiting for the iPhone check on 2026-12-17 and PR merge, next: T21 calculations)
+- (nothing; T21 done on `feat/t21-calc`, waiting for PR merge; T20 still waits for the iPhone check; next: T22 calculator cards)
 
 ## Done
 | Task | When | Notes |
@@ -33,6 +33,7 @@ Newest entries on top. Keep each entry to a few lines.
   - `queryKeys`: key builders (`queryKeys.deposits(filters)`, `queryKeys.banks`, …) for invalidation.
 - `src/lib/format.ts` (pure, import from `@/lib/format`): `formatMoney(amount: number | null, currency: string): string` (`60.000,00 ден.`, EUR `€`, other codes as given, null → `—`), `formatPercent(value: number): string` (`3,10%`), `formatTerm(months: number | null): string` (`12 месеци`, `1 месец`, null/0 → `По видување`), `formatDate(iso: string): string` (`16.12.2026`, bad input → `—`). Tests: `npm test`; put new tests next to the code as `*.test.ts`.
 - `src/lib/sort.ts` (pure, import from `@/lib/sort`): `sortBy<T extends { bankName: string }>(list: readonly T[], key: keyof T, order: SortOrder): T[]` (new array; numbers numeric, text `localeCompare('mk')`, null/undefined always last, ties by `bankName` A→Ш). Defaults: `DEFAULT_DEPOSIT_SORT` (`nominalRate` desc), `DEFAULT_LOAN_SORT` (`nominalRate` asc). Natural order per key when the user picks a sort option: `DEPOSIT_SORT_ORDERS` (rate desc, bank asc, min amount asc, term asc), `LOAN_SORT_ORDERS` (rate asc, СВТ asc, max amount desc, term asc), e.g. `sortBy(list, key, DEPOSIT_SORT_ORDERS[key])`.
+- `src/lib/calc.ts` (pure, import from `@/lib/calc`): all return `number | null` (null = invalid input, show `—`), unrounded: `depositInterest(amount, ratePercent, months)`, `loanMonthlyPayment(principal, ratePercent, months)`, `loanTotalPaid(principal, ratePercent, months)`, `loanTotalInterest(principal, ratePercent, months)`. A 0% rate is valid. Round only when formatting (`formatMoney`).
 - `src/api/config.ts`: `BASE_URL`, `USE_MOCKS` (currently `true`), `REQUEST_TIMEOUT_MS` (15000).
 - `docs/api-samples/*.json`: real API responses (deposit/loan are subsets). Read `docs/api-samples/NOTES.md` before using them: deposit `maxAmount` is the minimum amount, offers have no `bankId`, no field is ever null.
 

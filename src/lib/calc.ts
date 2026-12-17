@@ -1,0 +1,42 @@
+/**
+ * Deposit and loan estimates. Pure functions, no rounding: round only when displaying.
+ * Invalid input (non-finite, negative amount or rate, term not above 0) returns `null`,
+ * which the calculator cards show as "—".
+ */
+
+function isValid(amount: number, ratePercent: number, months: number): boolean {
+  return (
+    Number.isFinite(amount) &&
+    Number.isFinite(ratePercent) &&
+    Number.isFinite(months) &&
+    amount > 0 &&
+    ratePercent >= 0 &&
+    months > 0
+  );
+}
+
+/** Simple interest earned on a deposit, before tax. */
+export function depositInterest(amount: number, ratePercent: number, months: number): number | null {
+  if (!isValid(amount, ratePercent, months)) return null;
+  return ((amount * ratePercent) / 100) * (months / 12);
+}
+
+/** Monthly annuity payment of a loan. */
+export function loanMonthlyPayment(principal: number, ratePercent: number, months: number): number | null {
+  if (!isValid(principal, ratePercent, months)) return null;
+  const r = ratePercent / 100 / 12;
+  if (r === 0) return principal / months;
+  return (principal * r) / (1 - Math.pow(1 + r, -months));
+}
+
+/** Everything the borrower pays back: monthly payment × months. */
+export function loanTotalPaid(principal: number, ratePercent: number, months: number): number | null {
+  const monthly = loanMonthlyPayment(principal, ratePercent, months);
+  return monthly === null ? null : monthly * months;
+}
+
+/** Interest part of the total paid: total − principal. */
+export function loanTotalInterest(principal: number, ratePercent: number, months: number): number | null {
+  const total = loanTotalPaid(principal, ratePercent, months);
+  return total === null ? null : total - principal;
+}
