@@ -1,4 +1,5 @@
-import { StyleSheet, Text } from 'react-native';
+import { router } from 'expo-router';
+import { Alert, StyleSheet, Text } from 'react-native';
 
 import { useBankLogos, useExchangeRates } from '@/api/queries';
 import { useStrings } from '@/i18n/LanguageProvider';
@@ -7,8 +8,8 @@ import { canConvertAll } from '@/lib/currency';
 import { useCompareSelection } from '@/store/compareSelection';
 import { colors, spacing, typography } from '@/theme';
 import { Button } from '@/ui/Button';
-import { EmptyState } from '@/ui/EmptyState';
 import { Screen } from '@/ui/Screen';
+import { StateMessage } from '@/ui/StateMessage';
 
 import { CompareCalculator } from './components/CompareCalculator';
 import { CompareExportButton } from './components/CompareExportButton';
@@ -25,7 +26,11 @@ export function CompareScreen() {
   if (compare.count === 0) {
     return (
       <Screen title={t.compare.title}>
-        <EmptyState message={t.compare.emptyHint} />
+        <StateMessage
+          icon="git-compare-outline"
+          message={t.compare.emptyHint}
+          action={{ label: t.help.howTo.openDeposits, onPress: () => router.navigate('/deposits') }}
+        />
       </Screen>
     );
   }
@@ -40,6 +45,13 @@ export function CompareScreen() {
   const canCalculate = sameCurrency || convertWith !== null;
   // Starts afresh when the kind or currency changes, so the default amount fits.
   const calculatorKey = `${compare.kind}-${convertWith ? 'MKD' : compare.items[0].currency}`;
+
+  // Clearing cannot be undone, so it asks first.
+  const confirmClear = () =>
+    Alert.alert(t.compare.clearTitle, t.compare.clearMessage, [
+      { text: t.compare.cancel, style: 'cancel' },
+      { text: t.compare.clearAll, style: 'destructive', onPress: compare.clear },
+    ]);
 
   const columns = compare.items.map((item) => ({
     id: item.id,
@@ -63,7 +75,7 @@ export function CompareScreen() {
       {compare.count > 1 && canCalculate && compare.kind === 'deposit' ? (
         <CompareCalculator key={calculatorKey} kind="deposit" offers={deposits} rates={convertWith} />
       ) : null}
-      <Button label={t.compare.clearAll} variant="secondary" icon="trash-outline" onPress={compare.clear} />
+      <Button label={t.compare.clearAll} variant="secondary" icon="trash-outline" onPress={confirmClear} />
     </Screen>
   );
 }

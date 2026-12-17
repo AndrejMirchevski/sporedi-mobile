@@ -8,7 +8,7 @@ import { useStrings } from '@/i18n/LanguageProvider';
 import { logoFor } from '@/lib/bankLogo';
 import { resolveBankLink } from '@/lib/bankLink';
 import { mapsSearchUrl } from '@/lib/maps';
-import { formatDate, formatMoney, formatPercent, formatTerm } from '@/lib/format';
+import { formatDate, formatMoney, formatTerm } from '@/lib/format';
 import { colors, typography } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -60,7 +60,7 @@ export function DepositDetailScreen() {
     return (
       <Screen onBack={router.back}>
         <StateMessage
-          icon="search"
+          icon="search-outline"
           message={t.states.notFound}
           action={{ label: t.states.back, onPress: router.back }}
         />
@@ -86,7 +86,8 @@ export function DepositDetailScreen() {
   );
 
   return (
-    <Screen title={deposit.bankName} onBack={router.back} scroll footer={footer}>
+    // The bank's name is in the hero right under the header, so the header names the kind of offer.
+    <Screen title={t.more.depositTitle} onBack={router.back} scroll footer={footer}>
       <OfferHero
         bankName={deposit.bankName}
         logoUri={logoFor(logos, deposit.bankId)}
@@ -97,7 +98,6 @@ export function DepositDetailScreen() {
       />
 
       <Card>
-        <DetailRow label={t.detail.nominalRate} value={formatPercent(deposit.nominalRate)} />
         <DetailRow label={t.detail.currency} value={deposit.currency || NO_VALUE} />
         <DetailRow label={t.detail.term} value={formatTerm(deposit.isSight ? null : deposit.termMonths)} />
         <DetailRow label={t.detail.minAmount} value={formatMoney(deposit.minAmount, deposit.currency)} />

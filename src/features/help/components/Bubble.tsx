@@ -1,7 +1,7 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { colors, motion, radius, shadows, spacing, typography } from '@/theme';
+import { borderWidth, colors, motion, radius, spacing, typography } from '@/theme';
 
 type Props = {
   from: 'bot' | 'user';
@@ -17,7 +17,7 @@ export function Bubble({ from, text, loading = false }: Props) {
   const isBot = from === 'bot';
   return (
     <Animated.View
-      entering={FadeInDown.duration(motion.fast)}
+      entering={FadeIn.duration(motion.base)}
       style={[styles.row, isBot ? styles.rowBot : styles.rowUser]}
     >
       <View style={[styles.bubble, isBot ? styles.bot : styles.user]}>
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     borderRadius: radius.lg,
   },
-  bot: { backgroundColor: colors.surface, borderBottomLeftRadius: radius.sm, ...shadows.field },
+  bot: { backgroundColor: colors.surface, borderBottomLeftRadius: radius.sm, borderWidth, borderColor: colors.border },
   user: { backgroundColor: colors.primary, borderBottomRightRadius: radius.sm },
   text: { ...typography.body, flexShrink: 1 },
   botText: { color: colors.text },

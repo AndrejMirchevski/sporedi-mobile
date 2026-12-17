@@ -7,24 +7,24 @@ import { colors, spacing, typography } from '@/theme';
 import { BankAvatar } from '@/ui/BankAvatar';
 import { Card } from '@/ui/Card';
 import { Chip } from '@/ui/Chip';
-import { UpdatedAt } from '@/ui/UpdatedAt';
 
 type Props = {
   loan: Loan;
   /** The bank's logo, if loaded. */
   logoUri?: string;
-  /** Lowest СВТ in the current list: shows the "Најдобра понуда" chip. */
+  /** Lowest СВТ in the current list: shows the gold "Најниска СВТ" chip. */
   isBest?: boolean;
-  /** Picked for comparison: gold border. */
+  /** Picked for comparison: navy edge and a check mark. */
   selected?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
-  /** Position in the list, for the staggered entrance. */
-  index?: number;
 };
 
-/** One loan offer on the list: bank, nominal rate with СВТ under it, key facts as chips, maximum amount and data date. */
-export function LoanCard({ loan, logoUri, isBest = false, selected = false, onPress, onLongPress, index }: Props) {
+/**
+ * One loan offer on the list: bank, nominal rate with СВТ under it, key facts as chips and the maximum amount.
+ * The best mark says "lowest СВТ", because that is what it is picked by (the big number is the nominal rate).
+ */
+export function LoanCard({ loan, logoUri, isBest = false, selected = false, onPress, onLongPress }: Props) {
   const t = useStrings();
   const rate = formatPercent(loan.nominalRate);
   // A missing or zero СВТ means the bank did not publish it: never show "0,00%".
@@ -36,8 +36,7 @@ export function LoanCard({ loan, logoUri, isBest = false, selected = false, onPr
       onPress={onPress}
       onLongPress={onLongPress}
       selected={selected}
-      enterIndex={index}
-      accessibilityLabel={`${loan.bankName}, ${rate}, ${totalCostText}`}
+      accessibilityLabel={[loan.bankName, rate, totalCostText, isBest && t.card.lowestTotalCost].filter(Boolean).join(', ')}
     >
       <View style={styles.top}>
         <BankAvatar name={loan.bankName} logoUri={logoUri} />
@@ -51,22 +50,16 @@ export function LoanCard({ loan, logoUri, isBest = false, selected = false, onPr
       </View>
 
       <View style={styles.chips}>
+        {isBest && <Chip label={t.card.lowestTotalCost} tone="best" icon="ribbon-outline" />}
         <Chip label={loan.loanType} />
         <Chip label={loan.currency} />
         <Chip label={loan.rateType} />
         {loan.fxClause && <Chip label={t.card.fxClause} />}
-        <Chip label={loan.secured ? t.card.secured : t.card.unsecured} />
-        {isBest && <Chip label={t.card.bestOffer} tone="success" icon="ribbon" />}
       </View>
 
-      <View style={styles.divider} />
-
-      <View style={styles.footer}>
-        <Text style={styles.amount}>
-          {t.card.maxAmount}: {formatMoney(loan.maxAmount, loan.currency)}
-        </Text>
-        <UpdatedAt iso={loan.updatedAt} />
-      </View>
+      <Text style={styles.amount}>
+        {t.card.maxAmount}: {formatMoney(loan.maxAmount, loan.currency)}
+      </Text>
     </Card>
   );
 }
@@ -76,9 +69,7 @@ const styles = StyleSheet.create({
   bank: { ...typography.subtitle, color: colors.text, flex: 1 },
   rates: { flexShrink: 0, alignItems: 'flex-end' },
   rate: { ...typography.rate, color: colors.primary, textAlign: 'right' },
-  totalCost: { ...typography.caption, color: colors.text, textAlign: 'right' },
+  totalCost: { ...typography.captionStrong, color: colors.text, textAlign: 'right', fontVariant: ['tabular-nums'] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
-  footer: { gap: spacing.xs },
-  amount: { ...typography.caption, color: colors.text },
+  amount: { ...typography.caption, color: colors.textMuted },
 });

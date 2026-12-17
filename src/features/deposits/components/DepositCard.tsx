@@ -7,7 +7,6 @@ import { colors, spacing, typography } from '@/theme';
 import { BankAvatar } from '@/ui/BankAvatar';
 import { Card } from '@/ui/Card';
 import { Chip } from '@/ui/Chip';
-import { UpdatedAt } from '@/ui/UpdatedAt';
 
 type Props = {
   deposit: Deposit;
@@ -15,16 +14,14 @@ type Props = {
   logoUri?: string;
   /** Highest rate in the current list: shows the "Најдобра понуда" chip. */
   isBest?: boolean;
-  /** Picked for comparison: gold border. */
+  /** Picked for comparison: navy edge and a check mark. */
   selected?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
-  /** Position in the list, for the staggered entrance. */
-  index?: number;
 };
 
-/** One deposit offer on the list: bank, big rate, key facts as chips, minimum amount and data date. */
-export function DepositCard({ deposit, logoUri, isBest = false, selected = false, onPress, onLongPress, index }: Props) {
+/** One deposit offer on the list: bank, big rate, key facts as chips and the minimum amount. */
+export function DepositCard({ deposit, logoUri, isBest = false, selected = false, onPress, onLongPress }: Props) {
   const t = useStrings();
   const rate = formatPercent(deposit.nominalRate);
   const term = formatTerm(deposit.isSight ? null : deposit.termMonths);
@@ -34,8 +31,7 @@ export function DepositCard({ deposit, logoUri, isBest = false, selected = false
       onPress={onPress}
       onLongPress={onLongPress}
       selected={selected}
-      enterIndex={index}
-      accessibilityLabel={`${deposit.bankName}, ${rate}, ${term}`}
+      accessibilityLabel={[deposit.bankName, rate, term, isBest && t.card.bestOffer].filter(Boolean).join(', ')}
     >
       <View style={styles.top}>
         <BankAvatar name={deposit.bankName} logoUri={logoUri} />
@@ -46,20 +42,15 @@ export function DepositCard({ deposit, logoUri, isBest = false, selected = false
       </View>
 
       <View style={styles.chips}>
+        {isBest && <Chip label={t.card.bestOffer} tone="best" icon="ribbon-outline" />}
         <Chip label={term} />
         <Chip label={deposit.currency} />
         <Chip label={deposit.rateType} />
-        {isBest && <Chip label={t.card.bestOffer} tone="success" icon="ribbon" />}
       </View>
 
-      <View style={styles.divider} />
-
-      <View style={styles.footer}>
-        <Text style={styles.amount}>
-          {t.card.minAmount}: {formatMoney(deposit.minAmount, deposit.currency)}
-        </Text>
-        <UpdatedAt iso={deposit.updatedAt} />
-      </View>
+      <Text style={styles.amount}>
+        {t.card.minAmount}: {formatMoney(deposit.minAmount, deposit.currency)}
+      </Text>
     </Card>
   );
 }
@@ -69,7 +60,5 @@ const styles = StyleSheet.create({
   bank: { ...typography.subtitle, color: colors.text, flex: 1 },
   rate: { ...typography.rate, color: colors.primary, flexShrink: 0, textAlign: 'right' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
-  footer: { gap: spacing.xs },
-  amount: { ...typography.caption, color: colors.text },
+  amount: { ...typography.caption, color: colors.textMuted },
 });

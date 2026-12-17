@@ -77,6 +77,8 @@ export const en: Strings = {
   },
   card: {
     bestOffer: 'Best offer',
+    /** The best mark on loans: they are ranked by APR, so the mark says so. */
+    lowestTotalCost: 'Lowest APR',
     selected: 'Selected',
     minAmount: 'Minimum',
     maxAmount: 'Up to',
@@ -129,6 +131,8 @@ export const en: Strings = {
     cancel: 'Cancel',
     remove: 'Remove',
     clearAll: 'Clear all',
+    clearTitle: 'Clear the comparison?',
+    clearMessage: 'All selected offers will be removed from the comparison.',
     best: 'Best',
     calculatorTitle: 'How much you earn',
     loanCalculatorTitle: 'How much you pay',
@@ -219,13 +223,14 @@ export const en: Strings = {
       calculate: { title: 'Calculate', text: 'In an offer, enter an amount and a term to estimate your earnings or your instalment.' },
       compare: { title: 'Compare', text: 'Press and hold an offer to select it, then compare up to three offers side by side.' },
     },
-    placeholderSoon: 'Soon',
     languageRow: 'Јазик / Language / Gjuha',
     languageTitle: 'Language',
     languageNote:
       'Data from the banks (bank names, loan types, rate types and other information) stays in Macedonian, as the National Bank publishes it.',
     exchangeRow: 'Exchange rates',
     helpRow: 'Help',
+    learnSection: 'Learn',
+    toolsSection: 'Tools and settings',
   },
   /** The exchange-rate list (T36). */
   rates: {

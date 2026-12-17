@@ -17,7 +17,7 @@ export function CalculatorShell({ title, children }: Props) {
     <Card>
       <View style={styles.header}>
         <Text style={styles.title}>{title}</Text>
-        <Chip label={t.calculator.estimate} tone="accent" />
+        <Chip label={t.calculator.estimate} />
       </View>
       {children}
       <Text style={styles.note}>{t.calculator.note}</Text>

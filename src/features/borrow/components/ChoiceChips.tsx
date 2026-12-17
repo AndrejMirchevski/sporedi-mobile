@@ -1,8 +1,7 @@
 import { useRef } from 'react';
 import { ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 
-import { colors, gradients, radius, spacing, typography } from '@/theme';
-import { linearGradient } from '@/ui/gradient';
+import { borderWidth, colors, radius, spacing, typography } from '@/theme';
 import { PressableScale } from '@/ui/PressableScale';
 
 export type Choice<T> = { value: T; label: string };
@@ -15,7 +14,6 @@ type Props<T> = {
 };
 
 const MIN_TOUCH = 44;
-const ACTIVE_FILL = linearGradient(gradients.navy.slice(0, 2));
 
 /**
  * A labelled row of chips where exactly one is picked. One scrolling row, so the results under the
@@ -71,12 +69,12 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH,
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.pill,
+    borderRadius: radius.md,
     backgroundColor: colors.surface,
-    borderWidth: 1,
+    borderWidth,
     borderColor: colors.border,
   },
-  active: { backgroundImage: ACTIVE_FILL, borderColor: colors.primary },
-  text: { ...typography.body, fontWeight: '600', color: colors.primary },
+  active: { backgroundColor: colors.primary, borderColor: colors.primary },
+  text: { ...typography.bodyStrong, color: colors.primary },
   textActive: { color: colors.onPrimary },
 });

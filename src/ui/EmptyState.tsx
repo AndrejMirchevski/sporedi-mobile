@@ -4,7 +4,7 @@ import { StateMessage } from './StateMessage';
 
 type Props = {
   message: string;
-  /** When given, shows a "Ресетирај филтри" button. */
+  /** When given, shows a "Ресетирајте ги филтрите" button. */
   onReset?: () => void;
 };
 

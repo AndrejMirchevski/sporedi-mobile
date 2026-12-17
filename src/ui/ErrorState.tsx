@@ -3,13 +3,21 @@ import { useStrings } from '@/i18n/LanguageProvider';
 import { StateMessage } from './StateMessage';
 
 type Props = {
-  /** Friendly Macedonian text, e.g. `userMessage(error)` from `@/api/client`. */
+  /** Friendly text, e.g. `userMessage(error)` from `@/api/client`. */
   message: string;
+  /** What went wrong (`errorKind(error)`); picks the icon. */
+  kind?: 'network' | 'timeout' | 'server';
   onRetry: () => void;
 };
 
-/** Error screen with an "Обиди се повторно" button. */
-export function ErrorState({ message, onRetry }: Props) {
+const ICONS = {
+  network: 'cloud-offline-outline',
+  timeout: 'time-outline',
+  server: 'warning-outline',
+} as const;
+
+/** Error screen with an "Обидете се повторно" button. */
+export function ErrorState({ message, kind = 'server', onRetry }: Props) {
   const t = useStrings();
-  return <StateMessage icon="cloud-offline-outline" message={message} action={{ label: t.ui.retry, onPress: onRetry }} />;
+  return <StateMessage icon={ICONS[kind]} message={message} action={{ label: t.ui.retry, onPress: onRetry }} />;
 }

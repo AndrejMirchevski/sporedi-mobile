@@ -12,6 +12,7 @@ type Props = {
 };
 
 const DEFAULT_MAX_LINES = 4;
+const MIN_TOUCH = 44;
 
 /** Body text that collapses to a few lines when it is long, with a toggle link. */
 export function CollapsibleText({ text, maxLines = DEFAULT_MAX_LINES, style }: Props) {
@@ -51,6 +52,6 @@ export function CollapsibleText({ text, maxLines = DEFAULT_MAX_LINES, style }: P
 
 const styles = StyleSheet.create({
   text: { ...typography.body, color: colors.text },
-  toggle: { minHeight: 44, justifyContent: 'center' },
-  toggleLabel: { ...typography.body, color: colors.link, fontWeight: '600' },
+  toggle: { minHeight: MIN_TOUCH, justifyContent: 'center', alignSelf: 'flex-start' },
+  toggleLabel: { ...typography.bodyStrong, color: colors.link },
 });

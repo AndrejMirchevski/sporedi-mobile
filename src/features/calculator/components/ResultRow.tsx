@@ -22,6 +22,6 @@ export function ResultRow({ label, value, strong = false }: Props) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
   label: { ...typography.body, color: colors.textMuted, flexShrink: 1 },
-  value: { ...typography.body, fontWeight: '600', color: colors.text, textAlign: 'right' },
-  strong: { ...typography.subtitle, color: colors.primary },
+  value: { ...typography.value, color: colors.text, textAlign: 'right' },
+  strong: { ...typography.subtitle, fontVariant: ['tabular-nums'], color: colors.primary },
 });

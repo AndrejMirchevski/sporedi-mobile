@@ -4,9 +4,9 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useStrings } from '@/i18n/LanguageProvider';
-import { colors, gradients, shadows, spacing, typography } from '@/theme';
+import { borderWidth, colors, gradients, spacing, typography } from '@/theme';
 
-import { GradientFill } from './GradientFill';
+import { linearGradient } from './gradient';
 import { PressableScale } from './PressableScale';
 
 type Props = {
@@ -27,17 +27,19 @@ const LOGO = require('../../assets/images/nbrm-logo.png');
 const COIN = require('../../assets/images/nbrm-coin.png');
 const LOGO_HEIGHT = 34;
 const LOGO_RATIO = 662 / 140;
-const COIN_HEIGHT = 30;
+const COIN_HEIGHT = 28;
 const COIN_RATIO = 108 / 120;
 const GOLD_LINE = 3;
 const BACK_ICON_SIZE = 24;
 const MIN_TOUCH = 44;
 /** A long title wraps to this many lines instead of being cut off with "…". */
 const TITLE_LINES = 2;
+const HEADER_FILL = linearGradient(gradients.navy);
+const GOLD_FILL = linearGradient(gradients.gold, 90);
 
 /**
- * Base layout for every screen: a slowly drifting navy gradient header with the NBRM logo and the
- * nbrm.mk gold line under it, safe-area padding at the top and the pale app background.
+ * Base layout for every screen: the navy nbrm.mk header with the logo and the gold line under it,
+ * safe-area padding at the top and the pale app background.
  * Tab screens show the full logo with a large title; detail screens show back button, coin and title.
  */
 export function Screen({ title, scroll = false, onBack, footer, children }: Props) {
@@ -46,14 +48,13 @@ export function Screen({ title, scroll = false, onBack, footer, children }: Prop
 
   return (
     <View style={styles.root}>
-      <GradientFill stops={gradients.navy} sheen style={{ paddingTop: insets.top }}>
+      <View style={[styles.header, { paddingTop: insets.top }]}>
         {onBack ? (
           <View style={styles.compactRow}>
             <PressableScale
               onPress={onBack}
               accessibilityRole="button"
               accessibilityLabel={t.states.back}
-              hitSlop={spacing.xs}
               style={styles.back}
             >
               <Ionicons name="chevron-back" size={BACK_ICON_SIZE} color={colors.onPrimary} />
@@ -81,8 +82,8 @@ export function Screen({ title, scroll = false, onBack, footer, children }: Prop
             ) : null}
           </View>
         )}
-      </GradientFill>
-      <GradientFill stops={gradients.gold} animated={false} style={styles.goldLine} />
+      </View>
+      <View style={styles.goldLine} />
       {scroll ? (
         <ScrollView contentContainerStyle={styles.scrollContent}>{children}</ScrollView>
       ) : (
@@ -97,34 +98,29 @@ export function Screen({ title, scroll = false, onBack, footer, children }: Prop
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
+  header: { backgroundColor: colors.primary, backgroundImage: HEADER_FILL },
   large: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.lg, gap: spacing.md },
   logo: { height: LOGO_HEIGHT, width: LOGO_HEIGHT * LOGO_RATIO },
   largeTitle: { ...typography.display, color: colors.onPrimary },
   compactRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.sm,
+    gap: spacing.xs,
+    paddingHorizontal: spacing.xs,
+    paddingVertical: spacing.xs,
   },
-  back: {
-    width: MIN_TOUCH,
-    height: MIN_TOUCH,
-    borderRadius: MIN_TOUCH / 2,
-    backgroundColor: colors.onPrimarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  coin: { height: COIN_HEIGHT, width: COIN_HEIGHT * COIN_RATIO },
-  compactTitle: { ...typography.subtitle, flex: 1, color: colors.onPrimary, paddingRight: spacing.sm },
-  goldLine: { height: GOLD_LINE },
+  back: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  coin: { height: COIN_HEIGHT, width: COIN_HEIGHT * COIN_RATIO, marginRight: spacing.xs },
+  compactTitle: { ...typography.subtitle, flex: 1, color: colors.onPrimary, paddingRight: spacing.md },
+  goldLine: { height: GOLD_LINE, backgroundColor: colors.accent, backgroundImage: GOLD_FILL },
   content: { flex: 1 },
   footer: {
     backgroundColor: colors.surface,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
     gap: spacing.sm,
-    ...shadows.bottomBar,
+    borderTopWidth: borderWidth,
+    borderTopColor: colors.border,
   },
   scrollContent: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl },
 });

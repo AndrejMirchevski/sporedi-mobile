@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { useStrings } from '@/i18n/LanguageProvider';
-import { colors, radius, spacing, typography } from '@/theme';
+import { borderWidth, colors, radius, spacing, typography } from '@/theme';
 
 type Props = {
   value: string;
@@ -56,8 +56,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth,
+    borderColor: colors.borderStrong,
   },
   input: { ...typography.body, flex: 1, minHeight: MIN_TOUCH, color: colors.text },
   clear: { minWidth: MIN_TOUCH / 2, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },

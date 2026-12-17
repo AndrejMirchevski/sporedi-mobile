@@ -60,7 +60,7 @@ export function LoanDetailScreen() {
     return (
       <Screen onBack={router.back}>
         <StateMessage
-          icon="search"
+          icon="search-outline"
           message={t.states.notFound}
           action={{ label: t.states.back, onPress: router.back }}
         />
@@ -88,18 +88,19 @@ export function LoanDetailScreen() {
   );
 
   return (
-    <Screen title={loan.bankName} onBack={router.back} scroll footer={footer}>
+    // The bank's name is in the hero right under the header, so the header names the kind of offer.
+    <Screen title={t.more.loanTitle} onBack={router.back} scroll footer={footer}>
       <OfferHero
         bankName={loan.bankName}
         logoUri={logoFor(logos, loan.bankId)}
         rate={loan.nominalRate}
         rateLabel={t.detail.nominalRate}
         secondary={`${t.card.totalCost} ${totalCost}`}
-        bestLabel={best === '1' ? t.detail.bestForFilters : undefined}
+        // Loans are ranked by СВТ, so the mark says what made this one the best.
+        bestLabel={best === '1' ? t.card.lowestTotalCost : undefined}
       />
 
       <Card>
-        <DetailRow label={t.detail.nominalRate} value={formatPercent(loan.nominalRate)} />
         <DetailRow label={t.detail.totalCost} value={totalCost} hint={t.detail.totalCostHint} />
         <DetailRow label={t.detail.loanType} value={loan.loanType || NO_VALUE} />
         <DetailRow label={t.detail.incomeType} value={loan.incomeType || NO_VALUE} />

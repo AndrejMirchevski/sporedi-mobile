@@ -10,20 +10,19 @@ import { describeChange, RateChange } from './RateChange';
 
 type Props = {
   rate: ExchangeRate;
-  index: number;
 };
 
 const CODE_BOX_WIDTH = 56;
 const CODE_BOX_HEIGHT = 40;
 
 /** One currency: ISO code, its name in the current language, the middle rate and the change. */
-export function RateRow({ rate, index }: Props) {
+export function RateRow({ rate }: Props) {
   const t = useStrings();
   const { language } = useLanguage();
   const name = rate.name[language];
   const label = [`${name}, ${rate.code}, ${formatRate(rate.rate)} ${t.format.denar}`, describeChange(rate.change, t)];
   return (
-    <Card enterIndex={index}>
+    <Card>
       <View style={styles.row} accessible accessibilityLabel={label.filter(Boolean).join(', ')}>
         <View style={styles.codeBox}>
           <Text style={styles.code}>{rate.code}</Text>

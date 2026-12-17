@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useStrings } from '@/i18n/LanguageProvider';
-import { colors, radius, spacing, typography } from '@/theme';
+import { borderWidth, colors, radius, spacing, typography } from '@/theme';
 import { BankAvatar } from '@/ui/BankAvatar';
 
 import type { CompareRow } from './compareRows';
@@ -79,7 +79,7 @@ export function CompareTable({ columns, rows, onRemove }: Props) {
                   accessible
                   accessibilityLabel={`${row.label}: ${cell.text}${cell.sub ? `, ${cell.sub}` : ''}${cell.best ? `, ${t.compare.best}` : ''}`}
                 >
-                  {cell.best ? <Ionicons name="checkmark-circle" size={BEST_ICON_SIZE} color={colors.success} /> : null}
+                  {cell.best ? <Ionicons name="ribbon-outline" size={BEST_ICON_SIZE} color={colors.accentDark} /> : null}
                   <View style={styles.valueBox}>
                     <Text style={[styles.value, cell.best && styles.bestValue]} numberOfLines={2}>
                       {cell.text}
@@ -101,7 +101,14 @@ export function CompareTable({ columns, rows, onRemove }: Props) {
 }
 
 const styles = StyleSheet.create({
-  table: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.md, overflow: 'hidden' },
+  table: {
+    flexDirection: 'row',
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth,
+    borderColor: colors.border,
+    overflow: 'hidden',
+  },
   labels: { width: LABEL_WIDTH, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: colors.border },
   scroll: { flex: 1 },
   headerCell: {
@@ -113,7 +120,7 @@ const styles = StyleSheet.create({
   },
   headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   close: { width: CLOSE_SIZE, height: CLOSE_SIZE, alignItems: 'center', justifyContent: 'center', marginRight: -spacing.sm },
-  bankName: { ...typography.caption, fontWeight: '600', color: colors.text },
+  bankName: { ...typography.captionStrong, color: colors.text },
   labelCell: {
     height: ROW_HEIGHT,
     justifyContent: 'center',
@@ -131,9 +138,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
-  bestCell: { backgroundColor: colors.successSoft },
+  bestCell: { backgroundColor: colors.accentSoft },
   valueBox: { flexShrink: 1 },
-  value: { ...typography.body, fontWeight: '600', color: colors.text },
+  value: { ...typography.value, color: colors.text },
   sub: { ...typography.caption, color: colors.textMuted },
-  bestValue: { color: colors.success },
+  bestValue: { color: colors.accentDark },
 });

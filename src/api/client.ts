@@ -60,12 +60,16 @@ export function getJson<T>(path: string): Promise<T> {
   return request<T>(path, { method: 'GET' });
 }
 
+/** What went wrong, so a screen can pick a fitting icon: no connection, too slow, or the server failed. */
+export type ErrorKind = 'network' | 'timeout' | 'server';
+
+/** Sorts any error thrown by the client into an `ErrorKind`. */
+export function errorKind(error: unknown): ErrorKind {
+  if (error instanceof ApiError && error.status === 0) return error.message === 'timeout' ? 'timeout' : 'network';
+  return 'server';
+}
+
 /** Friendly text, in the current UI language, for any error thrown by the client. Call it while rendering. */
 export function userMessage(error: unknown): string {
-  const messages = getStrings().errors;
-  if (error instanceof ApiError) {
-    if (error.status === 0 && error.message === 'timeout') return messages.timeout;
-    if (error.status === 0) return messages.network;
-  }
-  return messages.server;
+  return getStrings().errors[errorKind(error)];
 }

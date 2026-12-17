@@ -80,6 +80,8 @@ export const sq: Strings = {
   },
   card: {
     bestOffer: 'Oferta më e mirë',
+    /** The best mark on loans: they are ranked by NKT, so the mark says so. */
+    lowestTotalCost: 'NKT më e ulët',
     selected: 'Zgjedhur',
     minAmount: 'Minimumi',
     maxAmount: 'Deri në',
@@ -132,6 +134,8 @@ export const sq: Strings = {
     cancel: 'Anulo',
     remove: 'Hiq',
     clearAll: 'Fshi të gjitha',
+    clearTitle: 'Të fshihet krahasimi?',
+    clearMessage: 'Të gjitha ofertat e zgjedhura do të hiqen nga krahasimi.',
     best: 'Më e mira',
     calculatorTitle: 'Sa fitoni',
     loanCalculatorTitle: 'Sa paguani',
@@ -222,13 +226,14 @@ export const sq: Strings = {
       calculate: { title: 'Llogaritni', text: 'Në ofertë shkruani shumën dhe afatin për të vlerësuar fitimin ose këstin.' },
       compare: { title: 'Krahasoni', text: 'Mbani shtypur një ofertë për ta zgjedhur, pastaj krahasoni deri në tre oferta krah për krah.' },
     },
-    placeholderSoon: 'Së shpejti',
     languageRow: 'Јазик / Language / Gjuha',
     languageTitle: 'Gjuha',
     languageNote:
       'Të dhënat nga bankat (emrat e bankave, llojet e kredive, llojet e normave dhe informacionet e tjera) mbeten në maqedonisht, ashtu siç i publikon Banka Popullore.',
     exchangeRow: 'Kursi i këmbimit',
     helpRow: 'Ndihmë',
+    learnSection: 'Mësoni',
+    toolsSection: 'Mjete dhe cilësime',
   },
   /** The exchange-rate list (T36). */
   rates: {

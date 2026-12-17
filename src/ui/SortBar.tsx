@@ -1,11 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { SortOrder } from '@/domain/types';
 import { useStrings } from '@/i18n/LanguageProvider';
-import { colors, gradients, radius, spacing, typography } from '@/theme';
+import { borderWidth, colors, radius, spacing, typography } from '@/theme';
 
-import { linearGradient } from './gradient';
 import { PressableScale } from './PressableScale';
 
 export type SortOption<K extends string> = {
@@ -26,56 +25,61 @@ const ICON_SIZE = 14;
 const CHIP_HEIGHT = 36;
 /** Extends the 36px chip to a 44px touch target. */
 const HIT_SLOP = { top: 4, bottom: 4 };
-const ACTIVE_FILL = linearGradient(gradients.navy.slice(0, 2));
 
 /**
- * Horizontal row of sort chips. Tapping another chip sorts by it in its `defaultOrder`;
+ * "Подреди по" label and a row of sort chips. Tapping another chip sorts by it in its `defaultOrder`;
  * tapping the active chip flips the order (arrow shows the direction).
  */
 export function SortBar<K extends string>({ options, value, order, onChange }: Props<K>) {
   const t = useStrings();
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-      {options.map((option) => {
-        const active = option.key === value;
-        const flipped: SortOrder = order === 'asc' ? 'desc' : 'asc';
-        const direction = order === 'asc' ? t.ui.sortAscending : t.ui.sortDescending;
+    <View style={styles.wrap}>
+      <Text style={styles.title}>{t.sort.label}</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroll} contentContainerStyle={styles.row}>
+        {options.map((option) => {
+          const active = option.key === value;
+          const flipped: SortOrder = order === 'asc' ? 'desc' : 'asc';
+          const direction = order === 'asc' ? t.ui.sortAscending : t.ui.sortDescending;
 
-        return (
-          <PressableScale
-            key={option.key}
-            onPress={() => onChange(option.key, active ? flipped : option.defaultOrder)}
-            hitSlop={HIT_SLOP}
-            accessibilityRole="button"
-            accessibilityState={{ selected: active }}
-            accessibilityLabel={active ? `${option.label}, ${direction}` : option.label}
-            style={[styles.chip, active && styles.active]}
-          >
-            <Text style={[styles.label, active && styles.labelActive]}>{option.label}</Text>
-            {active ? (
-              <Ionicons name={order === 'asc' ? 'arrow-up' : 'arrow-down'} size={ICON_SIZE} color={colors.accent} />
-            ) : null}
-          </PressableScale>
-        );
-      })}
-    </ScrollView>
+          return (
+            <PressableScale
+              key={option.key}
+              onPress={() => onChange(option.key, active ? flipped : option.defaultOrder)}
+              hitSlop={HIT_SLOP}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={active ? `${option.label}, ${direction}` : option.label}
+              style={[styles.chip, active && styles.active]}
+            >
+              <Text style={[styles.label, active && styles.labelActive]}>{option.label}</Text>
+              {active ? (
+                <Ionicons name={order === 'asc' ? 'arrow-up' : 'arrow-down'} size={ICON_SIZE} color={colors.onPrimary} />
+              ) : null}
+            </PressableScale>
+          );
+        })}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  wrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  title: { ...typography.caption, color: colors.textMuted },
+  scroll: { flex: 1 },
   row: { gap: spacing.sm, paddingVertical: spacing.xs },
   chip: {
     height: CHIP_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
     backgroundColor: colors.surface,
-    borderWidth: 1,
+    borderWidth,
     borderColor: colors.border,
   },
-  active: { backgroundImage: ACTIVE_FILL, borderColor: colors.primary },
-  label: { ...typography.caption, fontWeight: '600', color: colors.primary },
+  active: { backgroundColor: colors.primary, borderColor: colors.primary },
+  label: { ...typography.captionStrong, color: colors.primary },
   labelActive: { color: colors.onPrimary },
 });

@@ -2,9 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useStrings } from '@/i18n/LanguageProvider';
-import { colors, gradients, radius, shadows, spacing, typography } from '@/theme';
+import { borderWidth, colors, radius, spacing, typography } from '@/theme';
 
-import { linearGradient } from './gradient';
 import { PressableScale } from './PressableScale';
 
 type Props = {
@@ -16,8 +15,10 @@ type Props = {
 const ICON_SIZE = 20;
 const MIN_TOUCH = 44;
 const BADGE_SIZE = 22;
+/** Long labels wrap instead of being cut off in a half-width field. */
+const LABEL_LINES = 2;
 
-/** Full-width "Повеќе филтри" field that opens the advanced filters sheet. */
+/** "Повеќе филтри" field that opens the advanced filters page. Same shape as a `Select`. */
 export function MoreFiltersButton({ count, onPress }: Props) {
   const t = useStrings();
   return (
@@ -28,7 +29,9 @@ export function MoreFiltersButton({ count, onPress }: Props) {
       style={styles.field}
     >
       <Ionicons name="options-outline" size={ICON_SIZE} color={colors.primary} />
-      <Text style={styles.label}>{t.filters.moreFilters}</Text>
+      <Text style={styles.label} numberOfLines={LABEL_LINES}>
+        {t.filters.moreFilters}
+      </Text>
       {count > 0 ? (
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{count}</Text>
@@ -42,6 +45,7 @@ export function MoreFiltersButton({ count, onPress }: Props) {
 
 const styles = StyleSheet.create({
   field: {
+    flex: 1,
     minHeight: MIN_TOUCH,
     flexDirection: 'row',
     alignItems: 'center',
@@ -50,11 +54,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     backgroundColor: colors.surface,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...shadows.field,
+    borderWidth,
+    borderColor: colors.borderStrong,
   },
-  label: { ...typography.body, fontWeight: '600', color: colors.primary, flex: 1 },
+  label: { ...typography.bodyStrong, color: colors.primary, flex: 1 },
   badge: {
     minWidth: BADGE_SIZE,
     height: BADGE_SIZE,
@@ -62,7 +65,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: BADGE_SIZE / 2,
-    backgroundImage: linearGradient(gradients.gold),
+    backgroundColor: colors.primary,
   },
-  badgeText: { ...typography.caption, fontWeight: '800', color: colors.primaryDark },
+  badgeText: { ...typography.captionStrong, color: colors.onPrimary, fontVariant: ['tabular-nums'] },
 });

@@ -1,13 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useStrings } from '@/i18n/LanguageProvider';
 import type { ExportAction, ExportFormat } from '@/lib/export/types';
-import { colors, radius, spacing, typography } from '@/theme';
+import { borderWidth, colors, radius, spacing, typography } from '@/theme';
 
 import { PressableScale } from './PressableScale';
+import { Sheet } from './Sheet';
 
 type Props = {
   /** Called with the format and the action (share or save) the user picked in the sheet. */
@@ -19,15 +19,13 @@ type Props = {
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const ICON_SIZE = 20;
+const FORMAT_ICON_SIZE = 24;
 const MIN_TOUCH = 44;
-const GRABBER_WIDTH = 40;
-const GRABBER_HEIGHT = 5;
 
 /** "Извези" button; a tap opens a small sheet to choose PDF or Excel (CSV). Does no export itself. */
 export function ExportButton({ onExport, loading = false }: Props) {
   const t = useStrings();
   const [open, setOpen] = useState(false);
-  const insets = useSafeAreaInsets();
 
   const choose = (format: ExportFormat, action: ExportAction) => {
     setOpen(false);
@@ -57,53 +55,33 @@ export function ExportButton({ onExport, loading = false }: Props) {
         <Text style={styles.buttonLabel}>{loading ? t.exportData.preparing : t.exportData.button}</Text>
       </PressableScale>
 
-      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
-        <Pressable
-          style={styles.backdrop}
-          onPress={() => setOpen(false)}
-          accessibilityRole="button"
-          accessibilityLabel={t.ui.close}
-        />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }]}>
-          <View style={styles.grabber} />
-          <View style={styles.sheetHeader}>
-            <Text style={styles.sheetTitle}>{t.exportData.sheetTitle}</Text>
-            <Pressable
-              onPress={() => setOpen(false)}
-              hitSlop={spacing.md}
-              accessibilityRole="button"
-              accessibilityLabel={t.ui.close}
-            >
-              <Ionicons name="close" size={ICON_SIZE} color={colors.primary} />
-            </Pressable>
-          </View>
-          {options.map((option) => (
-            <View key={option.format} style={styles.option}>
-              <View style={styles.optionHead}>
-                <Ionicons name={option.icon} size={ICON_SIZE + spacing.sm} color={colors.primary} />
-                <View style={styles.optionText}>
-                  <Text style={styles.optionTitle}>{option.title}</Text>
-                  <Text style={styles.optionHint}>{option.hint}</Text>
-                </View>
-              </View>
-              <View style={styles.actions}>
-                <ActionButton
-                  label={t.exportData.share}
-                  icon="share-social-outline"
-                  accessibilityLabel={`${option.title}: ${t.exportData.share}`}
-                  onPress={() => choose(option.format, 'share')}
-                />
-                <ActionButton
-                  label={t.exportData.save}
-                  icon="download-outline"
-                  accessibilityLabel={`${option.title}: ${t.exportData.save}`}
-                  onPress={() => choose(option.format, 'save')}
-                />
+      <Sheet visible={open} onClose={() => setOpen(false)} title={t.exportData.sheetTitle}>
+        {options.map((option, index) => (
+          <View key={option.format} style={[styles.option, index > 0 && styles.optionDivider]}>
+            <View style={styles.optionHead}>
+              <Ionicons name={option.icon} size={FORMAT_ICON_SIZE} color={colors.primary} />
+              <View style={styles.optionText}>
+                <Text style={styles.optionTitle}>{option.title}</Text>
+                <Text style={styles.optionHint}>{option.hint}</Text>
               </View>
             </View>
-          ))}
-        </View>
-      </Modal>
+            <View style={styles.actions}>
+              <ActionButton
+                label={t.exportData.share}
+                icon="share-social-outline"
+                accessibilityLabel={`${option.title}: ${t.exportData.share}`}
+                onPress={() => choose(option.format, 'share')}
+              />
+              <ActionButton
+                label={t.exportData.save}
+                icon="download-outline"
+                accessibilityLabel={`${option.title}: ${t.exportData.save}`}
+                onPress={() => choose(option.format, 'save')}
+              />
+            </View>
+          </View>
+        ))}
+      </Sheet>
     </>
   );
 }
@@ -136,42 +114,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radius.md,
-    borderWidth: 1,
+    borderWidth,
     borderColor: colors.border,
   },
-  buttonLabel: { ...typography.body, fontWeight: '600', color: colors.primary },
-  backdrop: { flex: 1, backgroundColor: colors.overlay },
-  sheet: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-  },
-  grabber: {
-    alignSelf: 'center',
-    width: GRABBER_WIDTH,
-    height: GRABBER_HEIGHT,
-    borderRadius: GRABBER_HEIGHT / 2,
-    backgroundColor: colors.border,
-    marginTop: spacing.sm,
-  },
-  sheetHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  sheetTitle: { ...typography.title, color: colors.primaryDark },
-  option: {
-    gap: spacing.md,
-    marginHorizontal: spacing.lg,
-    marginBottom: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
+  buttonLabel: { ...typography.bodyStrong, color: colors.primary },
+  option: { gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.lg },
+  optionDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   optionHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  optionText: { flex: 1 },
+  optionTitle: { ...typography.bodyStrong, color: colors.text },
+  optionHint: { ...typography.caption, color: colors.textMuted },
   actions: { flexDirection: 'row', gap: spacing.sm },
   action: {
     flex: 1,
@@ -185,8 +137,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
   },
   actionPressed: { backgroundColor: colors.selectedBg },
-  actionLabel: { ...typography.body, fontWeight: '700', color: colors.primary, flexShrink: 1, textAlign: 'center' },
-  optionText: { flex: 1 },
-  optionTitle: { ...typography.body, fontWeight: '700', color: colors.text },
-  optionHint: { ...typography.caption, color: colors.textMuted },
+  actionLabel: { ...typography.bodyStrong, color: colors.primary, flexShrink: 1, textAlign: 'center' },
 });

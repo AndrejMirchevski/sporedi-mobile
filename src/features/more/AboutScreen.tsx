@@ -35,7 +35,8 @@ export function AboutScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { padding: spacing.lg, gap: spacing.md },
+  // Screen's scroll content already pads the page.
+  list: { gap: spacing.md },
   block: { gap: spacing.sm },
   title: { ...typography.subtitle, color: colors.primaryDark },
   text: { ...typography.body, color: colors.text },
