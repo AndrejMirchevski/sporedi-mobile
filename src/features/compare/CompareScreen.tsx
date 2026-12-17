@@ -8,6 +8,7 @@ import { EmptyState } from '@/ui/EmptyState';
 import { Screen } from '@/ui/Screen';
 
 import { CompareCalculator } from './components/CompareCalculator';
+import { CompareExportButton } from './components/CompareExportButton';
 import { CompareTable } from './components/CompareTable';
 import { depositRows, isDeposit, isLoan, loanRows } from './components/compareRows';
 
@@ -34,6 +35,11 @@ export function CompareScreen() {
   return (
     <Screen title={t.compare.title} scroll>
       <CompareTable columns={compare.items} rows={rows} onRemove={compare.remove} />
+      {compare.count > 1 ? (
+        <CompareExportButton
+          selection={compare.kind === 'loan' ? { kind: 'loan', offers: loans } : { kind: 'deposit', offers: deposits }}
+        />
+      ) : null}
       {compare.count === 1 ? <Text style={styles.hint}>{t.compare.addOne}</Text> : null}
       {compare.count > 1 && !sameCurrency ? <Text style={styles.hint}>{t.compare.mixedCurrencies}</Text> : null}
       {compare.count > 1 && sameCurrency && compare.kind === 'loan' ? (

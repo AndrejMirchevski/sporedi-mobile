@@ -8,11 +8,13 @@ import type { Deposit } from '@/domain/types';
 import { useStrings } from '@/i18n/LanguageProvider';
 import { applyDepositAdvancedFilters } from '@/lib/advancedFilters';
 import { sortBy } from '@/lib/sort';
+import { useDepositExport } from '@/features/export/useDepositExport';
 import { useCompareSelection } from '@/store/compareSelection';
 import { colors, spacing, typography } from '@/theme';
 import { CompareBar } from '@/ui/CompareBar';
 import { EmptyState } from '@/ui/EmptyState';
 import { ErrorState } from '@/ui/ErrorState';
+import { ExportButton } from '@/ui/ExportButton';
 import { Loading } from '@/ui/Loading';
 
 import type { DepositFilterState } from '../hooks/useDepositFilters';
@@ -40,6 +42,8 @@ export function DepositList({ state }: Props) {
     [data, advanced, sort],
   );
 
+  const exporter = useDepositExport(deposits, filters, advanced);
+
   // The highest rate gets the badge (all of them if tied); a rate of 0 is not "best".
   const bestRate = useMemo(() => Math.max(0, ...deposits.map((d) => d.nominalRate)), [deposits]);
 
@@ -59,7 +63,12 @@ export function DepositList({ state }: Props) {
         sort={sort}
         onSortChange={setSort}
       />
-      {deposits.length > 0 && <Text style={styles.count}>{t.card.offersCount(deposits.length)}</Text>}
+      {deposits.length > 0 && (
+        <View style={styles.countRow}>
+          <Text style={styles.count}>{t.card.offersCount(deposits.length)}</Text>
+          <ExportButton loading={exporter.exporting} onExport={exporter.run} />
+        </View>
+      )}
       {deposits.length > 0 && <Text style={styles.hint}>{selecting ? t.compare.selectionHint : t.compare.listHint}</Text>}
     </>
   );
@@ -113,6 +122,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   list: { flexGrow: 1, padding: spacing.lg, gap: spacing.md },
   refreshing: { opacity: REFRESHING_OPACITY },
-  count: { ...typography.overline, color: colors.primary, marginTop: spacing.sm },
+  countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.sm },
+  count: { ...typography.overline, color: colors.primary },
   hint: { ...typography.caption, color: colors.textMuted },
 });
