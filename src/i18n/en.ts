@@ -244,6 +244,143 @@ export const en: Strings = {
       text: 'The time, in months, for which you leave a deposit or pay back a loan.',
     },
   },
+  help: {
+    title: 'Help',
+    greeting:
+      'Hello! I can find the best offer in today’s data, explain a term, or show you how to use the app. What do you need?',
+    menu: {
+      findDeposit: 'Find the best deposit',
+      findLoan: 'Find the cheapest loan',
+      explain: 'Explain a term',
+      howTo: 'How do I …?',
+      compare: 'Compare offers',
+    },
+    back: '← Back',
+    restart: 'Start over',
+    any: 'Any',
+    whatIsThis: 'What is this?',
+    typing: 'Looking up the offers…',
+    mkd: 'MKD',
+    continue: 'Continue',
+    amountPlaceholder: 'or type an amount',
+    years: (n: number): string => (n === 1 ? '1 year' : `${n} years`),
+    deposit: {
+      currency: 'Which currency do you want to save in?',
+      amount: 'How much do you want to deposit?',
+      early: 'Will you need the money before the term ends?',
+      earlyYes: 'Yes, at any time',
+      earlyNo: 'No',
+      term: 'For how long can you leave the money?',
+      dontKnow: 'I don’t know',
+      maxTerm: 'What is the longest you can leave it?',
+      upTo: (months: number): string => `Up to ${months} months`,
+      rateType: 'Which type of interest rate do you want?',
+      termSight: 'on demand',
+      termUpTo: (months: number): string => `with a term of up to ${months} months`,
+      termExact: (term: string): string => `for ${term}`,
+      search: (amount: string, term: string): string => `I looked up deposits for ${amount}, ${term}.`,
+    },
+    loan: {
+      type: 'What do you need the loan for?',
+      currency: 'In which currency?',
+      whatIsFx: 'What is an FX clause?',
+      amount: 'How much do you need?',
+      term: 'Over how long do you want to repay it?',
+      rateType: 'Which type of interest rate do you want?',
+      search: (loanType: string, amount: string, term: string): string =>
+        `I looked up “${loanType}” loans for ${amount} over ${term}.`,
+    },
+    rateSuffix: (rateType: string): string => `, rate: ${rateType}`,
+    result: {
+      bestDeposits: 'Best matches, highest interest first:',
+      bestLoans: 'Cheapest first, by lowest APR:',
+      loanWhy: 'I ranked them by APR, because it includes the loan’s costs, not only the interest.',
+      none: 'No offer matches your answers. Try another amount or start over.',
+      nominal: 'nominal rate',
+      earned: 'You earn ≈',
+      total: 'You get in total ≈',
+      monthly: 'Monthly payment ≈',
+      totalPaid: 'You repay in total ≈',
+      sightEstimate: 'estimate for 12 months',
+      open: 'Open offer',
+      compare: 'Compare them',
+      showAllDeposits: 'Show all deposits',
+      showAllLoans: 'Show all loans',
+      changeAmount: 'Change amount',
+      replaceTitle: 'Replace the comparison?',
+      replaceMessage: 'You have already picked offers to compare. Replace them with these?',
+      replaceConfirm: 'Replace',
+    },
+    explain: {
+      intro: 'Which term should I explain?',
+      other: 'Another term',
+      whatIs: 'What is a deposit, and what is a loan?',
+      accuracy: 'Is the data accurate?',
+      source: 'Where does the data come from?',
+    },
+    howTo: {
+      intro: 'What do you want to do?',
+      other: 'Another question',
+      openDeposits: 'Open deposits',
+      openLoans: 'Open loans',
+      openCompare: 'Open comparison',
+      openTutorial: 'Open the guide',
+      items: {
+        filterDeposits: {
+          question: 'How do I filter deposits?',
+          answer:
+            'On the “Deposits” tab, choose the currency, term and interest rate type at the top. The list shows only the matching offers right away.',
+        },
+        filterLoans: {
+          question: 'How do I filter loans?',
+          answer:
+            'On the “Loans” tab, choose the loan type, income, currency, term, rate type and whether the loan is secured.',
+        },
+        moreFilters: {
+          question: 'What are “More filters”?',
+          answer:
+            'The “More filters” button under the filters opens a page with a term range, the amount you have or need, and a minimum rate or maximum APR.',
+        },
+        sort: {
+          question: 'How do I sort?',
+          answer:
+            'Under the filters, tap “Sort by”: rate, bank, amount or term. Tap the same choice again to reverse the order.',
+        },
+        compare: {
+          question: 'How do I compare offers?',
+          answer:
+            'Press and hold an offer to select it, then tap up to two more. The bar at the bottom opens the comparison. Deposits and loans are not mixed.',
+        },
+        calculate: {
+          question: 'How do I work out earnings or a payment?',
+          answer: 'Open the offer: it has a calculator. Enter an amount and a term to see the estimate.',
+        },
+        best: {
+          question: 'What does “Best offer” mean?',
+          answer:
+            'It marks the offer with the highest interest (deposits) or the lowest APR (loans) for the filters you chose.',
+        },
+        bankPage: {
+          question: 'How do I go to the bank’s page?',
+          answer: 'Open the offer and tap “More about this offer” at the bottom.',
+        },
+        remember: {
+          question: 'Does the app remember my filters?',
+          answer: 'Yes. Your last filters and sort order are saved and are there next time.',
+        },
+        tutorial: {
+          question: 'Show me the guide',
+          answer: 'The guide explains the app in five short steps.',
+        },
+      },
+    },
+    compare: {
+      intro: 'Have you already picked offers to compare?',
+      haveSelection: 'I already picked some',
+      helpDeposit: 'Help me with a deposit',
+      helpLoan: 'Help me with a loan',
+    },
+  },
   disclaimer: {
     title: 'Important',
     text: 'The data is provided by the banks and savings houses, who are responsible for its accuracy. Actual terms may differ from those shown, so check them directly with the bank before you decide.',

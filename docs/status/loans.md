@@ -32,5 +32,6 @@ Newest entries on top. Keep each entry to a few lines.
 <!-- Format: - [ ] @Role: what you need, why, which task it blocks -->
 
 ## Breaking changes
+- Changed by the API agent in T37b (entry points are part of that task), please review in the PR: `MoreScreen`: the "Помош" row now opens `/help` (no longer "Наскоро"). `HomeScreen`: a 5th quick action "Помош" (icon `chatbubbles`) opens `/help`; with 5 tiles the last one spans the full width of the 2-column grid. No prop or hook changed.
 - Added by the API agent at Andrej's request (T22), please review in the PR: `LoanDetailScreen`: `<LoanCalculator loan={loan} />` now sits in the calculator slot (T22). No prop or hook changed.
 - Done at Andrej's request during T18, in files I don't own: `src/i18n/mk.ts` (filter and detail label texts, new `filters.secured`), `src/ui/Select.tsx` (label may wrap to 2 lines, `LABEL_LINES = 2`), `src/features/deposits/components/DepositFilterBar.tsx` (see deposits.md). Lead/Design/Deposits: please review in the PR.

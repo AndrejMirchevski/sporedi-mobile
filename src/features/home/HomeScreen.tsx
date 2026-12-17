@@ -22,6 +22,7 @@ function quickActions(t: Strings): QuickAction[] {
     { icon: 'cash', label: t.tabs.loans, onPress: () => router.navigate('/loans') },
     { icon: 'git-compare', label: t.tabs.compare, onPress: () => router.navigate('/compare') },
     { icon: 'footsteps', label: t.more.tutorialTitle, onPress: () => router.push('/more/tutorial') },
+    { icon: 'chatbubbles', label: t.more.helpRow, onPress: () => router.push('/help') },
   ];
 }
 
