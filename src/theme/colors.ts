@@ -33,6 +33,8 @@ export const colors = {
   onPrimary: '#FFFFFF',
   /** Pale navy fill: default chips, inactive sort chips. */
   primarySoft: '#E3EAF5',
+  /** Very light blue card background while an offer is selected for comparison. */
+  selectedBg: '#EAF1FB',
   /** Pale green fill behind success chips. */
   successSoft: '#E5F2E6',
   /** Dimmed backdrop behind bottom sheets. */

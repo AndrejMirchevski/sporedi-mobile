@@ -57,6 +57,7 @@ export const mk = {
   },
   card: {
     bestOffer: 'Најдобра понуда',
+    selected: 'Избрано',
     minAmount: 'Минимум',
     maxAmount: 'Најмногу',
     totalCost: 'СВТ',
@@ -98,6 +99,8 @@ export const mk = {
   compare: {
     title: 'Спореди',
     listHint: 'Држете притиснато на понуда за да ја споредите.',
+    selectionHint: 'Допрете за да додадете или отстраните понуди.',
+    cancelSelection: 'Откажи избор',
     emptyHint: 'Држете притиснато на понуда за да ја додадете. Можете да споредите до 3 понуди.',
     selectedBar: (n: number): string => `Избрани ${n}/3 · Спореди`,
     maxReached: 'Можете да споредите најмногу 3 понуди.',
