@@ -17,7 +17,7 @@ export const mk = {
   },
   ui: {
     all: 'Сите',
-    retry: 'Обиди се повторно',
+    retry: 'Обиди се повторно', 
     resetFilters: 'Ресетирај филтри',
     updatedAt: 'Ажурирано на',
     loading: 'Се вчитува…',
@@ -120,6 +120,8 @@ export const mk = {
     monthlyPayment: 'Месечна рата',
     totalPaid: 'Вкупно за плаќање',
     totalInterest: 'Вкупна камата',
+    period: 'Период',
+    forMonths: (n: number): string => `за ${n} месеци`,
   },
   more: {
     title: 'Повеќе',

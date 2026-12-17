@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 
 import { useDepositById } from '@/api/queries';
+import { DepositCalculator } from '@/features/calculator/components/DepositCalculator';
 import { mk } from '@/i18n/mk';
 import { resolveBankLink } from '@/lib/bankLink';
 import { formatDate, formatMoney, formatPercent, formatTerm } from '@/lib/format';
@@ -82,8 +83,7 @@ export function DepositDetailScreen() {
         <CollapsibleText text={deposit.info.trim() || NO_VALUE} />
       </Card>
 
-      {/* T22: DepositCalculator goes here. */}
-
+      <DepositCalculator deposit={deposit} />
     </Screen>
   );
 }

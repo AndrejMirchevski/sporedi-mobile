@@ -4,11 +4,12 @@ Written by the API agent (or person) at the end of every task. All agents read e
 Newest entries on top. Keep each entry to a few lines.
 
 ## Now working on
-- (nothing; T21 done on `feat/t21-calc`, waiting for PR merge; T20 still waits for the iPhone check; next: T22 calculator cards)
+- (nothing; T22 done on `feat/t22-calculator`, waiting for the phone check and PR merge; T20 still waits for the iPhone check; next: T32 `advancedFilters.ts`)
 
 ## Done
 | Task | When | Notes |
 |---|---|---|
+| T22 Calculator cards | 2026-12-17 | `DepositCalculator({ deposit })` and `LoanCalculator({ loan })` in `src/features/calculator/components/` (+ small helpers `CalculatorShell`, `NumberField`, `ResultRow`). Digits-only inputs, results update as you type, empty/0 → `—`, "Проценка" chip + note on both. Deposit: default 100.000 (MKD) or 5.000 (other currencies), sight deposit estimated for 12 months (row "Период: за 12 месеци"). Loan: payment from the nominal rate; default amount 300.000 (MKD) or 5.000 (other currencies), never above `maxAmount`; default term = offer term or 12. **At Andrej's request I also added the one line to both detail screens** (`DepositDetailScreen`, `LoanDetailScreen`) and two strings `mk.calculator.period` / `forMonths(n)` in `mk.ts`. `tsc`, lint and 30 tests pass. Not yet checked on a phone. |
 | T20 Real API | 2026-12-16 | `USE_MOCKS = false` in `config.ts`, no mapper or screen changes needed. **Android check passed** (Andrej): deposits and loans lists, filters, sorts, detail screens, error state. **iPhone check still open: teammate does it on 2026-12-17**; if it finds a mismatch, save the response to `docs/api-samples/` and fix only the mapper. `tsc`, lint and 24 tests pass. |
 | T09 Sorting | 2026-12-16 | `src/lib/sort.ts` + test. 14 tests pass, `tsc` + lint pass. |
 | T07 Query hooks | 2026-12-16 | `src/api/queries.ts`. `tsc` + lint pass. **Live check passed** on a real phone in Expo Go with `USE_MOCKS = false`: 198 MKD deposits, 165 loans, 14 banks, no error. Rates are percent (12-month MKD top 3: М Банка 3.1, Централна кооперативна 3, Универзална инвестициона 2.6, all Фиксна), so no conversion is needed. `USE_MOCKS` is back to `true`. |
@@ -34,6 +35,7 @@ Newest entries on top. Keep each entry to a few lines.
 - `src/lib/format.ts` (pure, import from `@/lib/format`): `formatMoney(amount: number | null, currency: string): string` (`60.000,00 ден.`, EUR `€`, other codes as given, null → `—`), `formatPercent(value: number): string` (`3,10%`), `formatTerm(months: number | null): string` (`12 месеци`, `1 месец`, null/0 → `По видување`), `formatDate(iso: string): string` (`16.12.2026`, bad input → `—`). Tests: `npm test`; put new tests next to the code as `*.test.ts`.
 - `src/lib/sort.ts` (pure, import from `@/lib/sort`): `sortBy<T extends { bankName: string }>(list: readonly T[], key: keyof T, order: SortOrder): T[]` (new array; numbers numeric, text `localeCompare('mk')`, null/undefined always last, ties by `bankName` A→Ш). Defaults: `DEFAULT_DEPOSIT_SORT` (`nominalRate` desc), `DEFAULT_LOAN_SORT` (`nominalRate` asc). Natural order per key when the user picks a sort option: `DEPOSIT_SORT_ORDERS` (rate desc, bank asc, min amount asc, term asc), `LOAN_SORT_ORDERS` (rate asc, СВТ asc, max amount desc, term asc), e.g. `sortBy(list, key, DEPOSIT_SORT_ORDERS[key])`.
 - `src/lib/calc.ts` (pure, import from `@/lib/calc`): all return `number | null` (null = invalid input, show `—`), unrounded: `depositInterest(amount, ratePercent, months)`, `loanMonthlyPayment(principal, ratePercent, months)`, `loanTotalPaid(principal, ratePercent, months)`, `loanTotalInterest(principal, ratePercent, months)`. A 0% rate is valid. Round only when formatting (`formatMoney`).
+- `src/features/calculator/components/` (screens import from here): `DepositCalculator({ deposit: Deposit })`, `LoanCalculator({ loan: Loan })`. Each renders its own `Card`; already placed in both detail screens.
 - `src/api/config.ts`: `BASE_URL`, `USE_MOCKS` (currently `true`), `REQUEST_TIMEOUT_MS` (15000).
 - `docs/api-samples/*.json`: real API responses (deposit/loan are subsets). Read `docs/api-samples/NOTES.md` before using them: deposit `maxAmount` is the minimum amount, offers have no `bankId`, no field is ever null.
 
