@@ -439,6 +439,26 @@ README: what the app does, 3–4 screenshots, how to run (`npm install`, `npx ex
 - **Done when:** a PDF and a CSV of the deposits list, the loans list and a 3-offer comparison open correctly on Android
   (PDF viewer, Excel/Sheets with Cyrillic and decimals right), the content matches the screen, and the builders have tests.
 
+### T40 · "Колку можам да позајмам?" · loans
+
+- **Files:** `src/lib/calc.ts` (+ test), `src/lib/borrow.ts` (+ test), `src/features/borrow/*`, route `src/app/borrow.tsx`,
+  the Loans list header, Помош, `mk.ts`, `en.ts`, `sq.ts`.
+- **How it works:**
+  - `loanPrincipalForPayment(payment, ratePercent, months)`: `r = rate/100/12`; `r === 0` → `payment × months`,
+    else `payment × (1 − (1 + r)^−months) / r`. Invalid input → `null`. Test: exact inverse of `loanMonthlyPayment`.
+  - Screen: monthly payment I can afford (`NumberField`, MKD), term (chips from existing loan terms, years when whole),
+    loan type (chips, default Потрошувачки-ненаменски). Preselected term: 60 months if at least 3 banks offer it for
+    that type, else the term with the most banks.
+  - Results: loans of that type, MKD, exactly that term; possible = `min(loanPrincipalForPayment(...), maxAmount)`.
+    Highest first, one offer per bank, top 5 + "Прикажи ги сите".
+  - Card: bank logo, "до X ден.", nominal rate, СВТ (use `reliableTotalCostRate`; an unreliable one is never "best"),
+    a note when the amount is capped at the bank's max amount. Tap → loan detail.
+  - The lowest reliable СВТ gets "Најдобра понуда" (all if tied), like the loans list. Labelled "Проценка" +
+    "Банката одлучува врз основа на вашите примања и кредитна историја."
+  - All 4 states. Entry points: a button in the Loans list header + a chip in Помош.
+- **Done when:** 10.000 ден./month at 6% over 60 months ≈ 517.000 ден.; the round-trip test passes; fine on a small
+  phone in MK / EN / SQ.
+
 ---
 
 ## If time is short, cut in this order
