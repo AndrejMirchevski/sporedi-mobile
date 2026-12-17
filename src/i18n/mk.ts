@@ -172,12 +172,10 @@ export const mk = {
     totalInterest: 'Вкупна камата',
     period: 'Период',
     forMonths: (n: number): string => `за ${n} месеци`,
-    growthTitle: 'Раст на депозитот',
-    principal: 'Влог',
-    interest: 'Камата',
+    growthTitle: 'Заработена камата по месеци',
     monthShort: (n: number): string => `${n} м.`,
-    growthSummary: (amount: string, interest: string, total: string, months: number): string =>
-      `Раст на депозитот, проценка: влог ${amount}, камата ${interest}, вкупно ${total} за ${months} месеци.`,
+    growthSummary: (interest: string, months: number): string =>
+      `Заработена камата по месеци, проценка: ${interest} за ${months} месеци.`,
   },
   home: {
     tagline: 'Спореди камати на кредити и депозити на едно место',

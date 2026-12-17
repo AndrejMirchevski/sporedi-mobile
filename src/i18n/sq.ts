@@ -165,12 +165,10 @@ export const sq: Strings = {
     totalInterest: 'Interesi gjithsej',
     period: 'Periudha',
     forMonths: (n: number): string => `për ${n} muaj`,
-    growthTitle: 'Rritja e depozitës',
-    principal: 'Depozita',
-    interest: 'Interesi',
+    growthTitle: 'Interesi i fituar sipas muajve',
     monthShort: (n: number): string => `${n} m.`,
-    growthSummary: (amount: string, interest: string, total: string, months: number): string =>
-      `Rritja e depozitës, vlerësim: depozita ${amount}, interesi ${interest}, gjithsej ${total} për ${months} muaj.`,
+    growthSummary: (interest: string, months: number): string =>
+      `Interesi i fituar sipas muajve, vlerësim: ${interest} për ${months} muaj.`,
   },
   home: {
     tagline: 'Krahasoni normat e interesit për kredi dhe depozita në një vend',
