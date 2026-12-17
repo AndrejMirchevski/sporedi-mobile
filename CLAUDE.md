@@ -3,6 +3,7 @@
 > This file is the single source of truth for how this app is built.
 > Claude Code loads it automatically. If you use Claude in chat, attach this file to every conversation.
 > Humans: read it too. If the AI and this file disagree, this file wins.
+> **UI work must follow `DESIGN.md`** (colors, type, spacing, shape, motion, components). Rules in section 11.
 > Every piece of work is specified as a numbered task in `docs/TASKS.md`. When asked to "do T14", read that task
 > and build exactly what it describes, touching only the files it lists.
 
@@ -105,7 +106,7 @@ src/store/                    → persisted user prefs (favourite banks, last fi
 - **`src/lib/` is pure TypeScript.** No React, no imports from features. Easy to unit test.
 - **`src/ui/` components are dumb.** Props in, UI out. No data fetching, no business logic.
 - **Features don't import from other features.** Shared things move to `src/ui`, `src/lib` or `src/domain`.
-- **Colors, sizes and fonts only from `src/theme`.** No hex codes or magic numbers in components.
+- **Colors, sizes and fonts only from `src/theme`.** No hex codes or magic numbers in components. The full rules are in section 11 and `DESIGN.md`.
 - **Every data screen handles 4 states:** loading, error (with retry), empty, data.
 
 ## 4. Folder structure
@@ -287,6 +288,69 @@ export type Loan = {
 
 - Don't rewrite files outside the area named in the prompt.
 - Don't change `src/domain/types.ts`, `src/theme/*` or `src/api/raw-types.ts` unless the prompt says so — these are shared contracts.
+  Changing a value in `src/theme/*` also means updating `DESIGN.md` in the same change.
 - Don't invent API fields. If a field is unknown, ask or check `docs/api-samples/`.
 - Don't add libraries, state managers (Redux, Zustand), UI kits or a backend.
 - Don't use WebView. Ever.
+
+## 11. Design system (mandatory for every screen and component)
+
+`DESIGN.md` is the source of truth; `src/theme/` is its code. **Read `DESIGN.md` before any UI work**, and
+update it in the same change when you add or change a token. The look is the nbrm.mk theme:
+**navy and gold on a bright background, white surfaces, dark text.**
+
+### Color
+- Only tokens from `src/theme/colors.ts`. Never a hex code in a component.
+- Bright background (`background`) and white cards (`surface`) with dark text (`text`). **White text only
+  on navy**: header, primary button, active sort chip, compare bar, small badges. No dark screens or dark cards.
+- Gold means "best". `accent` is only for the header line and the best-offer chip. Gold text, icons or
+  bars on light use `accentDark`; the pale gold fill is `accentSoft`. Never `accent` as text or a bar on light.
+- Every text pair must pass WCAG AA (4.5:1); input outlines use `borderStrong` (3:1). Check new colors
+  before adding them, and change tints and neutrals, never the brand navy or gold.
+- Meaning is never by color alone (best = word + icon; rate change = ▲ / ▼).
+
+### Type
+- Only the tokens in `src/theme/typography.ts`: `overline`, `caption`, `captionStrong`, `body`, `bodyStrong`,
+  `value`, `subtitle`, `title`, `display`, `rate`, `hero`. Weights 400 / 600 / 700 only.
+- **No `fontWeight` literals and no new font sizes in components.** Need a new style? Add a token first.
+- Numbers that are compared use a tabular token (`value`, `rate`, `hero`). Body text is at least 15px.
+
+### Spacing and shape
+- Spacing from `spacing` (4px grid). Screen side padding is `lg`; `Screen scroll` already adds it, so
+  screens inside it add none. Tight inside a group, looser between groups.
+- Radius only `sm` 4 (static chips, bars), `md` 8 (anything tappable), `lg` 12 (cards, sheets, hero).
+  No pill shapes; circles only for round things (`size / 2`).
+- **Edges, not shadows:** cards, list groups, the hero and the compare table have a 1px `border`;
+  inputs and selects a 1px `borderStrong` outline; the tab bar and footers a 1px top border.
+  The only shadow is `shadows.floating`, for layers that float (sheets, the compare bar).
+- Flat fills. One static navy gradient is allowed, in the header, plus the gold header line.
+  No drifting gradients, glass, glow, or cards inside cards (separate results with hairlines).
+- Touch targets at least 44 x 44.
+
+### Motion
+- Durations only `motion.fast` 150 / `base` 200 / `slow` 250 ms. Animate `opacity` and `transform` only,
+  never width, height or layout. Press scale 0.98 (use `PressableScale`).
+- No list stagger, no count-up numbers. The only loop is the skeleton pulse while loading.
+- Skip every animation when the phone's "reduce motion" setting is on.
+
+### Components (reuse before you build)
+- Cards: `Card`. Buttons: `Button` (one primary per screen). Fact labels: `Chip`; best mark: `Chip tone="best"`.
+- Pop-ups: `Sheet` (never a new `Modal`). Rows that navigate: `ListGroup` (never a stack of cards or a tile grid).
+- Filters: `Select`, `NumberField`, `SortBar`, `MoreFiltersButton`. Lists end in `EmptyState` / `ErrorState`
+  (`kind={errorKind(error)}`) / `Loading`. Charts: `BarChart`, `HorizontalBars`.
+- Every pressable uses `PressableScale` (or shows a pressed fill and `focusRing`), has an `accessibilityRole`
+  and a label that makes sense read alone.
+- Icons: Ionicons, **outline** by default; filled only for the active tab. Sizes 16 / 20 / 24.
+- On a list, the data date is shown once above it (`UpdatedAt`), not on every card. A loan's best mark says
+  "Најниска СВТ", because loans are ranked by СВТ; deposits say "Најдобра понуда".
+
+### Copy
+- Formal register (Вие) in Macedonian ("Обидете се повторно"). Sentence case. Strings go in
+  `src/i18n/mk.ts`, `en.ts` and `sq.ts` together. Destructive actions ask first (`Alert`).
+
+### Before you finish UI work
+- [ ] `npx tsc --noEmit`, `npx expo lint` and `npx jest` pass
+- [ ] No hex, no `fontWeight`, no `radius` outside `sm` / `md` / `lg`, no extra shadow, no duration outside 150-250 ms
+- [ ] Loading, error, empty and data states all look right; focus and pressed states exist
+- [ ] `DESIGN.md` updated if a token or a component changed
+- [ ] For a larger UI change, run the design skills listed in `docs/SKILLS.md` (audit, deslop, guidelines review)
