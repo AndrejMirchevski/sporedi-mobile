@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { userMessage } from '@/api/client';
 import { useLoans } from '@/api/queries';
 import type { Loan } from '@/domain/types';
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { applyLoanAdvancedFilters } from '@/lib/advancedFilters';
 import { reliableTotalCostRate } from '@/lib/loanCost';
 import { sortBy } from '@/lib/sort';
@@ -30,6 +30,7 @@ type Props = {
 
 /** Filter bar plus the sorted loan offers, with loading, error and empty states. */
 export function LoanList({ state }: Props) {
+  const t = useStrings();
   const { filters, setFilter, secured, setSecured, advanced, sort, setSort, reset } = state;
   const { data, isPending, isError, error, refetch, isRefetching, isPlaceholderData } = useLoans(filters);
   const compare = useCompareSelection();
@@ -52,7 +53,7 @@ export function LoanList({ state }: Props) {
   const selecting = compare.kind === 'loan';
 
   const toggleCompare = async (offer: Loan) => {
-    if ((await compare.toggle(offer, 'loan')) === 'full') Alert.alert(mk.compare.maxReached);
+    if ((await compare.toggle(offer, 'loan')) === 'full') Alert.alert(t.compare.maxReached);
   };
 
   const header = (
@@ -66,8 +67,8 @@ export function LoanList({ state }: Props) {
         sort={sort}
         onSortChange={setSort}
       />
-      {loans.length > 0 && <Text style={styles.count}>{mk.card.offersCount(loans.length)}</Text>}
-      {loans.length > 0 && <Text style={styles.hint}>{selecting ? mk.compare.selectionHint : mk.compare.listHint}</Text>}
+      {loans.length > 0 && <Text style={styles.count}>{t.card.offersCount(loans.length)}</Text>}
+      {loans.length > 0 && <Text style={styles.hint}>{selecting ? t.compare.selectionHint : t.compare.listHint}</Text>}
     </>
   );
 
@@ -77,7 +78,7 @@ export function LoanList({ state }: Props) {
   } else if (isError) {
     empty = <ErrorState message={userMessage(error)} onRetry={refetch} />;
   } else {
-    empty = <EmptyState message={mk.states.emptyLoans} onReset={reset} />;
+    empty = <EmptyState message={t.states.emptyLoans} onReset={reset} />;
   }
 
   return (
@@ -85,6 +86,8 @@ export function LoanList({ state }: Props) {
       <FlatList
         data={loans}
         keyExtractor={(item) => item.id}
+        // Re-render the rows when the language changes (the strings object is new for each language).
+        extraData={t}
         contentContainerStyle={styles.list}
         style={isPlaceholderData ? styles.refreshing : undefined}
         ListHeaderComponent={header}

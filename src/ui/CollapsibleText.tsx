@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, type TextStyle } from 'react-native';
 
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { colors, spacing, typography } from '@/theme';
 
 type Props = {
@@ -15,6 +15,7 @@ const DEFAULT_MAX_LINES = 4;
 
 /** Body text that collapses to a few lines when it is long, with a toggle link. */
 export function CollapsibleText({ text, maxLines = DEFAULT_MAX_LINES, style }: Props) {
+  const t = useStrings();
   const [overflowing, setOverflowing] = useState(false);
   const [measured, setMeasured] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -41,7 +42,7 @@ export function CollapsibleText({ text, maxLines = DEFAULT_MAX_LINES, style }: P
           hitSlop={spacing.sm}
           style={styles.toggle}
         >
-          <Text style={styles.toggleLabel}>{expanded ? mk.detail.showLess : mk.detail.showMore}</Text>
+          <Text style={styles.toggleLabel}>{expanded ? t.detail.showLess : t.detail.showMore}</Text>
         </Pressable>
       ) : null}
     </>

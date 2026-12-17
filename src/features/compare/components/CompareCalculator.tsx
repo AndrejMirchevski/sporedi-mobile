@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Deposit, Loan } from '@/domain/types';
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { formatMoney } from '@/lib/format';
 import { colors, radius, spacing, typography } from '@/theme';
 import { Card } from '@/ui/Card';
@@ -28,6 +28,7 @@ function defaultAmount(kind: 'deposit' | 'loan', currency: string): number {
 
 /** The same amount and period for every selected offer, so the banks can be compared in money. */
 export function CompareCalculator(props: Props) {
+  const t = useStrings();
   const currency = props.offers[0]?.currency ?? 'MKD';
   const [amountText, setAmountText] = useState(String(defaultAmount(props.kind, currency)));
   const [monthsText, setMonthsText] = useState(String(DEFAULT_MONTHS));
@@ -44,17 +45,17 @@ export function CompareCalculator(props: Props) {
   return (
     <Card>
       <View style={styles.header}>
-        <Text style={styles.title}>{isDeposit ? mk.compare.calculatorTitle : mk.compare.loanCalculatorTitle}</Text>
-        <Chip label={mk.calculator.estimate} tone="accent" />
+        <Text style={styles.title}>{isDeposit ? t.compare.calculatorTitle : t.compare.loanCalculatorTitle}</Text>
+        <Chip label={t.calculator.estimate} tone="accent" />
       </View>
-      <NumberField onCard label={`${mk.calculator.amount} (${currency})`} value={amountText} onChange={setAmountText} />
-      <NumberField onCard label={mk.calculator.term} value={monthsText} onChange={setMonthsText} />
+      <NumberField onCard label={`${t.calculator.amount} (${currency})`} value={amountText} onChange={setAmountText} />
+      <NumberField onCard label={t.calculator.term} value={monthsText} onChange={setMonthsText} />
       {lines.map((line, index) => (
         <ResultBlock key={line.id} line={line} isDeposit={isDeposit} isBest={best.includes(index)} />
       ))}
-      <Text style={styles.chartTitle}>{isDeposit ? mk.compare.depositChartTitle : mk.compare.loanChartTitle}</Text>
+      <Text style={styles.chartTitle}>{isDeposit ? t.compare.depositChartTitle : t.compare.loanChartTitle}</Text>
       <CompareChart kind={props.kind} lines={lines} best={best} />
-      <Text style={styles.note}>{mk.calculator.note}</Text>
+      <Text style={styles.note}>{t.calculator.note}</Text>
     </Card>
   );
 }
@@ -62,9 +63,10 @@ export function CompareCalculator(props: Props) {
 type BlockProps = { line: CalcLine; isDeposit: boolean; isBest: boolean };
 
 function ResultBlock({ line, isDeposit, isBest }: BlockProps) {
-  const mainLabel = isDeposit ? mk.calculator.interestEarned : mk.calculator.monthlyPayment;
-  const totalLabel = isDeposit ? mk.calculator.totalAtEnd : mk.calculator.totalPaid;
-  const rangeNote = line.range === 'below' ? mk.compare.belowMin : line.range === 'above' ? mk.compare.aboveMax : null;
+  const t = useStrings();
+  const mainLabel = isDeposit ? t.calculator.interestEarned : t.calculator.monthlyPayment;
+  const totalLabel = isDeposit ? t.calculator.totalAtEnd : t.calculator.totalPaid;
+  const rangeNote = line.range === 'below' ? t.compare.belowMin : line.range === 'above' ? t.compare.aboveMax : null;
 
   return (
     <View style={[styles.block, isBest && styles.bestBlock]}>

@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { useCurrencies, useIncomeTypes, useLoanTerms, useLoanTypes, useRateTypes } from '@/api/queries';
 import type { LoanFilters, LoanSort, LoanSortKey, SortOrder } from '@/domain/types';
-import { mk } from '@/i18n/mk';
+import type { Strings } from '@/i18n';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { countAdvancedFilters, type LoanAdvancedFilters } from '@/lib/advancedFilters';
 import { formatTerm } from '@/lib/format';
 import { LOAN_SORT_ORDERS } from '@/lib/sort';
@@ -25,19 +26,24 @@ type Props = {
 
 const DEFAULT_CURRENCY_CODE = 'MKD';
 
-const SORT_OPTIONS: SortOption<LoanSortKey>[] = [
-  { key: 'nominalRate', label: mk.sort.rate, defaultOrder: LOAN_SORT_ORDERS.nominalRate },
-  { key: 'totalCostRate', label: mk.sort.totalCost, defaultOrder: LOAN_SORT_ORDERS.totalCostRate },
-  { key: 'maxAmount', label: mk.sort.maxAmount, defaultOrder: LOAN_SORT_ORDERS.maxAmount },
-  { key: 'termMonths', label: mk.sort.term, defaultOrder: LOAN_SORT_ORDERS.termMonths },
-];
+function sortOptions(t: Strings): SortOption<LoanSortKey>[] {
+  return [
+    { key: 'nominalRate', label: t.sort.rate, defaultOrder: LOAN_SORT_ORDERS.nominalRate },
+    { key: 'totalCostRate', label: t.sort.totalCost, defaultOrder: LOAN_SORT_ORDERS.totalCostRate },
+    { key: 'maxAmount', label: t.sort.maxAmount, defaultOrder: LOAN_SORT_ORDERS.maxAmount },
+    { key: 'termMonths', label: t.sort.term, defaultOrder: LOAN_SORT_ORDERS.termMonths },
+  ];
+}
 
 const YES = 'yes';
 const NO = 'no';
-const SECURED_OPTIONS: SelectOption<string>[] = [
-  { id: YES, label: mk.detail.yes },
-  { id: NO, label: mk.detail.no },
-];
+
+function securedOptions(t: Strings): SelectOption<string>[] {
+  return [
+    { id: YES, label: t.detail.yes },
+    { id: NO, label: t.detail.no },
+  ];
+}
 
 /**
  * Filter selects in a 2-column grid (same names and order as sporedi.nbrm.mk), the "Повеќе филтри" button,
@@ -52,6 +58,7 @@ export function LoanFilterBar({
   sort,
   onSortChange,
 }: Props) {
+  const t = useStrings();
   const currencies = useCurrencies().data ?? [];
   const terms = useLoanTerms().data ?? [];
   const rateTypes = useRateTypes().data ?? [];
@@ -64,14 +71,14 @@ export function LoanFilterBar({
     <View style={styles.container}>
       <View style={styles.row}>
         <Select
-          label={mk.filters.currency}
+          label={t.filters.currency}
           value={filters.currencyId ?? null}
           options={currencies.map((c) => ({ id: c.id, label: c.code }))}
           onChange={(value) => onFilterChange('currencyId', value ?? undefined)}
           allowAll
         />
         <Select
-          label={mk.filters.term}
+          label={t.filters.term}
           value={filters.termMonths ?? null}
           options={terms.map((months) => ({ id: months, label: formatTerm(months) }))}
           onChange={(value) => onFilterChange('termMonths', value ?? undefined)}
@@ -80,38 +87,38 @@ export function LoanFilterBar({
       </View>
       <View style={styles.row}>
         <Select
-          label={mk.filters.rateType}
+          label={t.filters.rateType}
           value={filters.rateTypeId ?? null}
-          options={rateTypes.map((t) => ({ id: t.id, label: t.name }))}
+          options={rateTypes.map((type) => ({ id: type.id, label: type.name }))}
           onChange={(value) => onFilterChange('rateTypeId', value ?? undefined)}
           allowAll
         />
         <Select
-          label={mk.filters.loanType}
+          label={t.filters.loanType}
           value={filters.loanTypeId ?? null}
-          options={loanTypes.map((t) => ({ id: t.id, label: t.name }))}
+          options={loanTypes.map((type) => ({ id: type.id, label: type.name }))}
           onChange={(value) => onFilterChange('loanTypeId', value ?? undefined)}
           allowAll
         />
       </View>
       <View style={styles.row}>
         <Select
-          label={mk.filters.incomeType}
+          label={t.filters.incomeType}
           value={filters.incomeTypeId ?? null}
-          options={incomeTypes.map((t) => ({ id: t.id, label: t.name }))}
+          options={incomeTypes.map((type) => ({ id: type.id, label: type.name }))}
           onChange={(value) => onFilterChange('incomeTypeId', value ?? undefined)}
           allowAll
         />
         <Select
-          label={mk.filters.secured}
+          label={t.filters.secured}
           value={secured === undefined ? null : secured ? YES : NO}
-          options={SECURED_OPTIONS}
+          options={securedOptions(t)}
           onChange={(value) => onSecuredChange(value === null ? undefined : value === YES)}
           allowAll
         />
       </View>
       <MoreFiltersButton count={countAdvancedFilters(advanced)} onPress={() => router.push({ pathname: '/filters/loans', params: { currency: currencyCode } })} />
-      <SortBar options={SORT_OPTIONS} value={sort.key} order={sort.order} onChange={onSortChange} />
+      <SortBar options={sortOptions(t)}value={sort.key} order={sort.order} onChange={onSortChange} />
     </View>
   );
 }

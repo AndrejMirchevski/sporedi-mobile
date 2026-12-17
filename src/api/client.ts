@@ -1,4 +1,4 @@
-import { mk } from '@/i18n/mk';
+import { getStrings } from '@/i18n';
 
 import { BASE_URL, REQUEST_TIMEOUT_MS } from './config';
 
@@ -60,12 +60,12 @@ export function getJson<T>(path: string): Promise<T> {
   return request<T>(path, { method: 'GET' });
 }
 
-/** Friendly Macedonian text for any error thrown by the client. */
+/** Friendly text, in the current UI language, for any error thrown by the client. Call it while rendering. */
 export function userMessage(error: unknown): string {
+  const messages = getStrings().errors;
   if (error instanceof ApiError) {
-    if (error.status === 0 && error.message === 'timeout') return mk.errors.timeout;
-    if (error.status === 0) return mk.errors.network;
-    return mk.errors.server;
+    if (error.status === 0 && error.message === 'timeout') return messages.timeout;
+    if (error.status === 0) return messages.network;
   }
-  return mk.errors.server;
+  return messages.server;
 }

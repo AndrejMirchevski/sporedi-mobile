@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { userMessage } from '@/api/client';
 import { useDeposits } from '@/api/queries';
 import type { Deposit } from '@/domain/types';
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { applyDepositAdvancedFilters } from '@/lib/advancedFilters';
 import { sortBy } from '@/lib/sort';
 import { useCompareSelection } from '@/store/compareSelection';
@@ -29,6 +29,7 @@ type Props = {
 
 /** Filter bar plus the sorted deposit offers, with loading, error and empty states. */
 export function DepositList({ state }: Props) {
+  const t = useStrings();
   const { filters, setFilter, advanced, sort, setSort, reset } = state;
   const { data, isPending, isError, error, refetch, isRefetching, isPlaceholderData } = useDeposits(filters);
   const compare = useCompareSelection();
@@ -46,7 +47,7 @@ export function DepositList({ state }: Props) {
   const selecting = compare.kind === 'deposit';
 
   const toggleCompare = async (offer: Deposit) => {
-    if ((await compare.toggle(offer, 'deposit')) === 'full') Alert.alert(mk.compare.maxReached);
+    if ((await compare.toggle(offer, 'deposit')) === 'full') Alert.alert(t.compare.maxReached);
   };
 
   const header = (
@@ -58,8 +59,8 @@ export function DepositList({ state }: Props) {
         sort={sort}
         onSortChange={setSort}
       />
-      {deposits.length > 0 && <Text style={styles.count}>{mk.card.offersCount(deposits.length)}</Text>}
-      {deposits.length > 0 && <Text style={styles.hint}>{selecting ? mk.compare.selectionHint : mk.compare.listHint}</Text>}
+      {deposits.length > 0 && <Text style={styles.count}>{t.card.offersCount(deposits.length)}</Text>}
+      {deposits.length > 0 && <Text style={styles.hint}>{selecting ? t.compare.selectionHint : t.compare.listHint}</Text>}
     </>
   );
 
@@ -69,7 +70,7 @@ export function DepositList({ state }: Props) {
   } else if (isError) {
     empty = <ErrorState message={userMessage(error)} onRetry={refetch} />;
   } else {
-    empty = <EmptyState message={mk.states.emptyDeposits} onReset={reset} />;
+    empty = <EmptyState message={t.states.emptyDeposits} onReset={reset} />;
   }
 
   return (
@@ -77,6 +78,8 @@ export function DepositList({ state }: Props) {
       <FlatList
         data={deposits}
         keyExtractor={(item) => item.id}
+        // Re-render the rows when the language changes (the strings object is new for each language).
+        extraData={t}
         contentContainerStyle={styles.list}
         style={isPlaceholderData ? styles.refreshing : undefined}
         ListHeaderComponent={header}

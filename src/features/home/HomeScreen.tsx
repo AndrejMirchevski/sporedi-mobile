@@ -3,7 +3,8 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native
 
 import { userMessage } from '@/api/client';
 import { useBanks, useDeposits, useLoans } from '@/api/queries';
-import { mk } from '@/i18n/mk';
+import type { Strings } from '@/i18n';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { formatDate, formatTerm } from '@/lib/format';
 import { colors, spacing, typography } from '@/theme';
 import { ErrorState } from '@/ui/ErrorState';
@@ -15,15 +16,18 @@ import { HighlightMessage } from './components/HighlightMessage';
 import { QuickActions, type QuickAction } from './components/QuickActions';
 import { bestDeposit, cheapestLoan, latestUpdate } from './highlights';
 
-const ACTIONS: readonly QuickAction[] = [
-  { icon: 'wallet', label: mk.tabs.deposits, onPress: () => router.navigate('/deposits') },
-  { icon: 'cash', label: mk.tabs.loans, onPress: () => router.navigate('/loans') },
-  { icon: 'git-compare', label: mk.tabs.compare, onPress: () => router.navigate('/compare') },
-  { icon: 'footsteps', label: mk.more.tutorialTitle, onPress: () => router.push('/more/tutorial') },
-];
+function quickActions(t: Strings): QuickAction[] {
+  return [
+    { icon: 'wallet', label: t.tabs.deposits, onPress: () => router.navigate('/deposits') },
+    { icon: 'cash', label: t.tabs.loans, onPress: () => router.navigate('/loans') },
+    { icon: 'git-compare', label: t.tabs.compare, onPress: () => router.navigate('/compare') },
+    { icon: 'footsteps', label: t.more.tutorialTitle, onPress: () => router.push('/more/tutorial') },
+  ];
+}
 
 /** Home tab: the best deposit and the cheapest loan right now, shortcuts, and where the data comes from. */
 export function HomeScreen() {
+  const t = useStrings();
   const deposits = useDeposits();
   const loans = useLoans();
   const banks = useBanks();
@@ -57,28 +61,28 @@ export function HomeScreen() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refetchAll()} colors={[colors.primary]} />}
       >
-        <Text style={styles.tagline}>{mk.home.tagline}</Text>
+        <Text style={styles.tagline}>{t.home.tagline}</Text>
 
         {deposit ? (
           <HighlightCard
-            label={mk.home.bestDeposit}
+            label={t.home.bestDeposit}
             rate={deposit.nominalRate}
             bankName={deposit.bankName}
-            context={[formatTerm(deposit.termMonths), mk.home.denarDeposit]}
+            context={[formatTerm(deposit.termMonths), t.home.denarDeposit]}
             enterIndex={0}
             onPress={() => router.push({ pathname: '/deposit/[id]', params: { id: deposit.id } })}
           />
         ) : (
           <HighlightMessage
-            label={mk.home.bestDeposit}
-            message={deposits.isError ? userMessage(deposits.error) : mk.home.noOffer}
+            label={t.home.bestDeposit}
+            message={deposits.isError ? userMessage(deposits.error) : t.home.noOffer}
             onRetry={deposits.isError ? () => void deposits.refetch() : undefined}
           />
         )}
 
         {loan ? (
           <HighlightCard
-            label={mk.home.cheapestLoan}
+            label={t.home.cheapestLoan}
             rate={loan.totalCostRate}
             bankName={loan.bankName}
             context={[loan.loanType, formatTerm(loan.termMonths)]}
@@ -87,19 +91,19 @@ export function HomeScreen() {
           />
         ) : (
           <HighlightMessage
-            label={mk.home.cheapestLoan}
-            message={loans.isError ? userMessage(loans.error) : mk.home.noOffer}
+            label={t.home.cheapestLoan}
+            message={loans.isError ? userMessage(loans.error) : t.home.noOffer}
             onRetry={loans.isError ? () => void loans.refetch() : undefined}
           />
         )}
 
-        <QuickActions actions={ACTIONS} />
+        <QuickActions actions={quickActions(t)} />
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>
             {[
-              bankCount ? mk.home.dataFromBanks(bankCount) : undefined,
-              updated ? `${mk.ui.updatedAt} ${formatDate(updated)}` : undefined,
+              bankCount ? t.home.dataFromBanks(bankCount) : undefined,
+              updated ? `${t.ui.updatedAt} ${formatDate(updated)}` : undefined,
             ]
               .filter(Boolean)
               .join(' · ')}

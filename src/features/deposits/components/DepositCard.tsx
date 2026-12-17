@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Deposit } from '@/domain/types';
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { formatMoney, formatPercent, formatTerm } from '@/lib/format';
 import { colors, spacing, typography } from '@/theme';
 import { BankAvatar } from '@/ui/BankAvatar';
@@ -23,6 +23,7 @@ type Props = {
 
 /** One deposit offer on the list: bank, big rate, key facts as chips, minimum amount and data date. */
 export function DepositCard({ deposit, isBest = false, selected = false, onPress, onLongPress, index }: Props) {
+  const t = useStrings();
   const rate = formatPercent(deposit.nominalRate);
   const term = formatTerm(deposit.isSight ? null : deposit.termMonths);
 
@@ -46,14 +47,14 @@ export function DepositCard({ deposit, isBest = false, selected = false, onPress
         <Chip label={term} />
         <Chip label={deposit.currency} />
         <Chip label={deposit.rateType} />
-        {isBest && <Chip label={mk.card.bestOffer} tone="success" icon="ribbon" />}
+        {isBest && <Chip label={t.card.bestOffer} tone="success" icon="ribbon" />}
       </View>
 
       <View style={styles.divider} />
 
       <View style={styles.footer}>
         <Text style={styles.amount}>
-          {mk.card.minAmount}: {formatMoney(deposit.minAmount, deposit.currency)}
+          {t.card.minAmount}: {formatMoney(deposit.minAmount, deposit.currency)}
         </Text>
         <UpdatedAt iso={deposit.updatedAt} />
       </View>

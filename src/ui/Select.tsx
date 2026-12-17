@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 
 export type SelectOption<T extends string | number> = { id: T; label: string };
@@ -29,11 +29,12 @@ const GRABBER_HEIGHT = 5;
 
 /** A filter field: shows label + current value; tap opens a bottom sheet with the options. */
 export function Select<T extends string | number>({ label, value, options, onChange, allowAll = false }: Props<T>) {
+  const t = useStrings();
   const [open, setOpen] = useState(false);
   const insets = useSafeAreaInsets();
 
-  const items: { id: T | null; label: string }[] = allowAll ? [{ id: null, label: mk.ui.all }, ...options] : options;
-  const current = items.find((item) => item.id === value)?.label ?? mk.format.empty;
+  const items: { id: T | null; label: string }[] = allowAll ? [{ id: null, label: t.ui.all }, ...options] : options;
+  const current = items.find((item) => item.id === value)?.label ?? t.format.empty;
 
   const choose = (id: T | null) => {
     setOpen(false);
@@ -64,7 +65,7 @@ export function Select<T extends string | number>({ label, value, options, onCha
           style={styles.backdrop}
           onPress={() => setOpen(false)}
           accessibilityRole="button"
-          accessibilityLabel={mk.ui.close}
+          accessibilityLabel={t.ui.close}
         />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }]}>
           <View style={styles.grabber} />
@@ -74,7 +75,7 @@ export function Select<T extends string | number>({ label, value, options, onCha
               onPress={() => setOpen(false)}
               hitSlop={spacing.md}
               accessibilityRole="button"
-              accessibilityLabel={mk.ui.close}
+              accessibilityLabel={t.ui.close}
             >
               <Ionicons name="close" size={ICON_SIZE} color={colors.primary} />
             </Pressable>
@@ -82,6 +83,7 @@ export function Select<T extends string | number>({ label, value, options, onCha
           <FlatList
             data={items}
             keyExtractor={(item) => String(item.id)}
+            extraData={t}
             renderItem={({ item }) => {
               const isCurrent = item.id === value;
               return (

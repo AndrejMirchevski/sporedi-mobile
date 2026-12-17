@@ -1,29 +1,32 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { mk } from '@/i18n/mk';
+import type { Strings } from '@/i18n';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import { Screen } from '@/ui/Screen';
 
 import { GlossaryRow } from './components/GlossaryRow';
 
-const ENTRIES = [
-  mk.glossary.nominalRate,
-  mk.glossary.totalCost,
-  mk.glossary.rateType,
-  mk.glossary.fxClause,
-  mk.glossary.sightDeposit,
-  mk.glossary.secured,
-  mk.glossary.term,
-] as const;
+/** The glossary terms in the order they are shown. */
+const ENTRIES: readonly (keyof Strings['glossary'])[] = [
+  'nominalRate',
+  'totalCost',
+  'rateType',
+  'fxClause',
+  'sightDeposit',
+  'secured',
+  'term',
+];
 
 /** Glossary of the terms used in the app, as collapsible rows. */
 export function GlossaryScreen() {
+  const t = useStrings();
   return (
-    <Screen title={mk.more.glossaryTitle} scroll onBack={router.back}>
+    <Screen title={t.more.glossaryTitle} scroll onBack={router.back}>
       <View style={styles.list}>
-        {ENTRIES.map((entry) => (
-          <GlossaryRow key={entry.term} term={entry.term} text={entry.text} />
+        {ENTRIES.map((key) => (
+          <GlossaryRow key={key} term={t.glossary[key].term} text={t.glossary[key].text} />
         ))}
       </View>
     </Screen>

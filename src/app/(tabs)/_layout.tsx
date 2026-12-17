@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
-import { mk } from '@/i18n/mk';
+import type { Strings } from '@/i18n';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { colors, shadows } from '@/theme';
 import { HomeTabIcon } from '@/ui/HomeTabIcon';
 
@@ -11,15 +12,16 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export const unstable_settings = { initialRouteName: 'index' };
 
 /** Filled icon for the open tab, outline for the others: the state reads at a glance, not only by colour. */
-const TABS: { name: string; title: string; icon: IconName; iconActive: IconName }[] = [
-  { name: 'deposits', title: mk.tabs.deposits, icon: 'wallet-outline', iconActive: 'wallet' },
-  { name: 'loans', title: mk.tabs.loans, icon: 'cash-outline', iconActive: 'cash' },
-  { name: 'index', title: mk.tabs.home, icon: 'home-outline', iconActive: 'home' },
-  { name: 'compare', title: mk.tabs.compare, icon: 'git-compare-outline', iconActive: 'git-compare' },
-  { name: 'more', title: mk.tabs.more, icon: 'ellipsis-horizontal-circle-outline', iconActive: 'ellipsis-horizontal-circle' },
+const TABS: { name: string; titleKey: keyof Strings['tabs']; icon: IconName; iconActive: IconName }[] = [
+  { name: 'deposits', titleKey: 'deposits', icon: 'wallet-outline', iconActive: 'wallet' },
+  { name: 'loans', titleKey: 'loans', icon: 'cash-outline', iconActive: 'cash' },
+  { name: 'index', titleKey: 'home', icon: 'home-outline', iconActive: 'home' },
+  { name: 'compare', titleKey: 'compare', icon: 'git-compare-outline', iconActive: 'git-compare' },
+  { name: 'more', titleKey: 'more', icon: 'ellipsis-horizontal-circle-outline', iconActive: 'ellipsis-horizontal-circle' },
 ];
 
 export default function TabsLayout() {
+  const t = useStrings();
   return (
     <Tabs
       screenOptions={{
@@ -34,12 +36,12 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontWeight: '700' },
       }}
     >
-      {TABS.map(({ name, title, icon, iconActive }) => (
+      {TABS.map(({ name, titleKey, icon, iconActive }) => (
         <Tabs.Screen
           key={name}
           name={name}
           options={{
-            title,
+            title: t.tabs[titleKey],
             tabBarIcon: ({ focused, size }) =>
               name === 'index' ? (
                 <HomeTabIcon size={size} focused={focused} />

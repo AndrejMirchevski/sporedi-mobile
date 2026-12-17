@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import type { Loan } from '@/domain/types';
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { loanMonthlyPayment, loanTotalInterest, loanTotalPaid } from '@/lib/calc';
 import { formatMoney } from '@/lib/format';
 
@@ -24,6 +24,7 @@ type Props = { loan: Loan };
 
 /** Estimate of the monthly payment and total cost of a loan offer for an amount and term the user types. */
 export function LoanCalculator({ loan }: Props) {
+  const t = useStrings();
   const [amountText, setAmountText] = useState(String(defaultAmount(loan)));
   const [termText, setTermText] = useState(String(loan.termMonths || DEFAULT_MONTHS));
 
@@ -34,12 +35,12 @@ export function LoanCalculator({ loan }: Props) {
   const totalInterest = loanTotalInterest(amount, loan.nominalRate, months);
 
   return (
-    <CalculatorShell title={mk.compare.loanCalculatorTitle}>
-      <NumberField onCard label={`${mk.calculator.amount} (${loan.currency})`} value={amountText} onChange={setAmountText} />
-      <NumberField onCard label={mk.calculator.term} value={termText} onChange={setTermText} />
-      <ResultRow label={mk.calculator.monthlyPayment} value={formatMoney(monthly, loan.currency)} strong />
-      <ResultRow label={mk.calculator.totalPaid} value={formatMoney(totalPaid, loan.currency)} />
-      <ResultRow label={mk.calculator.totalInterest} value={formatMoney(totalInterest, loan.currency)} />
+    <CalculatorShell title={t.compare.loanCalculatorTitle}>
+      <NumberField onCard label={`${t.calculator.amount} (${loan.currency})`} value={amountText} onChange={setAmountText} />
+      <NumberField onCard label={t.calculator.term} value={termText} onChange={setTermText} />
+      <ResultRow label={t.calculator.monthlyPayment} value={formatMoney(monthly, loan.currency)} strong />
+      <ResultRow label={t.calculator.totalPaid} value={formatMoney(totalPaid, loan.currency)} />
+      <ResultRow label={t.calculator.totalInterest} value={formatMoney(totalInterest, loan.currency)} />
     </CalculatorShell>
   );
 }

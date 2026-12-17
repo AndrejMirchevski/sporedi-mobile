@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { colors, gradients, motion, radius, shadows, spacing } from '@/theme';
 
 import { linearGradient } from './gradient';
@@ -36,12 +36,13 @@ function entering(index: number | undefined) {
 
 /** White surface with soft navy shadow. Tappable (with press feedback) when `onPress` or `onLongPress` is given. */
 export function Card({ children, onPress, onLongPress, selected = false, accessibilityLabel, enterIndex }: Props) {
+  const t = useStrings();
   const style = [styles.card, selected && styles.selected];
   const content = (
     <>
       {children}
       {selected && (
-        <View style={styles.badge} accessible accessibilityLabel={mk.card.selected}>
+        <View style={styles.badge} accessible accessibilityLabel={t.card.selected}>
           <Ionicons name="checkmark" size={CHECK_SIZE} color={colors.onPrimary} />
         </View>
       )}

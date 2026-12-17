@@ -1,4 +1,4 @@
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { depositGrowth } from '@/lib/calc';
 import { formatMoney } from '@/lib/format';
 import { colors } from '@/theme';
@@ -13,12 +13,13 @@ type Props = {
 
 /** How the deposit grows month by month: the amount put in (navy) and the interest on top (gold). */
 export function GrowthChart({ amount, ratePercent, months, currency }: Props) {
+  const t = useStrings();
   const points = depositGrowth(amount, ratePercent, months);
   if (!points) return null;
 
   const last = points[points.length - 1];
   const total = formatMoney(last.principal + last.interest, currency);
-  const summary = mk.calculator.growthSummary(
+  const summary = t.calculator.growthSummary(
     formatMoney(last.principal, currency),
     formatMoney(last.interest, currency),
     total,
@@ -28,15 +29,15 @@ export function GrowthChart({ amount, ratePercent, months, currency }: Props) {
   return (
     <BarChart
       bars={points.map((point) => ({
-        label: mk.calculator.monthShort(point.month),
+        label: t.calculator.monthShort(point.month),
         segments: [
           { value: point.principal, color: colors.primary },
           { value: point.interest, color: colors.accent },
         ],
       }))}
       legend={[
-        { label: mk.calculator.principal, color: colors.primary },
-        { label: mk.calculator.interest, color: colors.accent },
+        { label: t.calculator.principal, color: colors.primary },
+        { label: t.calculator.interest, color: colors.accent },
       ]}
       totalLabel={total}
       accessibilityLabel={summary}

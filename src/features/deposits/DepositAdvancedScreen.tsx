@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useDepositTerms } from '@/api/queries';
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { orderTermRange, type DepositAdvancedFilters } from '@/lib/advancedFilters';
 import { currencyLabel, formatTerm } from '@/lib/format';
 import { useAdvancedFilters } from '@/store/advancedFilters';
@@ -39,6 +39,7 @@ function toFilters(draft: Draft): DepositAdvancedFilters {
 
 /** "Повеќе филтри" page for deposits: term range, the amount the user has and a minimum rate. */
 export function DepositAdvancedScreen() {
+  const t = useStrings();
   const { deposit: advanced, setDeposit } = useAdvancedFilters();
   const { currency = 'MKD' } = useLocalSearchParams<{ currency?: string }>();
   // Sight deposits (0) have no term, so a range cannot include them.
@@ -57,15 +58,15 @@ export function DepositAdvancedScreen() {
 
   return (
     <FormScreen
-      title={mk.filters.moreFilters}
+      title={t.filters.moreFilters}
       onBack={router.back}
       footer={
         <View style={styles.actions}>
           <View style={styles.action}>
-            <Button label={mk.filters.advanced.reset} variant="secondary" onPress={() => finish({})} />
+            <Button label={t.filters.advanced.reset} variant="secondary" onPress={() => finish({})} />
           </View>
           <View style={styles.action}>
-            <Button label={mk.filters.advanced.apply} onPress={() => finish(toFilters(draft))} />
+            <Button label={t.filters.advanced.apply} onPress={() => finish(toFilters(draft))} />
           </View>
         </View>
       }
@@ -73,37 +74,37 @@ export function DepositAdvancedScreen() {
       <View style={styles.group}>
         <View style={styles.row}>
           <Select
-            label={mk.filters.advanced.termFrom}
+            label={t.filters.advanced.termFrom}
             value={draft.termMin}
             options={termOptions}
             onChange={(value) => change('termMin', value)}
             allowAll
           />
           <Select
-            label={mk.filters.advanced.termTo}
+            label={t.filters.advanced.termTo}
             value={draft.termMax}
             options={termOptions}
             onChange={(value) => change('termMax', value)}
             allowAll
           />
         </View>
-        <Text style={styles.hint}>{mk.filters.advanced.termHint}</Text>
+        <Text style={styles.hint}>{t.filters.advanced.termHint}</Text>
       </View>
       <View style={styles.group}>
         <NumberField
-          label={mk.filters.advanced.myAmount}
+          label={t.filters.advanced.myAmount}
           value={draft.amount}
           onChange={(text) => change('amount', text)}
-          placeholder={mk.filters.advanced.amountPlaceholder}
+          placeholder={t.filters.advanced.amountPlaceholder}
           suffix={currencyLabel(currency)}
         />
-        <Text style={styles.hint}>{mk.filters.advanced.myAmountHint}</Text>
+        <Text style={styles.hint}>{t.filters.advanced.myAmountHint}</Text>
       </View>
       <NumberField
-        label={mk.filters.advanced.minRate}
+        label={t.filters.advanced.minRate}
         value={draft.rate}
         onChange={(text) => change('rate', text)}
-        placeholder={mk.filters.advanced.ratePlaceholder}
+        placeholder={t.filters.advanced.ratePlaceholder}
         suffix="%"
         decimal
       />

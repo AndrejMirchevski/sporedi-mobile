@@ -10,7 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { colors, motion, radius, spacing } from '@/theme';
 
 import { linearGradient } from './gradient';
@@ -70,12 +70,13 @@ type Props = {
 
 /** Placeholder offer cards while a list loads: shows the layout that is coming, not just a spinner. */
 export function Loading({ inset = false }: Props) {
+  const t = useStrings();
   return (
     <View
       style={[styles.wrap, inset && styles.inset]}
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={mk.ui.loading}
+      accessibilityLabel={t.ui.loading}
     >
       {Array.from({ length: CARD_COUNT }, (_, index) => (
         <SkeletonCard key={index} />

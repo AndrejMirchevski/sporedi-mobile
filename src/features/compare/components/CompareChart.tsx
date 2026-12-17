@@ -1,4 +1,4 @@
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { formatMoney } from '@/lib/format';
 import { HorizontalBars } from '@/ui/HorizontalBars';
 
@@ -13,7 +13,8 @@ type Props = {
 
 /** One bar per bank: interest earned (deposits) or total paid (loans), on one shared scale. */
 export function CompareChart({ kind, lines, best }: Props) {
-  const title = kind === 'deposit' ? mk.compare.depositChartTitle : mk.compare.loanChartTitle;
+  const t = useStrings();
+  const title = kind === 'deposit' ? t.compare.depositChartTitle : t.compare.loanChartTitle;
   const items = lines.map((line, index) => ({
     id: line.id,
     label: line.bankName,
@@ -21,7 +22,7 @@ export function CompareChart({ kind, lines, best }: Props) {
     valueText: formatMoney(kind === 'deposit' ? line.main : line.total, line.currency),
     best: best.includes(index),
   }));
-  const entries = items.map((item) => `${item.label} ${item.valueText}${item.best ? ` (${mk.compare.bestMarker})` : ''}`);
+  const entries = items.map((item) => `${item.label} ${item.valueText}${item.best ? ` (${t.compare.bestMarker})` : ''}`);
 
-  return <HorizontalBars items={items} accessibilityLabel={mk.compare.chartSummary(title, entries)} />;
+  return <HorizontalBars items={items} accessibilityLabel={t.compare.chartSummary(title, entries)} />;
 }

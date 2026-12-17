@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import type { SortOrder } from '@/domain/types';
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { colors, gradients, radius, spacing, typography } from '@/theme';
 
 import { linearGradient } from './gradient';
@@ -33,12 +33,13 @@ const ACTIVE_FILL = linearGradient(gradients.navy.slice(0, 2));
  * tapping the active chip flips the order (arrow shows the direction).
  */
 export function SortBar<K extends string>({ options, value, order, onChange }: Props<K>) {
+  const t = useStrings();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
       {options.map((option) => {
         const active = option.key === value;
         const flipped: SortOrder = order === 'asc' ? 'desc' : 'asc';
-        const direction = order === 'asc' ? mk.ui.sortAscending : mk.ui.sortDescending;
+        const direction = order === 'asc' ? t.ui.sortAscending : t.ui.sortDescending;
 
         return (
           <PressableScale

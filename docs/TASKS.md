@@ -351,11 +351,13 @@ README: what the app does, 3–4 screenshots, how to run (`npm install`, `npx ex
   - Ask for the last 7 days and show the latest date (no rates are published on weekends).
   - Show EUR, USD, CHF, GBP at the top, then the rest: code, name, middle rate (среден курс), and the date.
   - `staleTime` 1 h, all 4 states, pull to refresh.
+- New strings go in `mk.ts` **and** `en.ts` / `sq.ts` (T35 is merged; tsc fails if a key is missing). Read them with `useStrings()`, never import `mk` directly.
 - **Done when:** it shows the same numbers as nbrm.mk for today.
 
 ### T37 · Help ("Помош") · any
 - **Files:** `src/features/help/*`, a route, `mk.ts`.
 - **How it works:** a chat-style screen. The app greets you, and the user taps one of 8–10 question chips, for example "Што е СВТ?", "Фиксна или променлива?", "Како да споредам понуди?", "Дали податоците се точни?", "Што е девизна клаузула?". The answer appears as a bubble, then the remaining chips. The answers are fixed and come from `mk.ts`, reusing the T28 texts. There is no AI, no network and no free typing.
+- New strings go in `mk.ts` **and** `en.ts` / `sq.ts` (T35 is merged; tsc fails if a key is missing). Read them with `useStrings()`, never import `mk` directly.
 - **Done when:** every question gives an answer, and the screen scrolls well on a small phone.
 
 ---

@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { colors, gradients, motion, radius, shadows, spacing, typography } from '@/theme';
 
 import { GradientFill } from './GradientFill';
@@ -21,9 +21,10 @@ const MIN_TOUCH = 48;
 
 /** Floating bar under an offers list: "Избрани 2/3 · Спореди". Tapping it opens the compare screen. */
 export function CompareBar({ count, onPress, onClear }: Props) {
+  const t = useStrings();
   if (count === 0) return null;
 
-  const label = mk.compare.selectedBar(count);
+  const label = t.compare.selectedBar(count);
 
   return (
     <Animated.View
@@ -47,7 +48,7 @@ export function CompareBar({ count, onPress, onClear }: Props) {
           <PressableScale
             onPress={onClear}
             accessibilityRole="button"
-            accessibilityLabel={mk.compare.cancelSelection}
+            accessibilityLabel={t.compare.cancelSelection}
             style={styles.close}
           >
             <Ionicons name="close" size={ICON_SIZE} color={colors.onPrimary} />

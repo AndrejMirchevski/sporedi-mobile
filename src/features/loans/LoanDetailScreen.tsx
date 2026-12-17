@@ -4,7 +4,7 @@ import { Linking, StyleSheet, Text } from 'react-native';
 
 import { useLoanById } from '@/api/queries';
 import { LoanCalculator } from '@/features/calculator/components/LoanCalculator';
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { resolveBankLink } from '@/lib/bankLink';
 import { formatDate, formatMoney, formatPercent, formatTerm } from '@/lib/format';
 import { colors, typography } from '@/theme';
@@ -20,11 +20,13 @@ const NO_VALUE = '—';
 
 /** All fields of one loan offer, with a link to the bank's page. */
 export function LoanDetailScreen() {
+  const t = useStrings();
   // `best` is '1' when the list marked this offer "Најдобра понуда" for its filters.
   const { id, best } = useLocalSearchParams<{ id: string; best?: string }>();
   const loan = useLoanById(id);
   const [opening, setOpening] = useState(false);
-  const [linkNote, setLinkNote] = useState<string | null>(null);
+  // Which note to show under the button; the text is looked up at render time, so it follows a language switch.
+  const [linkNote, setLinkNote] = useState<'bankPageGone' | 'openBankPageFailed' | null>(null);
 
   /** Opens the offer's page; if the bank removed it, opens the bank's home page and says so. */
   const openBankPage = async (url: string) => {
@@ -33,9 +35,9 @@ export function LoanDetailScreen() {
     const target = await resolveBankLink(url);
     try {
       await Linking.openURL(target.url);
-      setLinkNote(target.isHomePage ? mk.detail.bankPageGone : null);
+      setLinkNote(target.isHomePage ? 'bankPageGone' : null);
     } catch {
-      setLinkNote(mk.detail.openBankPageFailed);
+      setLinkNote('openBankPageFailed');
     } finally {
       setOpening(false);
     }
@@ -46,8 +48,8 @@ export function LoanDetailScreen() {
       <Screen onBack={router.back}>
         <StateMessage
           icon="search"
-          message={mk.states.notFound}
-          action={{ label: mk.states.back, onPress: router.back }}
+          message={t.states.notFound}
+          action={{ label: t.states.back, onPress: router.back }}
         />
       </Screen>
     );
@@ -59,8 +61,8 @@ export function LoanDetailScreen() {
 
   const footer = url ? (
     <>
-      {linkNote ? <Text style={styles.note}>{linkNote}</Text> : null}
-      <Button label={mk.detail.openBankPage} icon="open-outline" loading={opening} onPress={() => openBankPage(url)} />
+      {linkNote ? <Text style={styles.note}>{t.detail[linkNote]}</Text> : null}
+      <Button label={t.detail.openBankPage} icon="open-outline" loading={opening} onPress={() => openBankPage(url)} />
     </>
   ) : undefined;
 
@@ -69,31 +71,31 @@ export function LoanDetailScreen() {
       <OfferHero
         bankName={loan.bankName}
         rate={loan.nominalRate}
-        rateLabel={mk.detail.nominalRate}
-        secondary={`${mk.card.totalCost} ${totalCost}`}
-        bestLabel={best === '1' ? mk.detail.bestForFilters : undefined}
+        rateLabel={t.detail.nominalRate}
+        secondary={`${t.card.totalCost} ${totalCost}`}
+        bestLabel={best === '1' ? t.detail.bestForFilters : undefined}
       />
 
       <Card>
-        <DetailRow label={mk.detail.nominalRate} value={formatPercent(loan.nominalRate)} />
-        <DetailRow label={mk.detail.totalCost} value={totalCost} hint={mk.detail.totalCostHint} />
-        <DetailRow label={mk.detail.loanType} value={loan.loanType || NO_VALUE} />
-        <DetailRow label={mk.detail.incomeType} value={loan.incomeType || NO_VALUE} />
-        <DetailRow label={mk.detail.rateType} value={loan.rateType || NO_VALUE} />
-        <DetailRow label={mk.detail.currency} value={loan.currency || NO_VALUE} />
-        <DetailRow label={mk.detail.term} value={formatTerm(loan.termMonths)} />
-        <DetailRow label={mk.detail.maxAmount} value={formatMoney(loan.maxAmount, loan.currency)} />
-        <DetailRow label={mk.detail.secured} value={loan.secured ? mk.detail.yes : mk.detail.no} />
+        <DetailRow label={t.detail.nominalRate} value={formatPercent(loan.nominalRate)} />
+        <DetailRow label={t.detail.totalCost} value={totalCost} hint={t.detail.totalCostHint} />
+        <DetailRow label={t.detail.loanType} value={loan.loanType || NO_VALUE} />
+        <DetailRow label={t.detail.incomeType} value={loan.incomeType || NO_VALUE} />
+        <DetailRow label={t.detail.rateType} value={loan.rateType || NO_VALUE} />
+        <DetailRow label={t.detail.currency} value={loan.currency || NO_VALUE} />
+        <DetailRow label={t.detail.term} value={formatTerm(loan.termMonths)} />
+        <DetailRow label={t.detail.maxAmount} value={formatMoney(loan.maxAmount, loan.currency)} />
+        <DetailRow label={t.detail.secured} value={loan.secured ? t.detail.yes : t.detail.no} />
         <DetailRow
-          label={mk.detail.fxClause}
-          value={loan.fxClause ? mk.detail.yes : mk.detail.no}
-          hint={loan.fxClause ? mk.detail.fxClauseHint : undefined}
+          label={t.detail.fxClause}
+          value={loan.fxClause ? t.detail.yes : t.detail.no}
+          hint={loan.fxClause ? t.detail.fxClauseHint : undefined}
         />
-        <DetailRow label={mk.detail.updated} value={formatDate(loan.updatedAt)} />
+        <DetailRow label={t.detail.updated} value={formatDate(loan.updatedAt)} />
       </Card>
 
       <Card>
-        <Text style={styles.heading}>{mk.detail.info}</Text>
+        <Text style={styles.heading}>{t.detail.info}</Text>
         <CollapsibleText text={loan.info.trim() || NO_VALUE} />
       </Card>
 

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { colors, radius, spacing, typography } from '@/theme';
 import { BankAvatar } from '@/ui/BankAvatar';
 
@@ -32,6 +32,7 @@ const CLOSE_ICON_SIZE = 20;
  * Columns share the free width; with 3 offers on a small phone they scroll sideways.
  */
 export function CompareTable({ columns, rows, onRemove }: Props) {
+  const t = useStrings();
   const { width } = useWindowDimensions();
   const free = width - 2 * SCREEN_PADDING - LABEL_WIDTH;
   const columnWidth = Math.max(MIN_COLUMN_WIDTH, Math.floor(free / columns.length));
@@ -57,7 +58,7 @@ export function CompareTable({ columns, rows, onRemove }: Props) {
                 <Pressable
                   onPress={() => onRemove(column.id)}
                   accessibilityRole="button"
-                  accessibilityLabel={`${mk.compare.remove}: ${column.bankName}`}
+                  accessibilityLabel={`${t.compare.remove}: ${column.bankName}`}
                   style={styles.close}
                 >
                   <Ionicons name="close" size={CLOSE_ICON_SIZE} color={colors.textMuted} />
@@ -74,7 +75,7 @@ export function CompareTable({ columns, rows, onRemove }: Props) {
                   key={row.label}
                   style={[styles.cell, cell.best && styles.bestCell]}
                   accessible
-                  accessibilityLabel={`${row.label}: ${cell.text}${cell.best ? `, ${mk.compare.best}` : ''}`}
+                  accessibilityLabel={`${row.label}: ${cell.text}${cell.best ? `, ${t.compare.best}` : ''}`}
                 >
                   {cell.best ? <Ionicons name="checkmark-circle" size={BEST_ICON_SIZE} color={colors.success} /> : null}
                   <Text style={[styles.value, cell.best && styles.bestValue]} numberOfLines={2}>
