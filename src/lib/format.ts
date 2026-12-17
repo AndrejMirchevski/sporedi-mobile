@@ -19,9 +19,12 @@ function formatNumber(value: number, decimals: number): string {
  */
 export function formatMoney(amount: number | null, currency: string): string {
   if (amount === null || !Number.isFinite(amount)) return mk.format.empty;
-  const symbol =
-    currency === 'MKD' ? mk.format.denar : currency === 'EUR' ? '€' : currency;
-  return `${formatNumber(amount, 2)} ${symbol}`;
+  return `${formatNumber(amount, 2)} ${currencyLabel(currency)}`;
+}
+
+/** The currency as written after an amount: "ден." for MKD, "€" for EUR, any other code as given. */
+export function currencyLabel(currency: string): string {
+  return currency === 'MKD' ? mk.format.denar : currency === 'EUR' ? '€' : currency;
 }
 
 /** `formatPercent(3.1)` → "3,10%". */

@@ -6,6 +6,7 @@ import { userMessage } from '@/api/client';
 import { useDeposits } from '@/api/queries';
 import type { Deposit } from '@/domain/types';
 import { mk } from '@/i18n/mk';
+import { applyDepositAdvancedFilters } from '@/lib/advancedFilters';
 import { sortBy } from '@/lib/sort';
 import { useCompareSelection } from '@/store/compareSelection';
 import { colors, spacing, typography } from '@/theme';
@@ -28,11 +29,15 @@ type Props = {
 
 /** Filter bar plus the sorted deposit offers, with loading, error and empty states. */
 export function DepositList({ state }: Props) {
-  const { filters, setFilter, sort, setSort, reset } = state;
+  const { filters, setFilter, advanced, sort, setSort, reset } = state;
   const { data, isPending, isError, error, refetch, isRefetching, isPlaceholderData } = useDeposits(filters);
   const compare = useCompareSelection();
 
-  const deposits = useMemo(() => sortBy(data ?? [], sort.key, sort.order), [data, sort]);
+  // "Повеќе филтри" are applied here, after the API result and before sorting and picking the best offer.
+  const deposits = useMemo(
+    () => sortBy(applyDepositAdvancedFilters(data ?? [], advanced), sort.key, sort.order),
+    [data, advanced, sort],
+  );
 
   // The highest rate gets the badge (all of them if tied); a rate of 0 is not "best".
   const bestRate = useMemo(() => Math.max(0, ...deposits.map((d) => d.nominalRate)), [deposits]);
@@ -46,7 +51,13 @@ export function DepositList({ state }: Props) {
 
   const header = (
     <>
-      <DepositFilterBar filters={filters} onFilterChange={setFilter} sort={sort} onSortChange={setSort} />
+      <DepositFilterBar
+        filters={filters}
+        onFilterChange={setFilter}
+        advanced={advanced}
+        sort={sort}
+        onSortChange={setSort}
+      />
       {deposits.length > 0 && <Text style={styles.count}>{mk.card.offersCount(deposits.length)}</Text>}
       {deposits.length > 0 && <Text style={styles.hint}>{selecting ? mk.compare.selectionHint : mk.compare.listHint}</Text>}
     </>

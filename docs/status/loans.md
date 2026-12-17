@@ -4,11 +4,12 @@ Written by the Loans agent (or person) at the end of every task. All agents read
 Newest entries on top. Keep each entry to a few lines.
 
 ## Now working on
-- (nothing; selection mode on `fix/selection-mode`, waiting for phone check and PR merge; next: T26 preferences)
+- (nothing; T32 on `feat/t32-advanced-filters`, waiting for the phone check and PR merge; next: T26 preferences)
 
 ## Done
 | Task | When | Notes |
 |---|---|---|
+| T32 "Повеќе филтри" (loans) | 2026-12-17 | Mirror of the deposits version, as its own page: route `src/app/filters/loans.tsx` → `LoanAdvancedScreen.tsx` (Рок од/до, "Износ што ми треба", "Максимална СВТ (%)"). Same shared store, same term rules; `useLoanFilters` returns `advanced` (no setter), `LoanFilterBar` has the button, `LoanList` applies `applyLoanAdvancedFilters` together with "Обезбеден", before sorting and the best badge. Loans with СВТ 0 are hidden when a СВТ limit is set (the hint says so). T26 should also save `advanced`. Not yet checked on a phone. |
 | fix: selection mode (T24 follow-up) | 2026-12-17 | `LoanList` mirrors `DepositList`: `selecting = compare.kind === 'loan'` → tap toggles, ✕ on `CompareBar` clears, hint `mk.compare.selectionHint`. Details in `docs/status/deposits.md`. Not yet checked on a phone. |
 | T24 Select offers to compare | 2026-12-17 | `LoanList` mirrors `DepositList`: long-press → `toggle(loan, 'loan')`, gold border, `CompareBar`, hint line. Steps in `docs/status/deposits.md`. Not yet checked on a phone. |
 | T19 LoanDetailScreen | 2026-12-16 | `LoanDetailScreen.tsx` + thin route `src/app/loan/[id].tsx`. Header card (avatar, bank, big nominal rate, `СВТ x,xx%` under it), rows for every field (missing → `—`; СВТ 0 → `—`), СВТ hint always, девизна клаузула hint only when `fxClause`, full "Други информации", bank-page button via `resolveBankLink`, not-found state with "Назад". Uses the shared `DetailRow` from `src/ui` (moved there by Lead, with `hint`). No best-offer chip (T27). Calculator slot is a comment for T22. `tsc` + lint pass. Lead then changed both detail screens: bank-page button in a fixed `Screen footer`, `CollapsibleText` for "Други информации", wider `DetailRow` value column, one shared девизна клаузула wording in `mk.ts`. Not yet checked on a phone. |
@@ -20,8 +21,8 @@ Newest entries on top. Keep each entry to a few lines.
 - `LoanList({ state })` in `components/LoanList.tsx`: the whole list for a `useLoanFilters()` state that is `ready`. Applies `state.secured` itself.
 - `LoanCard({ loan, isBest?, selected?, onPress, onLongPress? })` in `src/features/loans/components/LoanCard.tsx`. `isBest` = lowest СВТ (T18 decides).
 
-- `useLoanFilters(): { filters, setFilter(key, value), secured, setSecured(value), sort, setSort(key, order), reset, ready }` in `src/features/loans/hooks/useLoanFilters.ts`. Call `useLoans(filters)` only when `ready`.
-- `LoanFilterBar({ filters, onFilterChange, secured, onSecuredChange, sort, onSortChange })` in `src/features/loans/components/LoanFilterBar.tsx`.
+- `useLoanFilters(): { filters, setFilter(key, value), secured, setSecured(value), advanced, sort, setSort(key, order), reset, ready }` in `src/features/loans/hooks/useLoanFilters.ts`. Call `useLoans(filters)` only when `ready`.
+- `LoanFilterBar({ filters, onFilterChange, secured, onSecuredChange, advanced, sort, onSortChange })` in `src/features/loans/components/LoanFilterBar.tsx`.
 
 ## Requests to others
 <!-- Format: - [ ] @Role: what you need, why, which task it blocks -->

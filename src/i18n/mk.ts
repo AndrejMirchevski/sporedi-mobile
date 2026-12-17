@@ -39,6 +39,25 @@ export const mk = {
     moreFilters: 'Повеќе филтри',
     myBanks: 'Мои банки',
     myBanksOnly: 'Само мои банки',
+    // "Повеќе филтри" sheet (T32). The title is `moreFilters`.
+    advanced: {
+      apply: 'Примени',
+      reset: 'Ресетирај',
+      termFrom: 'Рок од',
+      termTo: 'Рок до',
+      myAmount: 'Износ што го имам',
+      minRate: 'Минимална каматна стапка',
+      amountNeeded: 'Износ што ми треба',
+      maxTotalCost: 'Максимална СВТ',
+      amountPlaceholder: 'на пр. 50.000',
+      ratePlaceholder: 'на пр. 3,5',
+      termHint: 'Рокот од–до го заменува изборот за точен рок.',
+      myAmountHint: 'Ги покажува депозитите што може да ги отворите со овој износ.',
+      amountNeededHint: 'Ги покажува кредитите што можат да го покријат овој износ.',
+      maxTotalCostHint: 'Кредитите без податок за СВТ не се прикажуваат.',
+      /** Accessibility label of the button when filters are active: "Повеќе филтри, 2 активни". */
+      buttonActive: (n: number): string => `Повеќе филтри, ${n} активни`,
+    },
   },
   sort: {
     label: 'Подреди по',

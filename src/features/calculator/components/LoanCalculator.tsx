@@ -35,8 +35,8 @@ export function LoanCalculator({ loan }: Props) {
 
   return (
     <CalculatorShell title={mk.compare.loanCalculatorTitle}>
-      <NumberField label={`${mk.calculator.amount} (${loan.currency})`} value={amountText} onChange={setAmountText} />
-      <NumberField label={mk.calculator.term} value={termText} onChange={setTermText} />
+      <NumberField onCard label={`${mk.calculator.amount} (${loan.currency})`} value={amountText} onChange={setAmountText} />
+      <NumberField onCard label={mk.calculator.term} value={termText} onChange={setTermText} />
       <ResultRow label={mk.calculator.monthlyPayment} value={formatMoney(monthly, loan.currency)} strong />
       <ResultRow label={mk.calculator.totalPaid} value={formatMoney(totalPaid, loan.currency)} />
       <ResultRow label={mk.calculator.totalInterest} value={formatMoney(totalInterest, loan.currency)} />
