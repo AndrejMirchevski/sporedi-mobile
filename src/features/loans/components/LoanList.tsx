@@ -9,11 +9,13 @@ import { useStrings } from '@/i18n/LanguageProvider';
 import { applyLoanAdvancedFilters } from '@/lib/advancedFilters';
 import { reliableTotalCostRate } from '@/lib/loanCost';
 import { sortBy } from '@/lib/sort';
+import { useLoanExport } from '@/features/export/useLoanExport';
 import { useCompareSelection } from '@/store/compareSelection';
 import { colors, spacing, typography } from '@/theme';
 import { CompareBar } from '@/ui/CompareBar';
 import { EmptyState } from '@/ui/EmptyState';
 import { ErrorState } from '@/ui/ErrorState';
+import { ExportButton } from '@/ui/ExportButton';
 import { Loading } from '@/ui/Loading';
 
 import type { LoanFilterState } from '../hooks/useLoanFilters';
@@ -42,6 +44,8 @@ export function LoanList({ state }: Props) {
     return sortBy(applyLoanAdvancedFilters(matching, advanced), sort.key, sort.order);
   }, [data, secured, advanced, sort]);
 
+  const exporter = useLoanExport(loans, filters, secured, advanced);
+
   // The lowest СВТ gets the badge (all of them if tied). A СВТ that is 0 or lower than the nominal rate
   // cannot be trusted, so that loan stays in the list but never wins.
   const bestCost = useMemo(() => {
@@ -67,7 +71,12 @@ export function LoanList({ state }: Props) {
         sort={sort}
         onSortChange={setSort}
       />
-      {loans.length > 0 && <Text style={styles.count}>{t.card.offersCount(loans.length)}</Text>}
+      {loans.length > 0 && (
+        <View style={styles.countRow}>
+          <Text style={styles.count}>{t.card.offersCount(loans.length)}</Text>
+          <ExportButton loading={exporter.exporting} onExport={exporter.run} />
+        </View>
+      )}
       {loans.length > 0 && <Text style={styles.hint}>{selecting ? t.compare.selectionHint : t.compare.listHint}</Text>}
     </>
   );
@@ -121,6 +130,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   list: { flexGrow: 1, padding: spacing.lg, gap: spacing.md },
   refreshing: { opacity: REFRESHING_OPACITY },
-  count: { ...typography.overline, color: colors.primary, marginTop: spacing.sm },
+  countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.sm },
+  count: { ...typography.overline, color: colors.primary },
   hint: { ...typography.caption, color: colors.textMuted },
 });

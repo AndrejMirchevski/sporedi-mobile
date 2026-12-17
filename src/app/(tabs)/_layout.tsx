@@ -9,7 +9,7 @@ import { HomeTabIcon } from '@/ui/HomeTabIcon';
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 /** The app opens on Почетна although it is the middle tab, not the first one. */
-export const unstable_settings = { initialRouteName: 'index' };
+export const unstable_settings = { anchor: 'index' };
 
 /** Filled icon for the open tab, outline for the others: the state reads at a glance, not only by colour. */
 const TABS: { name: string; titleKey: keyof Strings['tabs']; icon: IconName; iconActive: IconName }[] = [
@@ -24,6 +24,8 @@ export default function TabsLayout() {
   const t = useStrings();
   return (
     <Tabs
+      // Android back from any tab goes to the anchor, Почетна (the default would go to the first tab).
+      backBehavior="initialRoute"
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,

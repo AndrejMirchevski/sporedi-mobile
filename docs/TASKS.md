@@ -33,6 +33,7 @@ See docs/PLAN.md for who is who.
 ## Phase 0 — foundation (everyone else waits on this, so do it first and fast)
 
 ### T01 · Scaffold · L
+
 - **Files:** whole project skeleton, `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, placeholder screens.
 - **How it works:**
   - Expo (latest SDK) + TypeScript strict + Expo Router. Install only the libraries in CLAUDE.md §2.
@@ -49,6 +50,7 @@ See docs/PLAN.md for who is who.
 - **Done when:** `npx expo start` runs, all 4 tabs open on a phone in Expo Go, `tsc` passes, merged to `main` via PR.
 
 ### T02 · Theme tokens · X (lead's AI types it in if X dictates values)
+
 - **Files:** `src/theme/colors.ts`, `spacing.ts`, `typography.ts`, `index.ts`.
 - **How it works:**
   - `colors`: `primary` (NBRM navy), `primaryDark`, `accent` (gold), `background`, `surface` (cards), `text`, `textMuted`, `border`, `success` (best offer), `danger` (errors). Values picked from nbrm.mk with a colour picker.
@@ -58,6 +60,7 @@ See docs/PLAN.md for who is who.
 - **Done when:** values are in and the tab bar uses them.
 
 ### T03 · Raw and domain types · A (domain types approved by L)
+
 - **Waits on:** saved samples in `docs/api-samples/`.
 - **Files:** `src/api/raw-types.ts`, `src/domain/types.ts`.
 - **How it works:**
@@ -71,6 +74,7 @@ See docs/PLAN.md for who is who.
 - **Done when:** both files compile, the unmapped-fields list is answered.
 
 ### T04 · Mock data · A
+
 - **Files:** `src/api/mocks/*.json` (copies of the real samples), `src/api/mocks/index.ts`.
 - **How it works:** exports the raw samples, so `endpoints.ts` can return them when `USE_MOCKS` is true. At least 8 deposits and 8 loans with different banks, currencies and terms, so sorting and filtering can be tested.
 - **Done when:** D, N and C can import mock data. Push by 10:45.
@@ -80,6 +84,7 @@ See docs/PLAN.md for who is who.
 ## Phase 1 — data layer and shared UI
 
 ### T05 · API client and config · A
+
 - **Files:** `src/api/config.ts`, `src/api/client.ts`.
 - **How it works:**
   - `config.ts`: `BASE_URL = 'https://sporedi.nbrm.mk/to/api/public/'`, `USE_MOCKS = true`, `REQUEST_TIMEOUT_MS = 15000`.
@@ -92,6 +97,7 @@ See docs/PLAN.md for who is who.
 - **Done when:** a quick call to `currency` from a test button returns data on a phone (then remove the button).
 
 ### T06 · Endpoints and mappers · A
+
 - **Waits on:** T03, T04, T05.
 - **Files:** `src/api/endpoints.ts`, `src/api/mappers.ts`.
 - **How it works:**
@@ -107,6 +113,7 @@ See docs/PLAN.md for who is who.
 - **Done when:** with mocks on, `getDeposits({ currencyId: <MKD id> })` returns only MKD deposits as domain objects.
 
 ### T07 · Query hooks · A
+
 - **Waits on:** T06.
 - **Files:** `src/api/queries.ts`.
 - **How it works:**
@@ -116,6 +123,7 @@ See docs/PLAN.md for who is who.
 - **Done when:** D and N can import the hooks and get mock data.
 
 ### T08 · Formatting · A
+
 - **Files:** `src/lib/format.ts` + test.
 - **How it works (no `Intl` locales, written by hand):**
   - `formatMoney(60000, 'MKD')` → `60.000,00 ден.`; EUR → `60.000,00 €`; other → `60.000,00 USD`; `null` → `—`.
@@ -125,6 +133,7 @@ See docs/PLAN.md for who is who.
 - **Done when:** tests pass.
 
 ### T09 · Sorting · A
+
 - **Files:** `src/lib/sort.ts` + test.
 - **How it works:** `sortBy<T>(list: T[], key: keyof T, order: SortOrder): T[]`, returns a new array; numbers compare numerically, strings with `localeCompare('mk')`, `null`/`undefined` always last whatever the order. Ties are broken by `bankName` so the order is stable.
 - Sort options:
@@ -133,6 +142,7 @@ See docs/PLAN.md for who is who.
 - **Done when:** tests pass.
 
 ### T10 · UI kit · X writes the spec, L builds it
+
 - **Files:** `src/ui/*.tsx`.
 - **How it works (all props-only, theme tokens only):**
   - `Screen` — safe-area wrapper with background colour and optional title.
@@ -146,6 +156,7 @@ See docs/PLAN.md for who is who.
 - **Done when:** each renders on a phone in a temporary showcase screen (then delete the screen).
 
 ### T11 · Strings · X
+
 - **Files:** `src/i18n/mk.ts`.
 - **How it works:** one exported object `t` with every UI text, grouped: `t.tabs.deposits`, `t.filters.currency`, `t.sort.rate`, `t.states.empty`, `t.compare.title`, `t.disclaimer` … Components use `t.x.y`, never literal text.
 - Include the data disclaimer from sporedi.nbrm.mk: the data comes from the banks and savings houses, which are responsible for its accuracy; terms may differ, so check with the bank before deciding.
@@ -156,6 +167,7 @@ See docs/PLAN.md for who is who.
 ## Phase 2 — the two main screens, on mock data
 
 ### T12 · DepositCard · D
+
 - **Files:** `src/features/deposits/components/DepositCard.tsx`.
 - **How it works:** props `{ deposit, isBest?, selected?, onPress, onLongPress }`.
   Layout, top to bottom: row of `BankAvatar` + bank name (2 lines max) | big `formatPercent(nominalRate)` right-aligned in `typography.rate`.
@@ -164,6 +176,7 @@ See docs/PLAN.md for who is who.
 - **Done when:** a list of mock cards looks right on a small phone (no text cut off).
 
 ### T13 · Deposit filters · D
+
 - **Files:** `src/features/deposits/hooks/useDepositFilters.ts`, `components/DepositFilterBar.tsx`.
 - **How it works:**
   - Hook holds `filters` and `sort` in `useState`. Defaults like the website: currency MKD, term 12 months, rate type all; sort by rate desc. Returns `{ filters, setFilter(key, value), sort, setSort, reset }`.
@@ -172,6 +185,7 @@ See docs/PLAN.md for who is who.
 - **Done when:** changing a filter changes the `filters` object (log it once, then remove the log).
 
 ### T14 · DepositsScreen · D
+
 - **Waits on:** T07, T10, T12, T13.
 - **Files:** `src/features/deposits/DepositsScreen.tsx`, `src/app/(tabs)/index.tsx`.
 - **How it works:**
@@ -183,12 +197,15 @@ See docs/PLAN.md for who is who.
 - **Done when:** filtering, sorting, refresh and all 4 states work on Android and iOS with mocks.
 
 ### T15 · DepositDetailScreen · D
+
 - **Files:** `src/features/deposits/DepositDetailScreen.tsx`, `src/app/deposit/[id].tsx`.
 - **How it works:** `useDepositById(id)`. Header: bank avatar, name, big rate. Then a list of label/value rows for every field (currency, term, min amount, rate type, sight deposit yes/no, updated). The "Други информации" text in full. Button "Отвори на страната на банката" → `Linking.openURL(url)` (opens the phone's browser, which is allowed, it's not a WebView). Placeholder slot for the calculator (T22). Not-found state from T07.
 - **Done when:** every mock deposit opens with all fields filled or shown as `—`.
 
 ### T16–T19 · Loans · N
+
 Same as T12–T15 for loans, with these differences:
+
 - **T16 LoanCard:** big number = nominal rate, and under it "СВТ 7,45%" (total cost rate). Chips: loan type, currency, rate type, "Девизна клаузула" if `fxClause`, "Со обезбедување"/"Без обезбедување". Footer: max amount.
 - **T17 filters:** loan type (`useLoanTypes`), currency, rate type, term (`useLoanTerms`), and income type (`useIncomeTypes`) in a second row or a "Повеќе филтри" sheet. Default sort: nominal rate low→high. Sort options from T09.
 - **T18 LoansScreen:** `isBest` = lowest `totalCostRate` (СВТ is what the loan really costs, so it's the fair "best").
@@ -199,10 +216,12 @@ Same as T12–T15 for loans, with these differences:
 ## Phase 3 — real data and a real install
 
 ### T20 · Switch to the real API · A (with D and N)
+
 - Set `USE_MOCKS = false`. Test every screen against the live API. For each mismatch: save the real response to `docs/api-samples/`, then fix **only** the mapper. Screens should need no change; if they do, the domain type was wrong, so tell L.
 - **Done when:** both lists show live data with filters working, on Android and iPhone. **This is the MVP. Merge by 16:45.**
 
 ### T31 · Installable APK · L (do the first build as soon as T01 exists, not on Friday)
+
 - **Why:** the jury installs the app on an NBRM phone. Expo Go doesn't count; a simulator gets fewer points.
 - **Files:** `eas.json`, `app.json` (name "Спореди", `android.package` e.g. `mk.nbrm.sporedi.hackathon`, icon, splash in NBRM colours).
 - **How it works:**
@@ -221,6 +240,7 @@ Same as T12–T15 for loans, with these differences:
 ## Phase 4 — creative features (at the event, in this order)
 
 ### T21 · Calculations · A (pure functions, no dependencies: can be done any time A is waiting)
+
 - **Files:** `src/lib/calc.ts` + test.
 - **How it works:**
   - `depositInterest(amount, ratePercent, months)` = `amount × ratePercent/100 × months/12` (simple interest, before tax).
@@ -230,12 +250,14 @@ Same as T12–T15 for loans, with these differences:
 - **Done when:** tests pass (check one loan against any online annuity calculator).
 
 ### T22 · Calculator card · A
+
 - **Files:** `src/features/calculator/components/DepositCalculator.tsx`, `LoanCalculator.tsx`.
 - **How it works:** a `TextInput` with numeric keyboard for the amount (deposit default 100.000, loan default = the offer's max amount or 300.000), and for loans a term input defaulting to the offer's term. Results update as you type. Deposit shows interest earned and total at the end. Loan shows monthly payment, total paid and total interest. Every result is labelled "Проценка", with a one-line note that the bank's real calculation may differ.
 - D and N place it in their detail screens (one line each, A tells them which).
 - **Done when:** typing changes the result instantly; empty or 0 input shows `—`, not `NaN`.
 
 ### T32 · Advanced filters ("Повеќе филтри") · A (logic) + D (deposits UI) + N (loans UI)
+
 - **Why:** users think "I have 50.000 ден." or "6 to 24 months", not one exact term.
 - **Logic (A):** `src/lib/advancedFilters.ts`, pure functions + tests:
   - Deposits: `termMin`/`termMax` (months, inclusive), `myAmount` (keep offers whose `minAmount` is null or `<= myAmount`), `minRate` (`nominalRate >= minRate`).
@@ -247,15 +269,18 @@ Same as T12–T15 for loans, with these differences:
 - **Done when:** on both tabs, each filter changes the list and count, the badge shows the number of active filters, and reset brings back the full list.
 
 ### T23 · Compare selection store · D
+
 - **Files:** `src/store/compareSelection.tsx`, then L adds the provider in `src/app/_layout.tsx`.
 - **How it works:** a React context, no library. State `{ kind: 'deposit' | 'loan' | null, items: (Deposit | Loan)[] }`. Functions: `toggle(item, kind)`, `isSelected(id)`, `clear()`. Max **3** items. Selecting a different kind than the current one asks "Започни нова споредба?" and clears. Holds the item objects themselves, so the compare screen needs no fetch.
 - **Done when:** a test button can add/remove items and the count is right.
 
 ### T24 · Selecting offers to compare · D + N (each owner adds it to their own list screen)
+
 - **How it works:** long-press a card → `toggle()`. Selected cards get the gold border (`Card selected`). When 1+ items are selected, a floating bar at the bottom of the list says "Избрани 2/3 · Спореди" → navigates to the Спореди tab. Trying to add a 4th shows a short message.
 - **Done when:** works the same in both lists.
 
 ### T25 · CompareScreen · D
+
 - **Files:** `src/features/compare/CompareScreen.tsx`, `src/app/(tabs)/compare.tsx`.
 - **How it works:**
   - Empty state: how to use it ("Држете притиснато на понуда за да ја додадете").
@@ -266,12 +291,14 @@ Same as T12–T15 for loans, with these differences:
 - **Done when:** comparing 3 deposits and 3 loans both look clean on a small phone.
 
 ### T26 · Preferences · N
+
 - **Files:** `src/store/preferences.ts`.
 - **How it works:** AsyncStorage helpers `loadPrefs()` / `savePrefs()`, key `sporedi.prefs.v1`, shape `{ favouriteBankIds: number[], lastDepositFilters, lastLoanFilters }`. Wrap every read/write in try/catch, and on any error fall back to defaults. D and N call them from their filter hooks: load once on mount, save on change.
 - Optional: a "Мои банки" toggle in the filter bar that limits results to the favourite banks (sets `filters.bankIds`), and a place in the More screen to choose them. This is the "user chooses which banks" feature from the slides.
 - **Done when:** filters survive closing and reopening the app.
 
 ### T27 · Best-offer badge polish · D + N
+
 Already computed in T14/T18. Make sure it shows on only the top result(s), and the detail screen also says "Најдобра понуда за избраните филтри".
 
 ---
@@ -279,18 +306,23 @@ Already computed in T14/T18. Make sure it shows on only the top result(s), and t
 ## Phase 5 — finish (Fri morning; final version installed by 12:00)
 
 ### T29 · Review sweep · L
+
 Prompt:
+
 ```
 Review the whole repo against CLAUDE.md. List: rule violations (WebView, raw API names outside src/api,
 hard-coded colours or strings, any, console.log), dead code, missing loading/error/empty states, files with
 no clear purpose. Don't fix anything yet. Order the list by how bad it would look to a code reviewer.
 ```
+
 Fix the top items only. **Code freeze 11:30, tag `v1.0-demo`.**
 
 ### T30 · README and demo · X
+
 README: what the app does, 3–4 screenshots, how to run (`npm install`, `npx expo start`, scan with Expo Go), the architecture diagram from CLAUDE.md §3, team names. Demo script (max 4 minutes) is in docs/PLAN.md §4. Record a backup screen video of the demo.
 
 ### T28 · More screen · any
+
 - **Files:** `src/features/more/*`, `src/app/(tabs)/more.tsx`, new routes under `src/app/more/` if needed, `src/i18n/mk.ts`, `src/store/preferences.ts` (tutorial flag only).
 - **How it works:** a list of rows (icon + title + chevron) that open sub-screens:
   - "Што е депозит, а што кредит?" – short plain-language explanation of both, with one example each.
@@ -302,6 +334,7 @@ README: what the app does, 3–4 screenshots, how to run (`npm install`, `npx ex
 - **Done when:** every row opens, the tutorial shows once after a fresh install, and it looks right on a small phone.
 
 ### T38 · Home screen · any
+
 - **Files:** `src/features/home/*`, `src/app/(tabs)/_layout.tsx`, `src/app/(tabs)/index.tsx` (becomes Home),
   new `src/app/(tabs)/deposits.tsx` (DepositsScreen moves here), `src/i18n/mk.ts`.
 - **How it works:**
@@ -321,6 +354,7 @@ README: what the app does, 3–4 screenshots, how to run (`npm install`, `npx ex
   every tab still works, and it looks good on a small phone.
 
 ### T33 · Growth chart · any
+
 - **Files:** `src/ui/BarChart.tsx` (dumb, Views only, no chart library), `src/features/calculator/*`, `src/features/compare/*`, `src/lib/calc.ts` (+ test).
 - **How it works:**
   - `depositGrowth(amount, rate, months)` in calc.ts returns points `{ month, principal, interest }`. At most 12 points: monthly up to 12 months, then evenly spaced.
@@ -330,11 +364,13 @@ README: what the app does, 3–4 screenshots, how to run (`npm install`, `npx ex
 - **Done when:** changing the amount or term updates the chart, and it fits on a small phone.
 
 ### T34 · Find a branch · any
+
 - **Files:** deposit and loan detail screens, `src/lib/maps.ts` (+ test), `mk.ts`.
 - **How it works:** a "Најди филијала" button opens `https://www.google.com/maps/search/?api=1&query=<encoded bank name>` with `Linking.openURL`. It opens the Maps app or the browser, so no GPS code, no permission and no new library are needed. `mapsSearchUrl(bankName)` is a pure function.
 - **Done when:** on Android and iPhone it opens maps searching for that bank.
 
 ### T35 · Languages MK / EN / SQ · any (do it LAST of T33–T37, so every string exists)
+
 - **Files:** `src/i18n/*`, every file that imports `mk`, `src/store/preferences.ts`, the More screen.
 - **How it works:**
   - `en.ts` and `sq.ts` are typed `typeof mk`, so tsc fails if a key is missing. A `LanguageProvider` + `useStrings()` hook replaces direct `mk` imports. The choice is saved in preferences.
@@ -344,6 +380,7 @@ README: what the app does, 3–4 screenshots, how to run (`npm install`, `npx ex
 - **Done when:** switching language changes every screen instantly and survives a restart, and tsc passes.
 
 ### T36 · Exchange rates · any
+
 - **Files:** `src/api/*` (separate base URL in config.ts), `docs/api-samples/exchange-rates.json`, a new `src/features/rates/*`, a route, `mk.ts`.
 - **How it works:**
   - Source: NBRM's own service, `https://www.nbrm.mk/KLServiceNOV/GetExchangeRate?StartDate=dd.MM.yyyy&EndDate=dd.MM.yyyy&format=json`.
@@ -355,6 +392,7 @@ README: what the app does, 3–4 screenshots, how to run (`npm install`, `npx ex
 - **Done when:** it shows the same numbers as nbrm.mk for today.
 
 ### T37 · Help ("Помош") · any
+
 - **Spec:** `docs/specs/T37-help-advisor-spec.md` (plain-language companion: `docs/specs/help-assistant-how-it-works.md`).
   A scripted chat (no AI, no network of its own) that explains terms, opens screens and recommends offers from the real data.
 - **The spec predates T28, T35 and T38. These amendments win over the spec:**
@@ -375,12 +413,39 @@ README: what the app does, 3–4 screenshots, how to run (`npm install`, `npx ex
   - **T37b** = flows, `useHelpChat`, `useAdvisorResult`, components, `HelpScreen`, the `/help` route and the entry points.
 - **Done when:** every chip leads somewhere, flow A and B show the same top offers as the lists with the same filters, `Спореди ги` opens the compare screen with exactly the recommended offers, the offline error bubble has a retry, and it scrolls well on a small phone.
 
+### T39 · Export (PDF and CSV) · any
+
+- **Libraries (Lead approved):** `expo-print`, `expo-sharing`, `expo-file-system`, installed with `npx expo install`.
+- **Files:** `src/lib/export/` (pure builders: `toCsv`, `toHtml` + tests), `src/features/export/` (hook + button/sheet),
+  the deposits and loans list screens, the compare screen, `mk.ts`, `en.ts`, `sq.ts`.
+- **How it works:**
+  - An "Извези" button (icon + label, ≥44 px) on the Deposits list, the Loans list and the Compare screen opens a small
+    choice: "PDF" or "Excel (CSV)".
+  - Exported rows = exactly what the user sees now: current filters (and "Повеќе филтри") and sort for the lists,
+    the selected offers for compare.
+  - **PDF** (`expo-print` from HTML): title, "Ажурирано на" date, the active filters as one line, a table with the same
+    columns as the cards (bank, rate / СВТ, term, currency, amount, rate type…), the NBRM data disclaimer at the bottom,
+    navy/gold header like the app. Uses the current language. A4 portrait, readable font size, table splits across pages.
+  - **CSV**: standard CSV, UTF-8 **with BOM**, `,` as separator, `.` as decimal point (fields with `,` `"` or a line break are quoted),
+    a header row in the current language, file name like `sporedi-depoziti-2026-12-17.csv`. Written with `expo-file-system`.
+    Numbers are plain numbers: rates `3.10`, whole amounts without decimals, an empty cell when unknown. The term is a number
+    in a column "Рок (месеци)"; deposits have an extra "По видување" Да/Не column (CSV only), and a sight deposit's term is empty.
+    (First written with `;` and decimal commas; Google Sheets and phone viewers then showed one column.)
+  - "Сподели" opens the system share sheet (`expo-sharing`) so the user can save, print or send the file. The file must be a
+    `file://` file in `Paths.cache` with our name (the share module refuses other locations).
+  - "Зачувај на уредот": on Android the user picks a folder (`Directory.pickDirectoryAsync`, asked every time) and the file is
+    written there with its mime type, then a short "Зачувано" toast; on iOS it opens the share sheet ("Save to Files").
+  - Loading state while generating. If sharing isn't available or it fails, a friendly message.
+- **Done when:** a PDF and a CSV of the deposits list, the loans list and a 3-offer comparison open correctly on Android
+  (PDF viewer, Excel/Sheets with Cyrillic and decimals right), the content matches the screen, and the builders have tests.
+
 ---
 
 ## If time is short, cut in this order
+
 1. T32 advanced filters
 2. T28 More screen → keep only the disclaimer
 3. T26 favourites (keep last-filters only, or drop both)
 4. T22 loan calculator (keep the deposit one)
 5. T25 calculator row under the compare table
-Never cut: loading/error/empty states, both platforms working, the compare screen.
+   Never cut: loading/error/empty states, both platforms working, the compare screen.
