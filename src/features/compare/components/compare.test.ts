@@ -101,6 +101,23 @@ describe('loanRows', () => {
   });
 });
 
+describe('loanRows with an impossible СВТ', () => {
+  it('shows a СВТ lower than the nominal rate but never marks it', () => {
+    const rows = loanRows([
+      loan('bad', { nominalRate: 5, totalCostRate: 0.28 }),
+      loan('b', { nominalRate: 6, totalCostRate: 8 }),
+      loan('c', { nominalRate: 6, totalCostRate: 7 }),
+    ]);
+    expect(rows[1].cells.map((c) => c.text)).toEqual(['0,28%', '8,00%', '7,00%']);
+    expect(rows[1].cells.map((c) => c.best)).toEqual([false, false, true]);
+  });
+
+  it('marks nothing when only one СВТ is trustworthy', () => {
+    const rows = loanRows([loan('bad', { nominalRate: 5, totalCostRate: 0.28 }), loan('b', { totalCostRate: 7 })]);
+    expect(rows[1].cells.map((c) => c.best)).toEqual([false, false]);
+  });
+});
+
 describe('calculator lines', () => {
   it('estimates deposits for the same amount and period', () => {
     const lines = depositLines([deposit('a', { nominalRate: 3 }), deposit('b', { nominalRate: 2 })], 100000, 12);

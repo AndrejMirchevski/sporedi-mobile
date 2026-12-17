@@ -32,6 +32,8 @@ const COIN_RATIO = 108 / 120;
 const GOLD_LINE = 3;
 const BACK_ICON_SIZE = 24;
 const MIN_TOUCH = 44;
+/** A long title wraps to this many lines instead of being cut off with "…". */
+const TITLE_LINES = 2;
 
 /**
  * Base layout for every screen: a slowly drifting navy gradient header with the NBRM logo and the
@@ -63,7 +65,7 @@ export function Screen({ title, scroll = false, onBack, footer, children }: Prop
               accessibilityLabel={mk.ui.logo}
             />
             {title ? (
-              <Text style={styles.compactTitle} accessibilityRole="header" numberOfLines={1}>
+              <Text style={styles.compactTitle} accessibilityRole="header" numberOfLines={TITLE_LINES}>
                 {title}
               </Text>
             ) : null}
@@ -72,7 +74,7 @@ export function Screen({ title, scroll = false, onBack, footer, children }: Prop
           <View style={styles.large}>
             <Image source={LOGO} style={styles.logo} contentFit="contain" accessible accessibilityLabel={mk.ui.logo} />
             {title ? (
-              <Text style={styles.largeTitle} accessibilityRole="header" numberOfLines={1}>
+              <Text style={styles.largeTitle} accessibilityRole="header" numberOfLines={TITLE_LINES}>
                 {title}
               </Text>
             ) : null}
