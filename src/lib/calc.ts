@@ -21,6 +21,25 @@ export function depositInterest(amount: number, ratePercent: number, months: num
   return ((amount * ratePercent) / 100) * (months / 12);
 }
 
+/** The most points a growth chart shows, so the bars fit on a small phone. */
+export const MAX_GROWTH_POINTS = 12;
+
+/** One bar of the growth chart: the money you put in and the interest earned by `month`. */
+export type GrowthPoint = { month: number; principal: number; interest: number };
+
+/**
+ * How a deposit grows: one point per month up to 12 months, then 12 evenly spaced points.
+ * The last point is always the final month. Invalid input returns `null`.
+ */
+export function depositGrowth(amount: number, ratePercent: number, months: number): GrowthPoint[] | null {
+  if (!isValid(amount, ratePercent, months)) return null;
+  const count = Math.min(MAX_GROWTH_POINTS, Math.ceil(months));
+  return Array.from({ length: count }, (_, index) => {
+    const month = index === count - 1 ? months : Math.round(((index + 1) * months) / count);
+    return { month, principal: amount, interest: ((amount * ratePercent) / 100) * (month / 12) };
+  });
+}
+
 /** Monthly annuity payment of a loan. */
 export function loanMonthlyPayment(principal: number, ratePercent: number, months: number): number | null {
   if (!isValid(principal, ratePercent, months)) return null;

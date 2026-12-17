@@ -134,6 +134,10 @@ export const mk = {
     best: 'Најдобро',
     calculatorTitle: 'Колку добивате',
     loanCalculatorTitle: 'Колку плаќате',
+    depositChartTitle: 'Заработена камата по банка',
+    loanChartTitle: 'Вкупно за плаќање по банка',
+    chartSummary: (title: string, entries: string[]): string => `${title}, проценка: ${entries.join('; ')}.`,
+    bestMarker: 'најдобро',
     addOne: 'Додадете уште една понуда за да ги споредите.',
     mixedCurrencies: 'Калкулаторот работи само за понуди во иста валута.',
     belowMin: 'Под минималниот износ',
@@ -164,6 +168,12 @@ export const mk = {
     totalInterest: 'Вкупна камата',
     period: 'Период',
     forMonths: (n: number): string => `за ${n} месеци`,
+    growthTitle: 'Раст на депозитот',
+    principal: 'Влог',
+    interest: 'Камата',
+    monthShort: (n: number): string => `${n} м.`,
+    growthSummary: (amount: string, interest: string, total: string, months: number): string =>
+      `Раст на депозитот, проценка: влог ${amount}, камата ${interest}, вкупно ${total} за ${months} месеци.`,
   },
   home: {
     tagline: 'Спореди камати на кредити и депозити на едно место',
