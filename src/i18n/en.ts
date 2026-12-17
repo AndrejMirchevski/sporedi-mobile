@@ -215,6 +215,16 @@ export const en: Strings = {
     exchangeRow: 'Exchange rates',
     helpRow: 'Help',
   },
+  /** The exchange-rate list (T36). */
+  rates: {
+    title: 'Exchange rates',
+    dateLabel: 'Valid for',
+    hint: "The National Bank's middle rate: how many denars one unit of the currency costs. ▲ and ▼ show the change since the previous day.",
+    empty: 'No exchange rates were published in the last few days.',
+    changeUp: (amount: string): string => `rose by ${amount}`,
+    changeDown: (amount: string): string => `fell by ${amount}`,
+    changeNone: 'unchanged',
+  },
   glossary: {
     nominalRate: {
       term: 'Nominal interest rate',
@@ -326,6 +336,7 @@ export const en: Strings = {
       openLoans: 'Open loans',
       openCompare: 'Open comparison',
       openTutorial: 'Open the guide',
+      openRates: 'Open exchange rates',
       items: {
         filterDeposits: {
           question: 'How do I filter deposits?',
@@ -368,6 +379,11 @@ export const en: Strings = {
         remember: {
           question: 'Does the app remember my filters?',
           answer: 'Yes. Your last filters and sort order are saved and are there next time.',
+        },
+        rates: {
+          question: 'Exchange rates',
+          answer:
+            "The exchange-rate list shows the National Bank's latest middle rates for the euro, dollar, franc, pound and other currencies, with the change since the previous day.",
         },
         tutorial: {
           question: 'Show me the guide',

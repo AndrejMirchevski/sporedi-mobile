@@ -229,6 +229,16 @@ export const mk = {
     exchangeRow: 'Курсна листа',
     helpRow: 'Помош',
   },
+  /** The exchange-rate list (T36). */
+  rates: {
+    title: 'Курсна листа',
+    dateLabel: 'Важи за',
+    hint: 'Среден курс на Народната банка: колку денари чини една единица валута. ▲ и ▼ ја покажуваат промената од претходниот ден.',
+    empty: 'Нема објавена курсна листа во последните денови.',
+    changeUp: (amount: string): string => `порасна за ${amount}`,
+    changeDown: (amount: string): string => `опадна за ${amount}`,
+    changeNone: 'непроменет',
+  },
   glossary: {
     nominalRate: {
       term: 'Номинална каматна стапка',
@@ -342,6 +352,7 @@ export const mk = {
       openLoans: 'Отвори кредити',
       openCompare: 'Отвори споредба',
       openTutorial: 'Отвори водич',
+      openRates: 'Отвори курсна листа',
       items: {
         filterDeposits: {
           question: 'Како да филтрирам депозити?',
@@ -385,6 +396,11 @@ export const mk = {
         remember: {
           question: 'Дали апликацијата ги памти филтрите?',
           answer: 'Да. Последните филтри и подредување се зачувуваат и следниот пат се таму.',
+        },
+        rates: {
+          question: 'Курсна листа',
+          answer:
+            'Курсната листа ги покажува последните средни курсеви на Народната банка за евро, долар, франк, фунта и другите валути, со промената од претходниот ден.',
         },
         tutorial: {
           question: 'Покажи ми го водичот',

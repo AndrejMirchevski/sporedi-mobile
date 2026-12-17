@@ -181,3 +181,36 @@ export type RawLoanRequest = RawPaging & {
   LoanTypeId?: number;
   IncomeTypeId?: number;
 };
+
+// ---------- Exchange rates (NBRM's own service, not the sporedi API) ----------
+
+/**
+ * One row of the exchange-rate list: one currency on one day (docs/api-samples/exchange-rates.json).
+ * The response is a plain array of these, with no `{ isSuccess, data }` envelope.
+ * One unit of `oznaka` costs `sreden / nomin` denars.
+ */
+export type RawExchangeRate = {
+  rBr: number;
+  /** The day the rate is valid for: ISO without time zone, e.g. "2026-12-10T00:00:00". */
+  datum: string;
+  /** Numeric ISO 4217 code, e.g. "978". */
+  valuta: string;
+  /** ISO 4217 letter code, e.g. "EUR". */
+  oznaka: string;
+  /** Country, in Macedonian / English / Albanian. */
+  drzava: string;
+  drzavaAng: string;
+  drzavaAl: string;
+  /** Number of foreign units the middle rate is quoted for (1, or 100 for some currencies). */
+  nomin: number;
+  /** Middle rate (среден курс) in denars for `nomin` units. */
+  sreden: number;
+  /** Currency name in Macedonian / English / Albanian. */
+  nazivMak: string;
+  nazivAng: string;
+  nazivAl: string;
+  /** The previous published day. Not used by the app. */
+  datum_f: string;
+};
+
+export type RawExchangeRateResponse = RawExchangeRate[];

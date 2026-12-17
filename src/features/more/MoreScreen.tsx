@@ -18,7 +18,7 @@ export function MoreScreen() {
         <MoreRow icon="footsteps" title={t.more.tutorialTitle} onPress={() => router.push('/more/tutorial')} />
         <MoreRow icon="information-circle" title={t.more.aboutTitle} onPress={() => router.push('/more/about')} />
         <MoreRow icon="language" title={t.more.languageRow} onPress={() => router.push('/more/language')} />
-        <MoreRow icon="cash" title={t.more.exchangeRow} />
+        <MoreRow icon="cash" title={t.more.exchangeRow} onPress={() => router.push('/more/rates')} />
         <MoreRow icon="chatbubbles" title={t.more.helpRow} onPress={() => router.push('/help')} />
       </View>
     </Screen>

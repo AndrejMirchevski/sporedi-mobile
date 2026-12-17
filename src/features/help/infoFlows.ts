@@ -29,6 +29,7 @@ const HOW_TO_KEYS: readonly HowToKey[] = [
   'best',
   'bankPage',
   'remember',
+  'rates',
   'tutorial',
 ];
 
@@ -113,5 +114,6 @@ export const infoNodes = {
   'howTo:best': howToNode('best', noActions),
   'howTo:bankPage': howToNode('bankPage', noActions),
   'howTo:remember': howToNode('remember', noActions),
+  'howTo:rates': howToNode('rates', (t) => [open(t.help.howTo.openRates, '/more/rates', true)]),
   'howTo:tutorial': howToNode('tutorial', (t) => [open(t.help.howTo.openTutorial, '/more/tutorial', true)]),
 } satisfies Record<string, HelpNode>;

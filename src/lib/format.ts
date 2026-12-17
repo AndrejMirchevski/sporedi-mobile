@@ -38,6 +38,12 @@ export function formatPercent(value: number): string {
   return `${formatNumber(value, 2)}%`;
 }
 
+/** Exchange rate with four decimals, like the National Bank publishes it: `formatRate(61.6366)` → "61,6366". */
+export function formatRate(value: number): string {
+  if (!Number.isFinite(value)) return getStrings().format.empty;
+  return formatNumber(value, 4);
+}
+
 /** `formatTerm(12)` → "12 месеци", `1` → "1 месец", `null` or `0` → "По видување". */
 export function formatTerm(months: number | null): string {
   const words = getStrings().format;

@@ -14,7 +14,7 @@ export function answer(label: string, answers: Answers, node: NodeId): Chip {
 }
 
 /** A button that opens a screen. `stay` = on top of the chat, otherwise the chat closes. */
-export function open(label: string, href: '/deposits' | '/loans' | '/compare' | '/more/tutorial', stay = false): Chip {
+export function open(label: string, href: '/deposits' | '/loans' | '/compare' | '/more/tutorial' | '/more/rates', stay = false): Chip {
   return { label, action: { type: 'open', href, stay }, tone: 'action' };
 }
 

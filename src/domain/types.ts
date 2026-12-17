@@ -119,3 +119,25 @@ export type LoanSortKey = 'nominalRate' | 'totalCostRate' | 'maxAmount' | 'termM
 export type Sort<K extends string> = { key: K; order: SortOrder };
 export type DepositSort = Sort<DepositSortKey>;
 export type LoanSort = Sort<LoanSortKey>;
+
+// ---------- Exchange rates ----------
+
+/** A currency name in each UI language. */
+export type LocalizedName = { mk: string; en: string; sq: string };
+
+export type ExchangeRate = {
+  /** ISO letter code, e.g. "EUR". */
+  code: string;
+  name: LocalizedName;
+  /** Middle rate: denars for one unit of the currency. */
+  rate: number;
+  /** Rate minus the rate on the previous date in the data; `null` if the currency has no earlier date. */
+  change: number | null;
+};
+
+/** The latest published rates, in display order (EUR, USD, CHF, GBP first, then by code). */
+export type ExchangeRates = {
+  /** ISO date the rates are valid for. */
+  date: string;
+  rates: ExchangeRate[];
+};

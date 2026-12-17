@@ -12,6 +12,7 @@ import {
   getCurrencies,
   getDeposits,
   getDepositTerms,
+  getExchangeRates,
   getIncomeTypes,
   getLoans,
   getLoanTerms,
@@ -22,6 +23,7 @@ import {
 const HOUR_MS = 60 * 60 * 1000;
 const LOOKUP_STALE_MS = 24 * HOUR_MS;
 const OFFERS_STALE_MS = 10 * 60 * 1000;
+const RATES_STALE_MS = HOUR_MS;
 
 /** Query keys, exported so a screen can invalidate or prefetch without typing key strings. */
 export const queryKeys = {
@@ -34,6 +36,7 @@ export const queryKeys = {
   loanTerms: ['loanTerms'],
   deposits: (filters: DepositFilters) => ['deposits', filters],
   loans: (filters: LoanFilters) => ['loans', filters],
+  exchangeRates: ['exchangeRates'],
 } as const;
 
 // ---------- Lookups ----------
@@ -100,3 +103,9 @@ export const useDepositById = (id: string): Deposit | undefined => useCachedOffe
 
 /** One loan from the cached lists, `undefined` if not found. */
 export const useLoanById = (id: string): Loan | undefined => useCachedOffer<Loan>('loans', id);
+
+// ---------- Exchange rates ----------
+
+/** Latest exchange rates (`null` data = none published in the last days). Cached for one hour. */
+export const useExchangeRates = () =>
+  useQuery({ queryKey: queryKeys.exchangeRates, queryFn: getExchangeRates, staleTime: RATES_STALE_MS });
