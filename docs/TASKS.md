@@ -294,6 +294,55 @@ Fix the top items only. **Code freeze 11:30, tag `v1.0-demo`.**
 ### T30 · README and demo · X
 README: what the app does, 3–4 screenshots, how to run (`npm install`, `npx expo start`, scan with Expo Go), the architecture diagram from CLAUDE.md §3, team names. Demo script (max 4 minutes) is in docs/PLAN.md §4. Record a backup screen video of the demo.
 
+### T28 · More screen · any
+- **Files:** `src/features/more/*`, `src/app/(tabs)/more.tsx`, new routes under `src/app/more/` if needed, `src/i18n/mk.ts`, `src/store/preferences.ts` (tutorial flag only).
+- **How it works:** a list of rows (icon + title + chevron) that open sub-screens:
+  - "Што е депозит, а што кредит?" – short plain-language explanation of both, with one example each.
+  - "Поимник" – collapsible rows: номинална каматна стапка, СВТ, фиксна / променлива стапка, девизна клаузула, депозит по видување, обезбеден кредит, рок.
+  - "Како се користи апликацијата" – 5 numbered steps with an Ionicon each (filter → sort → open offer → calculator → long-press to compare). Also shown once on first launch; a `tutorialSeen` flag is saved in preferences, and a "Прескокни" button closes it.
+  - "За апликацијата" – what it does, that the data comes from the NBRM API and is updated daily, the full disclaimer (T11), app version.
+  - Placeholders for later rows: "Јазик" (T35), "Курсна листа" (T36), "Помош" (T37). Don't build them here.
+- All text in `mk.ts`. No new libraries.
+- **Done when:** every row opens, the tutorial shows once after a fresh install, and it looks right on a small phone.
+
+### T33 · Growth chart · any
+- **Files:** `src/ui/BarChart.tsx` (dumb, Views only, no chart library), `src/features/calculator/*`, `src/features/compare/*`, `src/lib/calc.ts` (+ test).
+- **How it works:**
+  - `depositGrowth(amount, rate, months)` in calc.ts returns points `{ month, principal, interest }`. At most 12 points: monthly up to 12 months, then evenly spaced.
+  - The deposit calculator shows vertical stacked bars: principal in navy, interest in gold, the final total labelled. The bars grow in with Reanimated (already installed).
+  - The compare screen shows horizontal bars of interest earned per selected offer (deposits) or total cost per offer (loans). The best one is highlighted.
+  - Labelled "Проценка". Colours from the theme. `accessibilityLabel` with the numbers.
+- **Done when:** changing the amount or term updates the chart, and it fits on a small phone.
+
+### T34 · Find a branch · any
+- **Files:** deposit and loan detail screens, `src/lib/maps.ts` (+ test), `mk.ts`.
+- **How it works:** a "Најди филијала" button opens `https://www.google.com/maps/search/?api=1&query=<encoded bank name>` with `Linking.openURL`. It opens the Maps app or the browser, so no GPS code, no permission and no new library are needed. `mapsSearchUrl(bankName)` is a pure function.
+- **Done when:** on Android and iPhone it opens maps searching for that bank.
+
+### T35 · Languages MK / EN / SQ · any (do it LAST of T33–T37, so every string exists)
+- **Files:** `src/i18n/*`, every file that imports `mk`, `src/store/preferences.ts`, the More screen.
+- **How it works:**
+  - `en.ts` and `sq.ts` are typed `typeof mk`, so tsc fails if a key is missing. A `LanguageProvider` + `useStrings()` hook replaces direct `mk` imports. The choice is saved in preferences.
+  - A "Јазик / Language / Gjuha" row in More.
+  - Data from the API (bank names, loan types) stays in Macedonian. Say so in the More screen.
+  - Albanian is checked by a native speaker before the demo if possible.
+- **Done when:** switching language changes every screen instantly and survives a restart, and tsc passes.
+
+### T36 · Exchange rates · any
+- **Files:** `src/api/*` (separate base URL in config.ts), `docs/api-samples/exchange-rates.json`, a new `src/features/rates/*`, a route, `mk.ts`.
+- **How it works:**
+  - Source: NBRM's own service, `https://www.nbrm.mk/KLServiceNOV/GetExchangeRate?StartDate=dd.MM.yyyy&EndDate=dd.MM.yyyy&format=json`.
+  - FIRST save a real response to `docs/api-samples/` and write the raw types from it. Don't guess field names.
+  - Ask for the last 7 days and show the latest date (no rates are published on weekends).
+  - Show EUR, USD, CHF, GBP at the top, then the rest: code, name, middle rate (среден курс), and the date.
+  - `staleTime` 1 h, all 4 states, pull to refresh.
+- **Done when:** it shows the same numbers as nbrm.mk for today.
+
+### T37 · Help ("Помош") · any
+- **Files:** `src/features/help/*`, a route, `mk.ts`.
+- **How it works:** a chat-style screen. The app greets you, and the user taps one of 8–10 question chips, for example "Што е СВТ?", "Фиксна или променлива?", "Како да споредам понуди?", "Дали податоците се точни?", "Што е девизна клаузула?". The answer appears as a bubble, then the remaining chips. The answers are fixed and come from `mk.ts`, reusing the T28 texts. There is no AI, no network and no free typing.
+- **Done when:** every question gives an answer, and the screen scrolls well on a small phone.
+
 ---
 
 ## If time is short, cut in this order
