@@ -41,6 +41,16 @@ export function applyToggle(
   return { selection: { kind, items: [...selection.items, item] }, outcome: 'added' };
 }
 
+/**
+ * Pure: a selection of at most 3 offers of one kind, built from `items` (duplicates by id dropped).
+ * An empty list gives the empty selection.
+ */
+export function applyReplace(kind: CompareKind, items: readonly CompareItem[]): CompareSelection {
+  const unique = items.filter((item, index) => items.findIndex((other) => other.id === item.id) === index);
+  const limited = unique.slice(0, MAX_COMPARE_ITEMS);
+  return limited.length === 0 ? EMPTY : { kind, items: limited };
+}
+
 type CompareContextValue = {
   kind: CompareKind | null;
   items: CompareItem[];
@@ -48,6 +58,11 @@ type CompareContextValue = {
   isFull: boolean;
   /** Adds or removes the offer. Asks first when its kind differs from the current selection. */
   toggle: (item: CompareItem, kind: CompareKind) => Promise<ToggleResult>;
+  /**
+   * Sets the selection to these offers (at most 3, one kind) in one step, without asking.
+   * The caller asks first if it would replace a selection the user made.
+   */
+  replaceWith: (kind: CompareKind, items: readonly CompareItem[]) => void;
   isSelected: (id: string) => boolean;
   remove: (id: string) => void;
   clear: () => void;
@@ -94,6 +109,7 @@ export function CompareProvider({ children }: { children: ReactNode }) {
       count: selection.items.length,
       isFull: selection.items.length >= MAX_COMPARE_ITEMS,
       toggle,
+      replaceWith: (kind, items) => setSelection(applyReplace(kind, items)),
       isSelected: (id) => selection.items.some((it) => it.id === id),
       remove: (id) =>
         setSelection((prev) => {

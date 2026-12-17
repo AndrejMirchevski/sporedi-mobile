@@ -355,10 +355,25 @@ README: what the app does, 3–4 screenshots, how to run (`npm install`, `npx ex
 - **Done when:** it shows the same numbers as nbrm.mk for today.
 
 ### T37 · Help ("Помош") · any
-- **Files:** `src/features/help/*`, a route, `mk.ts`.
-- **How it works:** a chat-style screen. The app greets you, and the user taps one of 8–10 question chips, for example "Што е СВТ?", "Фиксна или променлива?", "Како да споредам понуди?", "Дали податоците се точни?", "Што е девизна клаузула?". The answer appears as a bubble, then the remaining chips. The answers are fixed and come from `mk.ts`, reusing the T28 texts. There is no AI, no network and no free typing.
-- New strings go in `mk.ts` **and** `en.ts` / `sq.ts` (T35 is merged; tsc fails if a key is missing). Read them with `useStrings()`, never import `mk` directly.
-- **Done when:** every question gives an answer, and the screen scrolls well on a small phone.
+- **Spec:** `docs/specs/T37-help-advisor-spec.md` (plain-language companion: `docs/specs/help-assistant-how-it-works.md`).
+  A scripted chat (no AI, no network of its own) that explains terms, opens screens and recommends offers from the real data.
+- **The spec predates T28, T35 and T38. These amendments win over the spec:**
+  - Texts via `useStrings()`, added to `mk.ts`, `en.ts` **and** `sq.ts`.
+  - The deposits list is `/deposits` (`/` is Home now).
+  - Loan ranking uses `reliableTotalCostRate` (`src/lib/loanCost.ts`); an unreliable СВТ goes last.
+  - Loans match the **exact** term, like the loans list, so flow B shows what the list shows. "Не знам" (deposit term) excludes sight deposits.
+  - Entry points: the "Помош" row in More (replace the "Наскоро" placeholder) and a quick action on Home.
+- **Cuts:**
+  - Bank step = only "Сите банки" (no `bankIds` in the needs).
+  - Loan flow without steps 5 (income type) and 7 (currency clause / secured): "Сеедно".
+  - No presets: "Прикажи ги сите" just opens the list.
+  - No `relaxHints`: an empty result shows a bubble + "Промени износ" / "Почни од почеток".
+  - No phase 3 text box, no `helpIntents`.
+  - Flow D keeps its texts and simple navigation buttons.
+- **Split:**
+  - **T37a** = `src/lib/advisor.ts` + tests, and `replaceWith()` in `src/store/compareSelection.tsx` + test.
+  - **T37b** = flows, `useHelpChat`, `useAdvisorResult`, components, `HelpScreen`, the `/help` route and the entry points.
+- **Done when:** every chip leads somewhere, flow A and B show the same top offers as the lists with the same filters, `Спореди ги` opens the compare screen with exactly the recommended offers, the offline error bubble has a retry, and it scrolls well on a small phone.
 
 ---
 
