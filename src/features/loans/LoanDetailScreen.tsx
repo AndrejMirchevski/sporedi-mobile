@@ -1,19 +1,18 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text } from 'react-native';
 
 import { useLoanById } from '@/api/queries';
 import { LoanCalculator } from '@/features/calculator/components/LoanCalculator';
 import { mk } from '@/i18n/mk';
 import { resolveBankLink } from '@/lib/bankLink';
 import { formatDate, formatMoney, formatPercent, formatTerm } from '@/lib/format';
-import { colors, spacing, typography } from '@/theme';
-import { BankAvatar } from '@/ui/BankAvatar';
+import { colors, typography } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
-import { Chip } from '@/ui/Chip';
 import { CollapsibleText } from '@/ui/CollapsibleText';
 import { DetailRow } from '@/ui/DetailRow';
+import { OfferHero } from '@/ui/OfferHero';
 import { Screen } from '@/ui/Screen';
 import { StateMessage } from '@/ui/StateMessage';
 
@@ -67,22 +66,15 @@ export function LoanDetailScreen() {
 
   return (
     <Screen title={loan.bankName} onBack={router.back} scroll footer={footer}>
+      <OfferHero
+        bankName={loan.bankName}
+        rate={loan.nominalRate}
+        rateLabel={mk.detail.nominalRate}
+        secondary={`${mk.card.totalCost} ${totalCost}`}
+        bestLabel={best === '1' ? mk.detail.bestForFilters : undefined}
+      />
+
       <Card>
-        <View style={styles.top}>
-          <BankAvatar name={loan.bankName} />
-          <Text style={styles.bank}>{loan.bankName}</Text>
-          <View style={styles.rates}>
-            <Text style={styles.rate}>{formatPercent(loan.nominalRate)}</Text>
-            <Text style={styles.totalCost}>
-              {mk.card.totalCost} {totalCost}
-            </Text>
-          </View>
-        </View>
-        {best === '1' && (
-          <View style={styles.best}>
-            <Chip label={mk.detail.bestForFilters} tone="success" />
-          </View>
-        )}
         <DetailRow label={mk.detail.nominalRate} value={formatPercent(loan.nominalRate)} />
         <DetailRow label={mk.detail.totalCost} value={totalCost} hint={mk.detail.totalCostHint} />
         <DetailRow label={mk.detail.loanType} value={loan.loanType || NO_VALUE} />
@@ -111,12 +103,6 @@ export function LoanDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  best: { flexDirection: 'row', marginVertical: spacing.sm },
-  bank: { ...typography.subtitle, color: colors.text, flex: 1 },
-  rates: { flexShrink: 0, alignItems: 'flex-end' },
-  rate: { ...typography.rate, color: colors.primary, textAlign: 'right' },
-  totalCost: { ...typography.caption, color: colors.text, textAlign: 'right' },
   heading: { ...typography.subtitle, color: colors.text },
   note: { ...typography.body, color: colors.textMuted },
 });

@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { colors, spacing, typography } from '@/theme';
+import { colors, motion, spacing, typography } from '@/theme';
 
 import { Button } from './Button';
 
@@ -13,20 +14,33 @@ type Props = {
   action?: { label: string; onPress: () => void };
 };
 
-const ICON_SIZE = 48;
+const ICON_SIZE = 40;
+const ICON_CIRCLE = 88;
+/** Keeps the message to a comfortable line length on wide screens. */
+const MESSAGE_MAX_WIDTH = 300;
 
-/** Shared layout of ErrorState and EmptyState: icon, message, optional button, centred. */
+/** Shared layout of ErrorState and EmptyState: icon in a soft circle, message, optional button, centred. */
 export function StateMessage({ icon, message, action }: Props) {
   return (
-    <View style={styles.center}>
-      <Ionicons name={icon} size={ICON_SIZE} color={colors.primaryLight} />
+    <Animated.View entering={FadeIn.duration(motion.enter)} style={styles.center}>
+      <View style={styles.circle}>
+        <Ionicons name={icon} size={ICON_SIZE} color={colors.primaryLight} />
+      </View>
       <Text style={styles.message}>{message}</Text>
       {action ? <Button label={action.label} onPress={action.onPress} /> : null}
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, padding: spacing.xl },
-  message: { ...typography.body, color: colors.text, textAlign: 'center' },
+  circle: {
+    width: ICON_CIRCLE,
+    height: ICON_CIRCLE,
+    borderRadius: ICON_CIRCLE / 2,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  message: { ...typography.body, color: colors.text, textAlign: 'center', maxWidth: MESSAGE_MAX_WIDTH },
 });

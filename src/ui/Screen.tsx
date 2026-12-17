@@ -1,12 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { mk } from '@/i18n/mk';
-import { colors, spacing, typography } from '@/theme';
+import { colors, gradients, shadows, spacing, typography } from '@/theme';
+
+import { GradientFill } from './GradientFill';
+import { PressableScale } from './PressableScale';
 
 type Props = {
-  /** Shown in the navy header bar. Without it, only a thin navy strip covers the status bar. */
+  /** Shown in the navy header bar. Without it, only the logo (or back button) shows. */
   title?: string;
   /** Wrap the content in a ScrollView. Leave off for screens that render their own FlatList. */
   scroll?: boolean;
@@ -17,44 +21,65 @@ type Props = {
   children: React.ReactNode;
 };
 
+/** Official nbrm.mk header logo: gold coin and white wordmark, for dark backgrounds. */
+const LOGO = require('../../assets/images/nbrm-logo.png');
+/** The coin alone (nbrm.mk's compact header logo), for headers that also hold a back button and title. */
+const COIN = require('../../assets/images/nbrm-coin.png');
+const LOGO_HEIGHT = 34;
+const LOGO_RATIO = 662 / 140;
+const COIN_HEIGHT = 30;
+const COIN_RATIO = 108 / 120;
 const GOLD_LINE = 3;
-const BACK_ICON_SIZE = 26;
+const BACK_ICON_SIZE = 24;
 const MIN_TOUCH = 44;
 
 /**
- * Base layout for every screen: navy header (with the nbrm.mk gold line under it),
- * safe-area padding at the top and the pale app background.
+ * Base layout for every screen: a slowly drifting navy gradient header with the NBRM logo and the
+ * nbrm.mk gold line under it, safe-area padding at the top and the pale app background.
+ * Tab screens show the full logo with a large title; detail screens show back button, coin and title.
  */
 export function Screen({ title, scroll = false, onBack, footer, children }: Props) {
   const insets = useSafeAreaInsets();
 
   return (
     <View style={styles.root}>
-      <View style={[styles.header, { paddingTop: insets.top }]}>
-        <View style={styles.headerRow}>
-          {onBack ? (
-            <Pressable
+      <GradientFill stops={gradients.navy} sheen style={{ paddingTop: insets.top }}>
+        {onBack ? (
+          <View style={styles.compactRow}>
+            <PressableScale
               onPress={onBack}
               accessibilityRole="button"
               accessibilityLabel={mk.states.back}
-              hitSlop={spacing.sm}
+              hitSlop={spacing.xs}
               style={styles.back}
             >
               <Ionicons name="chevron-back" size={BACK_ICON_SIZE} color={colors.onPrimary} />
-            </Pressable>
-          ) : null}
-          {title ? (
-            <Text
-              style={[styles.title, onBack ? styles.titleWithBack : null]}
-              accessibilityRole="header"
-              numberOfLines={1}
-            >
-              {title}
-            </Text>
-          ) : null}
-        </View>
-      </View>
-      {title ? <View style={styles.goldLine} /> : null}
+            </PressableScale>
+            <Image
+              source={COIN}
+              style={styles.coin}
+              contentFit="contain"
+              accessible
+              accessibilityLabel={mk.ui.logo}
+            />
+            {title ? (
+              <Text style={styles.compactTitle} accessibilityRole="header" numberOfLines={1}>
+                {title}
+              </Text>
+            ) : null}
+          </View>
+        ) : (
+          <View style={styles.large}>
+            <Image source={LOGO} style={styles.logo} contentFit="contain" accessible accessibilityLabel={mk.ui.logo} />
+            {title ? (
+              <Text style={styles.largeTitle} accessibilityRole="header" numberOfLines={1}>
+                {title}
+              </Text>
+            ) : null}
+          </View>
+        )}
+      </GradientFill>
+      <GradientFill stops={gradients.gold} animated={false} style={styles.goldLine} />
       {scroll ? (
         <ScrollView contentContainerStyle={styles.scrollContent}>{children}</ScrollView>
       ) : (
@@ -69,26 +94,34 @@ export function Screen({ title, scroll = false, onBack, footer, children }: Prop
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
-  header: { backgroundColor: colors.primary },
-  headerRow: { flexDirection: 'row', alignItems: 'center' },
-  back: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
-  title: {
-    flex: 1,
-    ...typography.title,
-    color: colors.onPrimary,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+  large: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.lg, gap: spacing.md },
+  logo: { height: LOGO_HEIGHT, width: LOGO_HEIGHT * LOGO_RATIO },
+  largeTitle: { ...typography.display, color: colors.onPrimary },
+  compactRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
   },
-  titleWithBack: { paddingLeft: 0 },
-  goldLine: { height: GOLD_LINE, backgroundColor: colors.accent },
+  back: {
+    width: MIN_TOUCH,
+    height: MIN_TOUCH,
+    borderRadius: MIN_TOUCH / 2,
+    backgroundColor: colors.onPrimarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  coin: { height: COIN_HEIGHT, width: COIN_HEIGHT * COIN_RATIO },
+  compactTitle: { ...typography.subtitle, flex: 1, color: colors.onPrimary, paddingRight: spacing.sm },
+  goldLine: { height: GOLD_LINE },
   content: { flex: 1 },
   footer: {
     backgroundColor: colors.surface,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
     gap: spacing.sm,
+    ...shadows.bottomBar,
   },
-  scrollContent: { padding: spacing.lg, gap: spacing.md },
+  scrollContent: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl },
 });

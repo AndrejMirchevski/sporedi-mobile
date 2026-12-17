@@ -17,10 +17,12 @@ type Props = {
   selected?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
+  /** Position in the list, for the staggered entrance. */
+  index?: number;
 };
 
 /** One loan offer on the list: bank, nominal rate with СВТ under it, key facts as chips, maximum amount and data date. */
-export function LoanCard({ loan, isBest = false, selected = false, onPress, onLongPress }: Props) {
+export function LoanCard({ loan, isBest = false, selected = false, onPress, onLongPress, index }: Props) {
   const rate = formatPercent(loan.nominalRate);
   // A missing or zero СВТ means the bank did not publish it: never show "0,00%".
   const totalCost = loan.totalCostRate > 0 ? formatPercent(loan.totalCostRate) : '—';
@@ -31,6 +33,7 @@ export function LoanCard({ loan, isBest = false, selected = false, onPress, onLo
       onPress={onPress}
       onLongPress={onLongPress}
       selected={selected}
+      enterIndex={index}
       accessibilityLabel={`${loan.bankName}, ${rate}, ${totalCostText}`}
     >
       <View style={styles.top}>
@@ -50,8 +53,10 @@ export function LoanCard({ loan, isBest = false, selected = false, onPress, onLo
         <Chip label={loan.rateType} />
         {loan.fxClause && <Chip label={mk.card.fxClause} />}
         <Chip label={loan.secured ? mk.card.secured : mk.card.unsecured} />
-        {isBest && <Chip label={mk.card.bestOffer} tone="success" />}
+        {isBest && <Chip label={mk.card.bestOffer} tone="success" icon="ribbon" />}
       </View>
+
+      <View style={styles.divider} />
 
       <View style={styles.footer}>
         <Text style={styles.amount}>
@@ -70,6 +75,7 @@ const styles = StyleSheet.create({
   rate: { ...typography.rate, color: colors.primary, textAlign: 'right' },
   totalCost: { ...typography.caption, color: colors.text, textAlign: 'right' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   footer: { gap: spacing.xs },
   amount: { ...typography.caption, color: colors.text },
 });

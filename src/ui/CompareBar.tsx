@@ -1,8 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 
 import { mk } from '@/i18n/mk';
-import { colors, spacing, typography } from '@/theme';
+import { colors, gradients, motion, radius, shadows, spacing, typography } from '@/theme';
+
+import { GradientFill } from './GradientFill';
+import { PressableScale } from './PressableScale';
 
 type Props = {
   /** Number of offers picked for comparison; the bar is hidden at 0. */
@@ -13,68 +17,61 @@ type Props = {
 };
 
 const ICON_SIZE = 20;
-const MIN_TOUCH = 44;
-const ACCENT_LINE = 2;
+const MIN_TOUCH = 48;
 
-/** Bar under an offers list: "Избрани 2/3 · Спореди". Tapping it opens the compare screen. */
+/** Floating bar under an offers list: "Избрани 2/3 · Спореди". Tapping it opens the compare screen. */
 export function CompareBar({ count, onPress, onClear }: Props) {
   if (count === 0) return null;
 
   const label = mk.compare.selectedBar(count);
 
   return (
-    <View style={styles.wrap}>
-      <View style={styles.bar}>
-        <Pressable
-          onPress={onPress}
-          accessibilityRole="button"
-          accessibilityLabel={label}
-          style={({ pressed }) => [styles.main, pressed && styles.pressed]}
-        >
-          <Text style={styles.label}>{label}</Text>
-          <Ionicons name="git-compare" size={ICON_SIZE} color={colors.accent} />
-        </Pressable>
-        <Pressable
-          onPress={onClear}
-          accessibilityRole="button"
-          accessibilityLabel={mk.compare.cancelSelection}
-          style={({ pressed }) => [styles.close, pressed && styles.pressed]}
-        >
-          <Ionicons name="close" size={ICON_SIZE} color={colors.onPrimary} />
-        </Pressable>
+    <Animated.View
+      entering={FadeInDown.duration(motion.fast)}
+      exiting={FadeOutDown.duration(motion.fast)}
+      style={styles.wrap}
+    >
+      <View style={styles.shadow}>
+        <GradientFill stops={gradients.navy} sheen style={styles.bar}>
+          <PressableScale
+            onPress={onPress}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            style={styles.main}
+          >
+            <Ionicons name="git-compare" size={ICON_SIZE} color={colors.accent} />
+            <Text style={styles.label}>{label}</Text>
+            <Ionicons name="chevron-forward" size={ICON_SIZE} color={colors.onPrimaryMuted} />
+          </PressableScale>
+          <View style={styles.divider} />
+          <PressableScale
+            onPress={onClear}
+            accessibilityRole="button"
+            accessibilityLabel={mk.compare.cancelSelection}
+            style={styles.close}
+          >
+            <Ionicons name="close" size={ICON_SIZE} color={colors.onPrimary} />
+          </PressableScale>
+        </GradientFill>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: {
-    backgroundColor: colors.background,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderTopWidth: ACCENT_LINE,
-    borderTopColor: colors.accent,
-  },
-  bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.primary,
-    borderRadius: spacing.sm,
-  },
+  wrap: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: colors.background },
+  // The background lets Android draw the elevation; the gradient child covers it.
+  shadow: { ...shadows.raised, borderRadius: radius.lg, backgroundColor: colors.primaryDark },
+  bar: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.lg },
   main: {
     flex: 1,
     minHeight: MIN_TOUCH,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: spacing.md,
     paddingHorizontal: spacing.lg,
   },
-  close: {
-    width: MIN_TOUCH,
-    height: MIN_TOUCH,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: { opacity: 0.85 },
-  label: { ...typography.body, color: colors.onPrimary, fontWeight: '600' },
+  label: { ...typography.body, flex: 1, color: colors.onPrimary, fontWeight: '700' },
+  divider: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch', backgroundColor: colors.onPrimarySoft },
+  close: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
 });

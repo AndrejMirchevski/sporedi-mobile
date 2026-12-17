@@ -12,7 +12,7 @@ export function LoansScreen() {
   return (
     <Screen title={mk.tabs.loans}>
       {/* Wait for the default currency, so the first request already has its filter. */}
-      {state.ready ? <LoanList state={state} /> : <Loading />}
+      {state.ready ? <LoanList state={state} /> : <Loading inset />}
     </Screen>
   );
 }

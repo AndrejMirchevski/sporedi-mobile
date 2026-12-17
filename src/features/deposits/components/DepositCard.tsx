@@ -17,10 +17,12 @@ type Props = {
   selected?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
+  /** Position in the list, for the staggered entrance. */
+  index?: number;
 };
 
 /** One deposit offer on the list: bank, big rate, key facts as chips, minimum amount and data date. */
-export function DepositCard({ deposit, isBest = false, selected = false, onPress, onLongPress }: Props) {
+export function DepositCard({ deposit, isBest = false, selected = false, onPress, onLongPress, index }: Props) {
   const rate = formatPercent(deposit.nominalRate);
   const term = formatTerm(deposit.isSight ? null : deposit.termMonths);
 
@@ -29,6 +31,7 @@ export function DepositCard({ deposit, isBest = false, selected = false, onPress
       onPress={onPress}
       onLongPress={onLongPress}
       selected={selected}
+      enterIndex={index}
       accessibilityLabel={`${deposit.bankName}, ${rate}, ${term}`}
     >
       <View style={styles.top}>
@@ -43,8 +46,10 @@ export function DepositCard({ deposit, isBest = false, selected = false, onPress
         <Chip label={term} />
         <Chip label={deposit.currency} />
         <Chip label={deposit.rateType} />
-        {isBest && <Chip label={mk.card.bestOffer} tone="success" />}
+        {isBest && <Chip label={mk.card.bestOffer} tone="success" icon="ribbon" />}
       </View>
+
+      <View style={styles.divider} />
 
       <View style={styles.footer}>
         <Text style={styles.amount}>
@@ -61,6 +66,7 @@ const styles = StyleSheet.create({
   bank: { ...typography.subtitle, color: colors.text, flex: 1 },
   rate: { ...typography.rate, color: colors.primary, flexShrink: 0, textAlign: 'right' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   footer: { gap: spacing.xs },
   amount: { ...typography.caption, color: colors.text },
 });

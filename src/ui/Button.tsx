@@ -1,14 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, gradients, radius, shadows, spacing, typography } from '@/theme';
+
+import { GradientFill } from './GradientFill';
+import { PressableScale } from './PressableScale';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 type Props = {
   label: string;
   onPress: () => void;
-  /** `primary` = navy fill (main action), `secondary` = navy outline. */
+  /** `primary` = drifting navy gradient (main action), `secondary` = navy outline. */
   variant?: 'primary' | 'secondary';
   icon?: IconName;
   /** Shows a spinner instead of the icon and ignores taps. */
@@ -16,45 +19,54 @@ type Props = {
 };
 
 const ICON_SIZE = 18;
-const MIN_TOUCH = 44;
+/** Taller than the 44px minimum: the main action on a screen should be easy to hit with a thumb. */
+const HEIGHT = 50;
+const OUTLINE = 1.5;
 
 /** Full-width-friendly button in the NBRM navy style. */
 export function Button({ label, onPress, variant = 'primary', icon, loading = false }: Props) {
   const isPrimary = variant === 'primary';
   const contentColor = isPrimary ? colors.onPrimary : colors.primary;
 
+  const content = (
+    <>
+      {loading ? <ActivityIndicator size="small" color={contentColor} /> : null}
+      {icon && !loading ? <Ionicons name={icon} size={ICON_SIZE} color={contentColor} /> : null}
+      <Text style={[styles.label, { color: contentColor }]}>{label}</Text>
+    </>
+  );
+
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       disabled={loading}
       accessibilityRole="button"
       accessibilityState={{ busy: loading }}
-      style={({ pressed }) => [
-        styles.base,
-        isPrimary ? styles.primary : styles.secondary,
-        pressed && styles.pressed,
-      ]}
+      style={isPrimary ? styles.shadow : null}
     >
-      {loading ? <ActivityIndicator size="small" color={contentColor} /> : null}
-      {icon && !loading ? <Ionicons name={icon} size={ICON_SIZE} color={contentColor} /> : null}
-      <Text style={[styles.label, { color: contentColor }]}>{label}</Text>
-    </Pressable>
+      {isPrimary ? (
+        <GradientFill stops={gradients.navy} sheen style={styles.inner}>
+          {content}
+        </GradientFill>
+      ) : (
+        <View style={[styles.inner, styles.secondary]}>{content}</View>
+      )}
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
-  base: {
-    minHeight: MIN_TOUCH,
+  // The background lets Android draw the elevation; the gradient child covers it.
+  shadow: { ...shadows.raised, borderRadius: radius.md, backgroundColor: colors.primaryDark },
+  inner: {
+    minHeight: HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.xl,
     borderRadius: radius.md,
-    borderWidth: 1,
   },
-  primary: { backgroundColor: colors.primary, borderColor: colors.primary },
-  secondary: { backgroundColor: colors.surface, borderColor: colors.primary },
-  pressed: { opacity: 0.8 },
-  label: { ...typography.body, fontWeight: '600' },
+  secondary: { backgroundColor: colors.surface, borderWidth: OUTLINE, borderColor: colors.primary },
+  label: { ...typography.body, fontWeight: '700' },
 });

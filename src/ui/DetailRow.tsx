@@ -23,7 +23,12 @@ export function DetailRow({ label, value, hint }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: spacing.xs },
+  wrap: {
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: spacing.lg },
   label: { ...typography.body, color: colors.textMuted, flex: 1 },
   value: { ...typography.body, color: colors.text, fontWeight: '600', flex: 1.6, textAlign: 'right' },
