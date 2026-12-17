@@ -1,12 +1,15 @@
 import { useMemo } from 'react';
-import { FlatList, StyleSheet, Text } from 'react-native';
+import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { userMessage } from '@/api/client';
 import { useDeposits } from '@/api/queries';
+import type { Deposit } from '@/domain/types';
 import { mk } from '@/i18n/mk';
 import { sortBy } from '@/lib/sort';
+import { useCompareSelection } from '@/store/compareSelection';
 import { colors, spacing, typography } from '@/theme';
+import { CompareBar } from '@/ui/CompareBar';
 import { EmptyState } from '@/ui/EmptyState';
 import { ErrorState } from '@/ui/ErrorState';
 import { Loading } from '@/ui/Loading';
@@ -27,16 +30,22 @@ type Props = {
 export function DepositList({ state }: Props) {
   const { filters, setFilter, sort, setSort, reset } = state;
   const { data, isPending, isError, error, refetch, isRefetching, isPlaceholderData } = useDeposits(filters);
+  const compare = useCompareSelection();
 
   const deposits = useMemo(() => sortBy(data ?? [], sort.key, sort.order), [data, sort]);
 
   // The highest rate gets the badge (all of them if tied); a rate of 0 is not "best".
   const bestRate = useMemo(() => Math.max(0, ...deposits.map((d) => d.nominalRate)), [deposits]);
 
+  const toggleCompare = async (offer: Deposit) => {
+    if ((await compare.toggle(offer, 'deposit')) === 'full') Alert.alert(mk.compare.maxReached);
+  };
+
   const header = (
     <>
       <DepositFilterBar filters={filters} onFilterChange={setFilter} sort={sort} onSortChange={setSort} />
       {deposits.length > 0 && <Text style={styles.count}>{mk.card.offersCount(deposits.length)}</Text>}
+      {deposits.length > 0 && <Text style={styles.hint}>{mk.compare.listHint}</Text>}
     </>
   );
 
@@ -50,28 +59,35 @@ export function DepositList({ state }: Props) {
   }
 
   return (
-    <FlatList
-      data={deposits}
-      keyExtractor={(item) => item.id}
-      contentContainerStyle={styles.list}
-      style={isPlaceholderData ? styles.refreshing : undefined}
-      ListHeaderComponent={header}
-      ListEmptyComponent={empty}
-      refreshing={isRefetching && !isPlaceholderData}
-      onRefresh={refetch}
-      renderItem={({ item }) => (
-        <DepositCard
-          deposit={item}
-          isBest={bestRate > 0 && item.nominalRate === bestRate}
-          onPress={() => router.push({ pathname: '/deposit/[id]', params: { id: item.id } })}
-        />
-      )}
-    />
+    <View style={styles.container}>
+      <FlatList
+        data={deposits}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.list}
+        style={isPlaceholderData ? styles.refreshing : undefined}
+        ListHeaderComponent={header}
+        ListEmptyComponent={empty}
+        refreshing={isRefetching && !isPlaceholderData}
+        onRefresh={refetch}
+        renderItem={({ item }) => (
+          <DepositCard
+            deposit={item}
+            isBest={bestRate > 0 && item.nominalRate === bestRate}
+            selected={compare.isSelected(item.id)}
+            onLongPress={() => toggleCompare(item)}
+            onPress={() => router.push({ pathname: '/deposit/[id]', params: { id: item.id } })}
+          />
+        )}
+      />
+      <CompareBar count={compare.count} onPress={() => router.navigate('/compare')} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  container: { flex: 1 },
   list: { flexGrow: 1, padding: spacing.lg, gap: spacing.md },
   refreshing: { opacity: REFRESHING_OPACITY },
   count: { ...typography.caption, color: colors.textMuted },
+  hint: { ...typography.caption, color: colors.textMuted },
 });

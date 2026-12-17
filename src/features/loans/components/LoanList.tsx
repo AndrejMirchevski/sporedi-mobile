@@ -1,12 +1,15 @@
 import { useMemo } from 'react';
-import { FlatList, StyleSheet, Text } from 'react-native';
+import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { userMessage } from '@/api/client';
 import { useLoans } from '@/api/queries';
+import type { Loan } from '@/domain/types';
 import { mk } from '@/i18n/mk';
 import { sortBy } from '@/lib/sort';
+import { useCompareSelection } from '@/store/compareSelection';
 import { colors, spacing, typography } from '@/theme';
+import { CompareBar } from '@/ui/CompareBar';
 import { EmptyState } from '@/ui/EmptyState';
 import { ErrorState } from '@/ui/ErrorState';
 import { Loading } from '@/ui/Loading';
@@ -27,6 +30,7 @@ type Props = {
 export function LoanList({ state }: Props) {
   const { filters, setFilter, secured, setSecured, sort, setSort, reset } = state;
   const { data, isPending, isError, error, refetch, isRefetching, isPlaceholderData } = useLoans(filters);
+  const compare = useCompareSelection();
 
   // "Обезбеден" is not an API filter, so it is applied here, before sorting and picking the best offer.
   const loans = useMemo(() => {
@@ -40,6 +44,10 @@ export function LoanList({ state }: Props) {
     return known.length > 0 ? Math.min(...known) : null;
   }, [loans]);
 
+  const toggleCompare = async (offer: Loan) => {
+    if ((await compare.toggle(offer, 'loan')) === 'full') Alert.alert(mk.compare.maxReached);
+  };
+
   const header = (
     <>
       <LoanFilterBar
@@ -51,6 +59,7 @@ export function LoanList({ state }: Props) {
         onSortChange={setSort}
       />
       {loans.length > 0 && <Text style={styles.count}>{mk.card.offersCount(loans.length)}</Text>}
+      {loans.length > 0 && <Text style={styles.hint}>{mk.compare.listHint}</Text>}
     </>
   );
 
@@ -64,28 +73,35 @@ export function LoanList({ state }: Props) {
   }
 
   return (
-    <FlatList
-      data={loans}
-      keyExtractor={(item) => item.id}
-      contentContainerStyle={styles.list}
-      style={isPlaceholderData ? styles.refreshing : undefined}
-      ListHeaderComponent={header}
-      ListEmptyComponent={empty}
-      refreshing={isRefetching && !isPlaceholderData}
-      onRefresh={refetch}
-      renderItem={({ item }) => (
-        <LoanCard
-          loan={item}
-          isBest={bestCost !== null && item.totalCostRate === bestCost}
-          onPress={() => router.push({ pathname: '/loan/[id]', params: { id: item.id } })}
-        />
-      )}
-    />
+    <View style={styles.container}>
+      <FlatList
+        data={loans}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.list}
+        style={isPlaceholderData ? styles.refreshing : undefined}
+        ListHeaderComponent={header}
+        ListEmptyComponent={empty}
+        refreshing={isRefetching && !isPlaceholderData}
+        onRefresh={refetch}
+        renderItem={({ item }) => (
+          <LoanCard
+            loan={item}
+            isBest={bestCost !== null && item.totalCostRate === bestCost}
+            selected={compare.isSelected(item.id)}
+            onLongPress={() => toggleCompare(item)}
+            onPress={() => router.push({ pathname: '/loan/[id]', params: { id: item.id } })}
+          />
+        )}
+      />
+      <CompareBar count={compare.count} onPress={() => router.navigate('/compare')} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  container: { flex: 1 },
   list: { flexGrow: 1, padding: spacing.lg, gap: spacing.md },
   refreshing: { opacity: REFRESHING_OPACITY },
   count: { ...typography.caption, color: colors.textMuted },
+  hint: { ...typography.caption, color: colors.textMuted },
 });
