@@ -27,10 +27,10 @@ export function formatMoney(amount: number | null, currency: string, decimals = 
   return `${formatNumber(amount, decimals)} ${currencyLabel(currency)}`;
 }
 
-/** `formatMultiple(1.3733)` → "1,37x". `null` gives "—". */
+/** `formatMultiple(1.3733)` → "1,37×". `null` gives "—". */
 export function formatMultiple(value: number | null): string {
   if (value === null || !Number.isFinite(value)) return getStrings().format.empty;
-  return `${formatNumber(value, 2)}x`;
+  return `${formatNumber(value, 2)}×`;
 }
 
 /** The currency as written after an amount: "ден." for MKD ("MKD" in EN/SQ), "€" for EUR, any other code as given. */

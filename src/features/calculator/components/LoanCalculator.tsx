@@ -7,6 +7,7 @@ import { formatMoney } from '@/lib/format';
 
 import { CalculatorShell } from './CalculatorShell';
 import { NumberField, parseDigits } from '@/ui/NumberField';
+import { LoanRealCost } from './LoanRealCost';
 import { ResultRow } from './ResultRow';
 
 const DEFAULT_AMOUNT_MKD = 300000;
@@ -41,6 +42,7 @@ export function LoanCalculator({ loan }: Props) {
       <ResultRow label={t.calculator.monthlyPayment} value={formatMoney(monthly, loan.currency)} strong />
       <ResultRow label={t.calculator.totalPaid} value={formatMoney(totalPaid, loan.currency)} />
       <ResultRow label={t.calculator.totalInterest} value={formatMoney(totalInterest, loan.currency)} />
+      <LoanRealCost loan={loan} amount={amount} months={months} />
     </CalculatorShell>
   );
 }

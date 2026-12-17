@@ -153,6 +153,14 @@ export const en: Strings = {
     },
   },
   calculator: {
+    realCost: {
+      summary: (borrowed: string, repaid: string, multiple: string): string =>
+        `You borrow ${borrowed}, you pay back ${repaid} in total (${multiple})`,
+      interest: (interest: string): string => `of which interest: ${interest}`,
+      note: 'Calculated with the nominal rate. The total cost rate (СВТ) also includes fees, so the real cost is slightly higher.',
+      principal: 'Principal',
+      interestLabel: 'Interest',
+    },
     estimate: 'Estimate',
     note: 'The bank’s actual calculation may differ.',
     amount: 'Amount',

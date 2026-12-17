@@ -70,7 +70,7 @@ describe('formatMoney with whole amounts', () => {
 
 describe('formatMultiple', () => {
   it('writes the multiple with a decimal comma and an x', () => {
-    expect(formatMultiple(1.37333)).toBe('1,37x');
+    expect(formatMultiple(1.37333)).toBe('1,37×');
     expect(formatMultiple(null)).toBe('—');
   });
 });

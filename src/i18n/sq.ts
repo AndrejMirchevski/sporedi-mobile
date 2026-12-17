@@ -156,6 +156,14 @@ export const sq: Strings = {
     },
   },
   calculator: {
+    realCost: {
+      summary: (borrowed: string, repaid: string, multiple: string): string =>
+        `Merrni hua ${borrowed}, në total ktheni ${repaid} (${multiple})`,
+      interest: (interest: string): string => `nga kjo interesi: ${interest}`,
+      note: 'Llogaritur me normën nominale. NKV përfshin edhe shpenzimet, kështu që kostoja reale është pak më e lartë.',
+      principal: 'Principali',
+      interestLabel: 'Interesi',
+    },
     estimate: 'Vlerësim',
     note: 'Llogaritja e vërtetë e bankës mund të ndryshojë.',
     amount: 'Shuma',

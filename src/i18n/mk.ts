@@ -163,6 +163,14 @@ export const mk = {
     },
   },
   calculator: {
+    realCost: {
+      summary: (borrowed: string, repaid: string, multiple: string): string =>
+        `Позајмувате ${borrowed}, вкупно враќате ${repaid} (${multiple})`,
+      interest: (interest: string): string => `од тоа камата: ${interest}`,
+      note: 'Пресметано со номиналната стапка. СВТ ги вклучува и трошоците, па вистинската цена е малку повисока.',
+      principal: 'Главница',
+      interestLabel: 'Камата',
+    },
     estimate: 'Проценка',
     note: 'Вистинската пресметка на банката може да се разликува.',
     amount: 'Износ',
