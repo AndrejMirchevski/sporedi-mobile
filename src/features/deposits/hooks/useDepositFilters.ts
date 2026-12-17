@@ -1,10 +1,11 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useCurrencies } from '@/api/queries';
 import type { DepositFilters, DepositSort, DepositSortKey, SortOrder } from '@/domain/types';
 import type { DepositAdvancedFilters } from '@/lib/advancedFilters';
 import { DEFAULT_DEPOSIT_SORT } from '@/lib/sort';
 import { useAdvancedFilters } from '@/store/advancedFilters';
+import { loadPrefs, savePrefs } from '@/store/preferences';
 
 /** Like the NBRM website: MKD, 12 months, all rate types. */
 const DEFAULT_CURRENCY_CODE = 'MKD';
@@ -38,6 +39,31 @@ export function useDepositFilters(): DepositFilterState {
   const [overrides, setOverrides] = useState<DepositFilters>({});
   const { deposit: advanced, setDeposit: setAdvanced } = useAdvancedFilters();
   const [sort, setSortState] = useState<DepositSort>(DEFAULT_DEPOSIT_SORT);
+
+  const [loaded, setLoaded] = useState(false);
+
+  // The last choices are loaded once; until then the list is not shown, so the defaults never flash.
+  useEffect(() => {
+    let cancelled = false;
+    void loadPrefs().then(({ lastDepositFilters: saved }) => {
+      if (cancelled) return;
+      if (saved) {
+        setOverrides(saved.filters);
+        setSortState(saved.sort);
+        setAdvanced(saved.advanced);
+      }
+      setLoaded(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [setAdvanced]);
+
+  // Every change is saved (only after the load, so the defaults do not overwrite what was saved).
+  useEffect(() => {
+    if (!loaded) return;
+    void savePrefs({ lastDepositFilters: { filters: overrides, sort, advanced } });
+  }, [loaded, overrides, sort, advanced]);
 
   const defaultCurrencyId = currencies.data?.find((c) => c.code === DEFAULT_CURRENCY_CODE)?.id;
 
@@ -73,5 +99,5 @@ export function useDepositFilters(): DepositFilterState {
     setSortState(DEFAULT_DEPOSIT_SORT);
   }, [setAdvanced]);
 
-  return { filters, setFilter, advanced, sort, setSort, reset, ready: !currencies.isPending };
+  return { filters, setFilter, advanced, sort, setSort, reset, ready: loaded && !currencies.isPending };
 }
