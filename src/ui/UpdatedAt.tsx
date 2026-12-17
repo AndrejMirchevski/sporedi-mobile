@@ -1,6 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { formatDate } from '@/lib/format';
 import { colors, typography } from '@/theme';
 
@@ -11,9 +11,10 @@ type Props = {
 
 /** Small grey "Ажурирано на 14.12.2026". */
 export function UpdatedAt({ iso }: Props) {
+  const t = useStrings();
   return (
     <Text style={styles.text}>
-      {mk.ui.updatedAt} {formatDate(iso)}
+      {t.ui.updatedAt} {formatDate(iso)}
     </Text>
   );
 }

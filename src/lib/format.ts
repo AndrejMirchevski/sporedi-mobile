@@ -1,4 +1,9 @@
-import { mk } from '@/i18n/mk';
+import { getStrings } from '@/i18n';
+
+/*
+ * Words ("ден.", "месеци", "По видување", "—") come from the current UI language (`getStrings()`), read on
+ * every call, so text formatted during a render follows a language switch. Number format stays the same.
+ */
 
 /** Inserts "." between groups of three digits: "60000" → "60.000". */
 function groupThousands(digits: string): string {
@@ -18,25 +23,26 @@ function formatNumber(value: number, decimals: number): string {
  * `null` gives "—".
  */
 export function formatMoney(amount: number | null, currency: string): string {
-  if (amount === null || !Number.isFinite(amount)) return mk.format.empty;
+  if (amount === null || !Number.isFinite(amount)) return getStrings().format.empty;
   return `${formatNumber(amount, 2)} ${currencyLabel(currency)}`;
 }
 
-/** The currency as written after an amount: "ден." for MKD, "€" for EUR, any other code as given. */
+/** The currency as written after an amount: "ден." for MKD ("MKD" in EN/SQ), "€" for EUR, any other code as given. */
 export function currencyLabel(currency: string): string {
-  return currency === 'MKD' ? mk.format.denar : currency === 'EUR' ? '€' : currency;
+  return currency === 'MKD' ? getStrings().format.denar : currency === 'EUR' ? '€' : currency;
 }
 
 /** `formatPercent(3.1)` → "3,10%". */
 export function formatPercent(value: number): string {
-  if (!Number.isFinite(value)) return mk.format.empty;
+  if (!Number.isFinite(value)) return getStrings().format.empty;
   return `${formatNumber(value, 2)}%`;
 }
 
 /** `formatTerm(12)` → "12 месеци", `1` → "1 месец", `null` or `0` → "По видување". */
 export function formatTerm(months: number | null): string {
-  if (!months) return mk.format.sight;
-  return `${months} ${months === 1 ? mk.format.month : mk.format.months}`;
+  const words = getStrings().format;
+  if (!months) return words.sight;
+  return `${months} ${months === 1 ? words.month : words.months}`;
 }
 
 /**
@@ -45,5 +51,5 @@ export function formatTerm(months: number | null): string {
  */
 export function formatDate(iso: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-  return match ? `${match[3]}.${match[2]}.${match[1]}` : mk.format.empty;
+  return match ? `${match[3]}.${match[2]}.${match[1]}` : getStrings().format.empty;
 }

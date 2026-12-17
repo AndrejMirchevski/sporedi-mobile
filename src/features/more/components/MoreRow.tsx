@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/ui/Card';
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { colors, radius, spacing, typography } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -21,9 +21,10 @@ const DISABLED_OPACITY = 0.55;
 
 /** One row of the More list: icon, title and a chevron. */
 export function MoreRow({ icon, title, onPress }: Props) {
+  const t = useStrings();
   const available = onPress !== undefined;
   return (
-    <Card onPress={onPress} accessibilityLabel={available ? title : `${title}, ${mk.more.placeholderSoon}`}>
+    <Card onPress={onPress} accessibilityLabel={available ? title : `${title}, ${t.more.placeholderSoon}`}>
       <View style={[styles.row, !available && styles.disabled]}>
         <View style={styles.iconBox}>
           <Ionicons name={icon} size={ICON_SIZE} color={colors.primary} />
@@ -32,7 +33,7 @@ export function MoreRow({ icon, title, onPress }: Props) {
         {available ? (
           <Ionicons name="chevron-forward" size={CHEVRON_SIZE} color={colors.textMuted} />
         ) : (
-          <Text style={styles.soon}>{mk.more.placeholderSoon}</Text>
+          <Text style={styles.soon}>{t.more.placeholderSoon}</Text>
         )}
       </View>
     </Card>

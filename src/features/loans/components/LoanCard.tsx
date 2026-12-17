@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Loan } from '@/domain/types';
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { formatMoney, formatPercent } from '@/lib/format';
 import { colors, spacing, typography } from '@/theme';
 import { BankAvatar } from '@/ui/BankAvatar';
@@ -23,10 +23,11 @@ type Props = {
 
 /** One loan offer on the list: bank, nominal rate with СВТ under it, key facts as chips, maximum amount and data date. */
 export function LoanCard({ loan, isBest = false, selected = false, onPress, onLongPress, index }: Props) {
+  const t = useStrings();
   const rate = formatPercent(loan.nominalRate);
   // A missing or zero СВТ means the bank did not publish it: never show "0,00%".
   const totalCost = loan.totalCostRate > 0 ? formatPercent(loan.totalCostRate) : '—';
-  const totalCostText = `${mk.card.totalCost} ${totalCost}`;
+  const totalCostText = `${t.card.totalCost} ${totalCost}`;
 
   return (
     <Card
@@ -51,16 +52,16 @@ export function LoanCard({ loan, isBest = false, selected = false, onPress, onLo
         <Chip label={loan.loanType} />
         <Chip label={loan.currency} />
         <Chip label={loan.rateType} />
-        {loan.fxClause && <Chip label={mk.card.fxClause} />}
-        <Chip label={loan.secured ? mk.card.secured : mk.card.unsecured} />
-        {isBest && <Chip label={mk.card.bestOffer} tone="success" icon="ribbon" />}
+        {loan.fxClause && <Chip label={t.card.fxClause} />}
+        <Chip label={loan.secured ? t.card.secured : t.card.unsecured} />
+        {isBest && <Chip label={t.card.bestOffer} tone="success" icon="ribbon" />}
       </View>
 
       <View style={styles.divider} />
 
       <View style={styles.footer}>
         <Text style={styles.amount}>
-          {mk.card.maxAmount}: {formatMoney(loan.maxAmount, loan.currency)}
+          {t.card.maxAmount}: {formatMoney(loan.maxAmount, loan.currency)}
         </Text>
         <UpdatedAt iso={loan.updatedAt} />
       </View>

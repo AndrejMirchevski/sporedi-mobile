@@ -2,7 +2,11 @@
 const FX_CLAUSE_EXPLANATION =
   'Ако денарот ја загуби вредноста во однос на странската валута, ратата станува поголема.';
 
-/** All UI strings (Macedonian). Components never hard-code text. */
+/**
+ * All UI strings in Macedonian, the default language. Components never hard-code text: they read the
+ * strings of the chosen language with `useStrings()` (code outside components uses `getStrings()`).
+ * `en.ts` and `sq.ts` are typed `Strings`, so tsc fails when a key is missing there.
+ */
 export const mk = {
   tabs: {
     home: 'Почетна',
@@ -207,15 +211,20 @@ export const mk = {
     tutorialStart: 'Започни',
     /** Button when the tutorial is opened from the More tab. */
     tutorialDone: 'Готово',
-    tutorialSteps: [
-      { icon: 'options', title: 'Филтрирајте', text: 'Изберете валута, рок и вид на стапка за да ги видите само понудите што ви требаат.' },
-      { icon: 'swap-vertical', title: 'Подредете', text: 'Подредете ги понудите по стапка, банка, износ или рок.' },
-      { icon: 'document-text', title: 'Отворете понуда', text: 'Допрете понуда за да ги видите сите податоци и врската до банката.' },
-      { icon: 'calculator', title: 'Пресметајте', text: 'Во понудата внесете износ и рок за проценка на заработката или ратата.' },
-      { icon: 'git-compare', title: 'Споредете', text: 'Задржете притисок на понуда за да ја изберете, па споредете до три понуди една до друга.' },
-    ],
+    /** The steps in order; the icons are in TutorialScreen. */
+    tutorialSteps: {
+      filter: { title: 'Филтрирајте', text: 'Изберете валута, рок и вид на стапка за да ги видите само понудите што ви требаат.' },
+      sort: { title: 'Подредете', text: 'Подредете ги понудите по стапка, банка, износ или рок.' },
+      open: { title: 'Отворете понуда', text: 'Допрете понуда за да ги видите сите податоци и врската до банката.' },
+      calculate: { title: 'Пресметајте', text: 'Во понудата внесете износ и рок за проценка на заработката или ратата.' },
+      compare: { title: 'Споредете', text: 'Задржете притисок на понуда за да ја изберете, па споредете до три понуди една до друга.' },
+    },
     placeholderSoon: 'Наскоро',
-    languageRow: 'Јазик',
+    /** Same text in every language, so someone who switched by mistake can still find it. */
+    languageRow: 'Јазик / Language / Gjuha',
+    languageTitle: 'Јазик',
+    languageNote:
+      'Податоците од банките (имиња на банки, видови кредити, видови стапки и другите информации) остануваат на македонски, како што ги објавува Народната банка.',
     exchangeRow: 'Курсна листа',
     helpRow: 'Помош',
   },
@@ -260,4 +269,7 @@ export const mk = {
     months: 'месеци',
     sight: 'По видување',
   },
-} as const;
+};
+
+/** The shape every language file must have. */
+export type Strings = typeof mk;

@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { Alert } from 'react-native';
 
 import type { Deposit, Loan } from '@/domain/types';
-import { mk } from '@/i18n/mk';
+import { getStrings } from '@/i18n';
 
 export const MAX_COMPARE_ITEMS = 3;
 
@@ -56,13 +56,14 @@ type CompareContextValue = {
 const CompareContext = createContext<CompareContextValue | null>(null);
 
 function confirmNewComparison(): Promise<boolean> {
+  const t = getStrings().compare;
   return new Promise((resolve) => {
     Alert.alert(
-      mk.compare.newTitle,
-      mk.compare.newMessage,
+      t.newTitle,
+      t.newMessage,
       [
-        { text: mk.compare.cancel, style: 'cancel', onPress: () => resolve(false) },
-        { text: mk.compare.newConfirm, onPress: () => resolve(true) },
+        { text: t.cancel, style: 'cancel', onPress: () => resolve(false) },
+        { text: t.newConfirm, onPress: () => resolve(true) },
       ],
       { cancelable: true, onDismiss: () => resolve(false) },
     );

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useLoanTerms } from '@/api/queries';
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { orderTermRange, type LoanAdvancedFilters } from '@/lib/advancedFilters';
 import { currencyLabel, formatTerm } from '@/lib/format';
 import { useAdvancedFilters } from '@/store/advancedFilters';
@@ -39,6 +39,7 @@ function toFilters(draft: Draft): LoanAdvancedFilters {
 
 /** "Повеќе филтри" page for loans: term range, the amount the user needs and a ceiling for the СВТ. */
 export function LoanAdvancedScreen() {
+  const t = useStrings();
   const { loan: advanced, setLoan } = useAdvancedFilters();
   const { currency = 'MKD' } = useLocalSearchParams<{ currency?: string }>();
   const termOptions = (useLoanTerms().data ?? []).map((months) => ({ id: months, label: formatTerm(months) }));
@@ -54,15 +55,15 @@ export function LoanAdvancedScreen() {
 
   return (
     <FormScreen
-      title={mk.filters.moreFilters}
+      title={t.filters.moreFilters}
       onBack={router.back}
       footer={
         <View style={styles.actions}>
           <View style={styles.action}>
-            <Button label={mk.filters.advanced.reset} variant="secondary" onPress={() => finish({})} />
+            <Button label={t.filters.advanced.reset} variant="secondary" onPress={() => finish({})} />
           </View>
           <View style={styles.action}>
-            <Button label={mk.filters.advanced.apply} onPress={() => finish(toFilters(draft))} />
+            <Button label={t.filters.advanced.apply} onPress={() => finish(toFilters(draft))} />
           </View>
         </View>
       }
@@ -70,42 +71,42 @@ export function LoanAdvancedScreen() {
       <View style={styles.group}>
         <View style={styles.row}>
           <Select
-            label={mk.filters.advanced.termFrom}
+            label={t.filters.advanced.termFrom}
             value={draft.termMin}
             options={termOptions}
             onChange={(value) => change('termMin', value)}
             allowAll
           />
           <Select
-            label={mk.filters.advanced.termTo}
+            label={t.filters.advanced.termTo}
             value={draft.termMax}
             options={termOptions}
             onChange={(value) => change('termMax', value)}
             allowAll
           />
         </View>
-        <Text style={styles.hint}>{mk.filters.advanced.termHint}</Text>
+        <Text style={styles.hint}>{t.filters.advanced.termHint}</Text>
       </View>
       <View style={styles.group}>
         <NumberField
-          label={mk.filters.advanced.amountNeeded}
+          label={t.filters.advanced.amountNeeded}
           value={draft.amount}
           onChange={(text) => change('amount', text)}
-          placeholder={mk.filters.advanced.amountPlaceholder}
+          placeholder={t.filters.advanced.amountPlaceholder}
           suffix={currencyLabel(currency)}
         />
-        <Text style={styles.hint}>{mk.filters.advanced.amountNeededHint}</Text>
+        <Text style={styles.hint}>{t.filters.advanced.amountNeededHint}</Text>
       </View>
       <View style={styles.group}>
         <NumberField
-          label={mk.filters.advanced.maxTotalCost}
+          label={t.filters.advanced.maxTotalCost}
           value={draft.totalCost}
           onChange={(text) => change('totalCost', text)}
-          placeholder={mk.filters.advanced.ratePlaceholder}
+          placeholder={t.filters.advanced.ratePlaceholder}
           suffix="%"
           decimal
         />
-        <Text style={styles.hint}>{mk.filters.advanced.maxTotalCostHint}</Text>
+        <Text style={styles.hint}>{t.filters.advanced.maxTotalCostHint}</Text>
       </View>
     </FormScreen>
   );

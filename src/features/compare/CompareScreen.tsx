@@ -1,6 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { useCompareSelection } from '@/store/compareSelection';
 import { colors, spacing, typography } from '@/theme';
 import { Button } from '@/ui/Button';
@@ -13,12 +13,13 @@ import { depositRows, isDeposit, isLoan, loanRows } from './components/compareRo
 
 /** Side-by-side table of the 1–3 offers picked in the lists, with one calculator for all of them. */
 export function CompareScreen() {
+  const t = useStrings();
   const compare = useCompareSelection();
 
   if (compare.count === 0) {
     return (
-      <Screen title={mk.compare.title}>
-        <EmptyState message={mk.compare.emptyHint} />
+      <Screen title={t.compare.title}>
+        <EmptyState message={t.compare.emptyHint} />
       </Screen>
     );
   }
@@ -31,17 +32,17 @@ export function CompareScreen() {
   const calculatorKey = `${compare.kind}-${compare.items[0].currency}`;
 
   return (
-    <Screen title={mk.compare.title} scroll>
+    <Screen title={t.compare.title} scroll>
       <CompareTable columns={compare.items} rows={rows} onRemove={compare.remove} />
-      {compare.count === 1 ? <Text style={styles.hint}>{mk.compare.addOne}</Text> : null}
-      {compare.count > 1 && !sameCurrency ? <Text style={styles.hint}>{mk.compare.mixedCurrencies}</Text> : null}
+      {compare.count === 1 ? <Text style={styles.hint}>{t.compare.addOne}</Text> : null}
+      {compare.count > 1 && !sameCurrency ? <Text style={styles.hint}>{t.compare.mixedCurrencies}</Text> : null}
       {compare.count > 1 && sameCurrency && compare.kind === 'loan' ? (
         <CompareCalculator key={calculatorKey} kind="loan" offers={loans} />
       ) : null}
       {compare.count > 1 && sameCurrency && compare.kind === 'deposit' ? (
         <CompareCalculator key={calculatorKey} kind="deposit" offers={deposits} />
       ) : null}
-      <Button label={mk.compare.clearAll} variant="secondary" icon="trash-outline" onPress={compare.clear} />
+      <Button label={t.compare.clearAll} variant="secondary" icon="trash-outline" onPress={compare.clear} />
     </Screen>
   );
 }

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { colors, gradients, radius, shadows, spacing, typography } from '@/theme';
 
 import { linearGradient } from './gradient';
@@ -19,15 +19,16 @@ const BADGE_SIZE = 22;
 
 /** Full-width "Повеќе филтри" field that opens the advanced filters sheet. */
 export function MoreFiltersButton({ count, onPress }: Props) {
+  const t = useStrings();
   return (
     <PressableScale
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={count > 0 ? mk.filters.advanced.buttonActive(count) : mk.filters.moreFilters}
+      accessibilityLabel={count > 0 ? t.filters.advanced.buttonActive(count) : t.filters.moreFilters}
       style={styles.field}
     >
       <Ionicons name="options-outline" size={ICON_SIZE} color={colors.primary} />
-      <Text style={styles.label}>{mk.filters.moreFilters}</Text>
+      <Text style={styles.label}>{t.filters.moreFilters}</Text>
       {count > 0 ? (
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{count}</Text>

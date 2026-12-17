@@ -10,10 +10,12 @@ import type {
   Sort,
   SortOrder,
 } from '@/domain/types';
+import { DEFAULT_LANGUAGE, isLanguage, type Language } from '@/i18n';
 import type { DepositAdvancedFilters, LoanAdvancedFilters } from '@/lib/advancedFilters';
 
 /**
- * Preferences kept on the phone (AsyncStorage): the last filters of both lists and the favourite banks.
+ * Preferences kept on the phone (AsyncStorage): the last filters of both lists, the favourite banks,
+ * whether the tutorial was seen, and the UI language.
  * Reading and writing never throw: on any error the app simply starts with the defaults.
  */
 
@@ -35,6 +37,8 @@ export type Prefs = {
   lastLoanFilters: LoanListPrefs | undefined;
   /** The "how to use the app" tutorial has been shown (or skipped), so it does not open again. */
   tutorialSeen: boolean;
+  /** UI language from the language screen (T35). */
+  language: Language;
 };
 
 const DEFAULT_PREFS: Prefs = {
@@ -42,6 +46,7 @@ const DEFAULT_PREFS: Prefs = {
   lastDepositFilters: undefined,
   lastLoanFilters: undefined,
   tutorialSeen: false,
+  language: DEFAULT_LANGUAGE,
 };
 
 const DEPOSIT_FILTER_KEYS = ['currencyId', 'termMonths', 'rateTypeId'] as const;
@@ -116,6 +121,7 @@ export function parsePrefs(json: string | null): Prefs {
       lastDepositFilters: parseDepositPrefs(raw.lastDepositFilters),
       lastLoanFilters: parseLoanPrefs(raw.lastLoanFilters),
       tutorialSeen: raw.tutorialSeen === true,
+      language: isLanguage(raw.language) ? raw.language : DEFAULT_LANGUAGE,
     };
   } catch {
     return DEFAULT_PREFS;

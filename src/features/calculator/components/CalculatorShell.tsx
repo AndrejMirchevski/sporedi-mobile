@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { colors, spacing, typography } from '@/theme';
 import { Card } from '@/ui/Card';
 import { Chip } from '@/ui/Chip';
@@ -12,14 +12,15 @@ type Props = {
 
 /** Card frame shared by both calculators: title, "Проценка" label, content, and the disclaimer line. */
 export function CalculatorShell({ title, children }: Props) {
+  const t = useStrings();
   return (
     <Card>
       <View style={styles.header}>
         <Text style={styles.title}>{title}</Text>
-        <Chip label={mk.calculator.estimate} tone="accent" />
+        <Chip label={t.calculator.estimate} tone="accent" />
       </View>
       {children}
-      <Text style={styles.note}>{mk.calculator.note}</Text>
+      <Text style={styles.note}>{t.calculator.note}</Text>
     </Card>
   );
 }

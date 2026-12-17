@@ -37,21 +37,30 @@ describe('parsePrefs', () => {
         lastDepositFilters: undefined,
         lastLoanFilters: undefined,
         tutorialSeen: false,
+        language: 'mk',
       });
     }
   });
 
   it('keeps "Сите" as an explicit undefined after a round trip', () => {
-    const parsed = parsePrefs(serializePrefs({ favouriteBankIds: [4], lastDepositFilters: deposits, lastLoanFilters: loans, tutorialSeen: true }));
+    const parsed = parsePrefs(
+      serializePrefs({ favouriteBankIds: [4], lastDepositFilters: deposits, lastLoanFilters: loans, tutorialSeen: true, language: 'sq' }),
+    );
     expect(parsed.lastDepositFilters?.filters).toHaveProperty('termMonths', undefined);
     expect(parsed.lastDepositFilters).toEqual(deposits);
     expect(parsed.lastLoanFilters).toEqual(loans);
     expect(parsed.favouriteBankIds).toEqual([4]);
     expect(parsed.tutorialSeen).toBe(true);
+    expect(parsed.language).toBe('sq');
   });
 
   it('treats a missing or non-boolean tutorial flag as not seen', () => {
     expect(parsePrefs(JSON.stringify({ tutorialSeen: 'yes' })).tutorialSeen).toBe(false);
+  });
+
+  it('falls back to Macedonian for a missing or unknown language', () => {
+    expect(parsePrefs(JSON.stringify({})).language).toBe('mk');
+    expect(parsePrefs(JSON.stringify({ language: 'de' })).language).toBe('mk');
   });
 
   it('ignores invalid values and falls back to the default sort', () => {
@@ -82,6 +91,13 @@ describe('savePrefs / loadPrefs', () => {
     const loaded = await loadPrefs();
     expect(loaded.tutorialSeen).toBe(true);
     expect(loaded.lastDepositFilters).toEqual(deposits);
+  });
+
+  it('remembers the language without touching the filters', async () => {
+    await savePrefs({ language: 'en' });
+    const loaded = await loadPrefs();
+    expect(loaded.language).toBe('en');
+    expect(loaded.lastLoanFilters).toEqual(loans);
   });
 
   it('falls back to the defaults when storage fails', async () => {

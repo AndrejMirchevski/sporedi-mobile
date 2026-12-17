@@ -1,4 +1,4 @@
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 
 import { StateMessage } from './StateMessage';
 
@@ -10,5 +10,6 @@ type Props = {
 
 /** Error screen with an "Обиди се повторно" button. */
 export function ErrorState({ message, onRetry }: Props) {
-  return <StateMessage icon="cloud-offline-outline" message={message} action={{ label: mk.ui.retry, onPress: onRetry }} />;
+  const t = useStrings();
+  return <StateMessage icon="cloud-offline-outline" message={message} action={{ label: t.ui.retry, onPress: onRetry }} />;
 }

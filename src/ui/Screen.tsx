@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { mk } from '@/i18n/mk';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { colors, gradients, shadows, spacing, typography } from '@/theme';
 
 import { GradientFill } from './GradientFill';
@@ -41,6 +41,7 @@ const TITLE_LINES = 2;
  * Tab screens show the full logo with a large title; detail screens show back button, coin and title.
  */
 export function Screen({ title, scroll = false, onBack, footer, children }: Props) {
+  const t = useStrings();
   const insets = useSafeAreaInsets();
 
   return (
@@ -51,7 +52,7 @@ export function Screen({ title, scroll = false, onBack, footer, children }: Prop
             <PressableScale
               onPress={onBack}
               accessibilityRole="button"
-              accessibilityLabel={mk.states.back}
+              accessibilityLabel={t.states.back}
               hitSlop={spacing.xs}
               style={styles.back}
             >
@@ -62,7 +63,7 @@ export function Screen({ title, scroll = false, onBack, footer, children }: Prop
               style={styles.coin}
               contentFit="contain"
               accessible
-              accessibilityLabel={mk.ui.logo}
+              accessibilityLabel={t.ui.logo}
             />
             {title ? (
               <Text style={styles.compactTitle} accessibilityRole="header" numberOfLines={TITLE_LINES}>
@@ -72,7 +73,7 @@ export function Screen({ title, scroll = false, onBack, footer, children }: Prop
           </View>
         ) : (
           <View style={styles.large}>
-            <Image source={LOGO} style={styles.logo} contentFit="contain" accessible accessibilityLabel={mk.ui.logo} />
+            <Image source={LOGO} style={styles.logo} contentFit="contain" accessible accessibilityLabel={t.ui.logo} />
             {title ? (
               <Text style={styles.largeTitle} accessibilityRole="header" numberOfLines={TITLE_LINES}>
                 {title}

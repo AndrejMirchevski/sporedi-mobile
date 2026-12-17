@@ -2,15 +2,28 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { mk } from '@/i18n/mk';
+import type { Strings } from '@/i18n';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { savePrefs } from '@/store/preferences';
 import { colors, radius, spacing, typography } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Screen } from '@/ui/Screen';
 
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+type StepKey = keyof Strings['more']['tutorialSteps'];
+
 const ICON_SIZE = 24;
 const BADGE_SIZE = 44;
+
+/** The steps in order, each with its icon; the texts come from the strings. */
+const STEPS: readonly { key: StepKey; icon: IconName }[] = [
+  { key: 'filter', icon: 'options' },
+  { key: 'sort', icon: 'swap-vertical' },
+  { key: 'open', icon: 'document-text' },
+  { key: 'calculate', icon: 'calculator' },
+  { key: 'compare', icon: 'git-compare' },
+];
 
 /** Closes the tutorial and remembers that it was seen, so it does not open again on launch. */
 function close() {
@@ -24,24 +37,25 @@ function close() {
  * and any time from the More tab and Home (button "Готово").
  */
 export function TutorialScreen() {
+  const t = useStrings();
   const { first } = useLocalSearchParams<{ first?: string }>();
 
   return (
     <Screen
-      title={mk.more.tutorialTitle}
+      title={t.more.tutorialTitle}
       scroll
-      footer={<Button label={first === '1' ? mk.more.tutorialStart : mk.more.tutorialDone} onPress={close} />}
+      footer={<Button label={first === '1' ? t.more.tutorialStart : t.more.tutorialDone} onPress={close} />}
     >
       <View style={styles.list}>
-        {mk.more.tutorialSteps.map((step, index) => (
-          <Card key={step.title}>
+        {STEPS.map(({ key, icon }, index) => (
+          <Card key={key}>
             <View style={styles.step}>
               <View style={styles.badge}>
-                <Ionicons name={step.icon} size={ICON_SIZE} color={colors.onPrimary} />
+                <Ionicons name={icon} size={ICON_SIZE} color={colors.onPrimary} />
               </View>
               <View style={styles.texts}>
-                <Text style={styles.title}>{`${index + 1}. ${step.title}`}</Text>
-                <Text style={styles.text}>{step.text}</Text>
+                <Text style={styles.title}>{`${index + 1}. ${t.more.tutorialSteps[key].title}`}</Text>
+                <Text style={styles.text}>{t.more.tutorialSteps[key].text}</Text>
               </View>
             </View>
           </Card>
