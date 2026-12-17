@@ -6,6 +6,7 @@ import { userMessage } from '@/api/client';
 import { useLoans } from '@/api/queries';
 import type { Loan } from '@/domain/types';
 import { mk } from '@/i18n/mk';
+import { applyLoanAdvancedFilters } from '@/lib/advancedFilters';
 import { sortBy } from '@/lib/sort';
 import { useCompareSelection } from '@/store/compareSelection';
 import { colors, spacing, typography } from '@/theme';
@@ -28,15 +29,16 @@ type Props = {
 
 /** Filter bar plus the sorted loan offers, with loading, error and empty states. */
 export function LoanList({ state }: Props) {
-  const { filters, setFilter, secured, setSecured, sort, setSort, reset } = state;
+  const { filters, setFilter, secured, setSecured, advanced, sort, setSort, reset } = state;
   const { data, isPending, isError, error, refetch, isRefetching, isPlaceholderData } = useLoans(filters);
   const compare = useCompareSelection();
 
-  // "Обезбеден" is not an API filter, so it is applied here, before sorting and picking the best offer.
+  // "Обезбеден" and "Повеќе филтри" are not API filters, so they are applied here, before sorting
+  // and picking the best offer.
   const loans = useMemo(() => {
     const matching = secured === undefined ? (data ?? []) : (data ?? []).filter((loan) => loan.secured === secured);
-    return sortBy(matching, sort.key, sort.order);
-  }, [data, secured, sort]);
+    return sortBy(applyLoanAdvancedFilters(matching, advanced), sort.key, sort.order);
+  }, [data, secured, advanced, sort]);
 
   // The lowest СВТ gets the badge (all of them if tied). A СВТ of 0 means "unknown", so it never wins.
   const bestCost = useMemo(() => {
@@ -58,6 +60,7 @@ export function LoanList({ state }: Props) {
         onFilterChange={setFilter}
         secured={secured}
         onSecuredChange={setSecured}
+        advanced={advanced}
         sort={sort}
         onSortChange={setSort}
       />

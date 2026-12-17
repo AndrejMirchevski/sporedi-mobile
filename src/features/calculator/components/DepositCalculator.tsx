@@ -28,7 +28,7 @@ export function DepositCalculator({ deposit }: Props) {
 
   return (
     <CalculatorShell title={mk.compare.calculatorTitle}>
-      <NumberField label={`${mk.calculator.amount} (${deposit.currency})`} value={amountText} onChange={setAmountText} />
+      <NumberField onCard label={`${mk.calculator.amount} (${deposit.currency})`} value={amountText} onChange={setAmountText} />
       <ResultRow label={mk.calculator.interestEarned} value={formatMoney(interest, deposit.currency)} strong />
       <ResultRow label={mk.calculator.totalAtEnd} value={formatMoney(total, deposit.currency)} />
       <ResultRow label={mk.calculator.period} value={mk.calculator.forMonths(months)} />

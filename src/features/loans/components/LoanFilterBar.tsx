@@ -1,22 +1,29 @@
+import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { useCurrencies, useIncomeTypes, useLoanTerms, useLoanTypes, useRateTypes } from '@/api/queries';
 import type { LoanFilters, LoanSort, LoanSortKey, SortOrder } from '@/domain/types';
 import { mk } from '@/i18n/mk';
+import { countAdvancedFilters, type LoanAdvancedFilters } from '@/lib/advancedFilters';
 import { formatTerm } from '@/lib/format';
 import { LOAN_SORT_ORDERS } from '@/lib/sort';
 import { spacing } from '@/theme';
+import { MoreFiltersButton } from '@/ui/MoreFiltersButton';
 import { Select, type SelectOption } from '@/ui/Select';
 import { SortBar, type SortOption } from '@/ui/SortBar';
+
 
 type Props = {
   filters: LoanFilters;
   onFilterChange: <K extends keyof LoanFilters>(key: K, value: LoanFilters[K]) => void;
   secured: boolean | undefined;
   onSecuredChange: (value: boolean | undefined) => void;
+  advanced: LoanAdvancedFilters;
   sort: LoanSort;
   onSortChange: (key: LoanSortKey, order: SortOrder) => void;
 };
+
+const DEFAULT_CURRENCY_CODE = 'MKD';
 
 const SORT_OPTIONS: SortOption<LoanSortKey>[] = [
   { key: 'nominalRate', label: mk.sort.rate, defaultOrder: LOAN_SORT_ORDERS.nominalRate },
@@ -32,13 +39,26 @@ const SECURED_OPTIONS: SelectOption<string>[] = [
   { id: NO, label: mk.detail.no },
 ];
 
-/** Filter selects in a 2-column grid (same names and order as sporedi.nbrm.mk), then the sort chips. */
-export function LoanFilterBar({ filters, onFilterChange, secured, onSecuredChange, sort, onSortChange }: Props) {
+/**
+ * Filter selects in a 2-column grid (same names and order as sporedi.nbrm.mk), the "Повеќе филтри" button,
+ * then the sort chips.
+ */
+export function LoanFilterBar({
+  filters,
+  onFilterChange,
+  secured,
+  onSecuredChange,
+  advanced,
+  sort,
+  onSortChange,
+}: Props) {
   const currencies = useCurrencies().data ?? [];
   const terms = useLoanTerms().data ?? [];
   const rateTypes = useRateTypes().data ?? [];
   const loanTypes = useLoanTypes().data ?? [];
   const incomeTypes = useIncomeTypes().data ?? [];
+  // The advanced filters page writes its amount in this currency (all currencies: denars).
+  const currencyCode = currencies.find((c) => c.id === filters.currencyId)?.code ?? DEFAULT_CURRENCY_CODE;
 
   return (
     <View style={styles.container}>
@@ -90,6 +110,7 @@ export function LoanFilterBar({ filters, onFilterChange, secured, onSecuredChang
           allowAll
         />
       </View>
+      <MoreFiltersButton count={countAdvancedFilters(advanced)} onPress={() => router.push({ pathname: '/filters/loans', params: { currency: currencyCode } })} />
       <SortBar options={SORT_OPTIONS} value={sort.key} order={sort.order} onChange={onSortChange} />
     </View>
   );

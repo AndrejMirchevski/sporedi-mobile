@@ -46,8 +46,8 @@ export function CompareCalculator(props: Props) {
         <Text style={styles.title}>{isDeposit ? mk.compare.calculatorTitle : mk.compare.loanCalculatorTitle}</Text>
         <Chip label={mk.calculator.estimate} tone="accent" />
       </View>
-      <NumberField label={`${mk.calculator.amount} (${currency})`} value={amountText} onChange={setAmountText} />
-      <NumberField label={mk.calculator.term} value={monthsText} onChange={setMonthsText} />
+      <NumberField onCard label={`${mk.calculator.amount} (${currency})`} value={amountText} onChange={setAmountText} />
+      <NumberField onCard label={mk.calculator.term} value={monthsText} onChange={setMonthsText} />
       {lines.map((line, index) => (
         <ResultBlock key={line.id} line={line} isDeposit={isDeposit} isBest={best.includes(index)} />
       ))}
