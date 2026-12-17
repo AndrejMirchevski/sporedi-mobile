@@ -89,17 +89,22 @@ export function LoanList({ state }: Props) {
         ListEmptyComponent={empty}
         refreshing={isRefetching && !isPlaceholderData}
         onRefresh={refetch}
-        renderItem={({ item }) => (
-          <LoanCard
-            loan={item}
-            isBest={bestCost !== null && item.totalCostRate === bestCost}
-            selected={compare.isSelected(item.id)}
-            onLongPress={() => toggleCompare(item)}
-            onPress={() =>
-              selecting ? toggleCompare(item) : router.push({ pathname: '/loan/[id]', params: { id: item.id } })
-            }
-          />
-        )}
+        renderItem={({ item }) => {
+          const isBest = bestCost !== null && item.totalCostRate === bestCost;
+          return (
+            <LoanCard
+              loan={item}
+              isBest={isBest}
+              selected={compare.isSelected(item.id)}
+              onLongPress={() => toggleCompare(item)}
+              onPress={() =>
+                selecting
+                  ? toggleCompare(item)
+                  : router.push({ pathname: '/loan/[id]', params: { id: item.id, best: isBest ? '1' : '0' } })
+              }
+            />
+          );
+        }}
       />
       <CompareBar count={compare.count} onPress={() => router.navigate('/compare')} onClear={compare.clear} />
     </View>
