@@ -12,7 +12,7 @@ export function DepositsScreen() {
   return (
     <Screen title={mk.tabs.deposits}>
       {/* Wait for the default currency, so the first request already has its filter. */}
-      {state.ready ? <DepositList state={state} /> : <Loading />}
+      {state.ready ? <DepositList state={state} /> : <Loading inset />}
     </Screen>
   );
 }

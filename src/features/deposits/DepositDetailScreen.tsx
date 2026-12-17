@@ -1,19 +1,18 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text } from 'react-native';
 
 import { useDepositById } from '@/api/queries';
 import { DepositCalculator } from '@/features/calculator/components/DepositCalculator';
 import { mk } from '@/i18n/mk';
 import { resolveBankLink } from '@/lib/bankLink';
 import { formatDate, formatMoney, formatPercent, formatTerm } from '@/lib/format';
-import { colors, spacing, typography } from '@/theme';
-import { BankAvatar } from '@/ui/BankAvatar';
+import { colors, typography } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
-import { Chip } from '@/ui/Chip';
 import { CollapsibleText } from '@/ui/CollapsibleText';
 import { DetailRow } from '@/ui/DetailRow';
+import { OfferHero } from '@/ui/OfferHero';
 import { Screen } from '@/ui/Screen';
 import { StateMessage } from '@/ui/StateMessage';
 
@@ -65,17 +64,15 @@ export function DepositDetailScreen() {
 
   return (
     <Screen title={deposit.bankName} onBack={router.back} scroll footer={footer}>
+      <OfferHero
+        bankName={deposit.bankName}
+        rate={deposit.nominalRate}
+        rateLabel={mk.detail.nominalRate}
+        secondary={`${formatTerm(deposit.isSight ? null : deposit.termMonths)} · ${deposit.currency}`}
+        bestLabel={best === '1' ? mk.detail.bestForFilters : undefined}
+      />
+
       <Card>
-        <View style={styles.top}>
-          <BankAvatar name={deposit.bankName} />
-          <Text style={styles.bank}>{deposit.bankName}</Text>
-          <Text style={styles.rate}>{formatPercent(deposit.nominalRate)}</Text>
-        </View>
-        {best === '1' && (
-          <View style={styles.best}>
-            <Chip label={mk.detail.bestForFilters} tone="success" />
-          </View>
-        )}
         <DetailRow label={mk.detail.nominalRate} value={formatPercent(deposit.nominalRate)} />
         <DetailRow label={mk.detail.currency} value={deposit.currency || NO_VALUE} />
         <DetailRow label={mk.detail.term} value={formatTerm(deposit.isSight ? null : deposit.termMonths)} />
@@ -96,10 +93,6 @@ export function DepositDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  best: { flexDirection: 'row', marginVertical: spacing.sm },
-  bank: { ...typography.subtitle, color: colors.text, flex: 1 },
-  rate: { ...typography.rate, color: colors.primary, flexShrink: 0, textAlign: 'right' },
   heading: { ...typography.subtitle, color: colors.text },
   note: { ...typography.body, color: colors.textMuted },
 });

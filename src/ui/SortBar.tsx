@@ -1,9 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import type { SortOrder } from '@/domain/types';
 import { mk } from '@/i18n/mk';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, gradients, radius, spacing, typography } from '@/theme';
+
+import { linearGradient } from './gradient';
+import { PressableScale } from './PressableScale';
 
 export type SortOption<K extends string> = {
   key: K;
@@ -23,6 +26,7 @@ const ICON_SIZE = 14;
 const CHIP_HEIGHT = 36;
 /** Extends the 36px chip to a 44px touch target. */
 const HIT_SLOP = { top: 4, bottom: 4 };
+const ACTIVE_FILL = linearGradient(gradients.navy.slice(0, 2));
 
 /**
  * Horizontal row of sort chips. Tapping another chip sorts by it in its `defaultOrder`;
@@ -37,20 +41,20 @@ export function SortBar<K extends string>({ options, value, order, onChange }: P
         const direction = order === 'asc' ? mk.ui.sortAscending : mk.ui.sortDescending;
 
         return (
-          <Pressable
+          <PressableScale
             key={option.key}
             onPress={() => onChange(option.key, active ? flipped : option.defaultOrder)}
             hitSlop={HIT_SLOP}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             accessibilityLabel={active ? `${option.label}, ${direction}` : option.label}
-            style={({ pressed }) => [styles.chip, active && styles.active, pressed && styles.pressed]}
+            style={[styles.chip, active && styles.active]}
           >
             <Text style={[styles.label, active && styles.labelActive]}>{option.label}</Text>
             {active ? (
-              <Ionicons name={order === 'asc' ? 'arrow-up' : 'arrow-down'} size={ICON_SIZE} color={colors.onPrimary} />
+              <Ionicons name={order === 'asc' ? 'arrow-up' : 'arrow-down'} size={ICON_SIZE} color={colors.accent} />
             ) : null}
-          </Pressable>
+          </PressableScale>
         );
       })}
     </ScrollView>
@@ -64,12 +68,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.lg,
-    backgroundColor: colors.primarySoft,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
-  active: { backgroundColor: colors.primary },
-  pressed: { opacity: 0.8 },
+  active: { backgroundImage: ACTIVE_FILL, borderColor: colors.primary },
   label: { ...typography.caption, fontWeight: '600', color: colors.primary },
   labelActive: { color: colors.onPrimary },
 });

@@ -4,7 +4,7 @@ import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { mk } from '@/i18n/mk';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, radius, shadows, spacing, typography } from '@/theme';
 
 export type SelectOption<T extends string | number> = { id: T; label: string };
 
@@ -24,6 +24,8 @@ const MIN_TOUCH = 44;
 const LABEL_LINES = 2;
 /** The sheet never covers the whole screen, so the user sees it is a pop-up. */
 const SHEET_MAX_HEIGHT = '70%';
+const GRABBER_WIDTH = 40;
+const GRABBER_HEIGHT = 5;
 
 /** A filter field: shows label + current value; tap opens a bottom sheet with the options. */
 export function Select<T extends string | number>({ label, value, options, onChange, allowAll = false }: Props<T>) {
@@ -65,6 +67,7 @@ export function Select<T extends string | number>({ label, value, options, onCha
           accessibilityLabel={mk.ui.close}
         />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }]}>
+          <View style={styles.grabber} />
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle}>{label}</Text>
             <Pressable
@@ -86,7 +89,7 @@ export function Select<T extends string | number>({ label, value, options, onCha
                   onPress={() => choose(item.id)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isCurrent }}
-                  style={({ pressed }) => [styles.option, pressed && styles.optionPressed]}
+                  style={({ pressed }) => [styles.option, isCurrent && styles.optionCurrent, pressed && styles.optionPressed]}
                 >
                   <Text style={[styles.optionText, isCurrent && styles.optionTextCurrent]}>{item.label}</Text>
                   {isCurrent ? <Ionicons name="checkmark" size={ICON_SIZE} color={colors.primary} /> : null}
@@ -113,8 +116,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
+    ...shadows.field,
   },
-  pressed: { backgroundColor: colors.background },
+  pressed: { backgroundColor: colors.primarySoft },
   fieldText: { flex: 1 },
   label: { ...typography.caption, color: colors.textMuted },
   value: { ...typography.body, fontWeight: '600', color: colors.text },
@@ -122,29 +126,37 @@ const styles = StyleSheet.create({
   sheet: {
     maxHeight: SHEET_MAX_HEIGHT,
     backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+  },
+  grabber: {
+    alignSelf: 'center',
+    width: GRABBER_WIDTH,
+    height: GRABBER_HEIGHT,
+    borderRadius: GRABBER_HEIGHT / 2,
+    backgroundColor: colors.border,
+    marginTop: spacing.sm,
   },
   sheetHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
   },
-  sheetTitle: { ...typography.subtitle, color: colors.primaryDark },
+  sheetTitle: { ...typography.title, color: colors.primaryDark },
   option: {
-    minHeight: MIN_TOUCH,
+    minHeight: MIN_TOUCH + spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
+    marginHorizontal: spacing.sm,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderRadius: radius.md,
   },
-  optionPressed: { backgroundColor: colors.background },
+  optionCurrent: { backgroundColor: colors.primarySoft },
+  optionPressed: { backgroundColor: colors.selectedBg },
   optionText: { ...typography.body, color: colors.text },
-  optionTextCurrent: { fontWeight: '600', color: colors.primary },
+  optionTextCurrent: { fontWeight: '700', color: colors.primary },
 });

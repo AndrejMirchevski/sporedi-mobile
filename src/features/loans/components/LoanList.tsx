@@ -89,10 +89,11 @@ export function LoanList({ state }: Props) {
         ListEmptyComponent={empty}
         refreshing={isRefetching && !isPlaceholderData}
         onRefresh={refetch}
-        renderItem={({ item }) => {
+        renderItem={({ item, index }) => {
           const isBest = bestCost !== null && item.totalCostRate === bestCost;
           return (
             <LoanCard
+              index={index}
               loan={item}
               isBest={isBest}
               selected={compare.isSelected(item.id)}
@@ -115,6 +116,6 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   list: { flexGrow: 1, padding: spacing.lg, gap: spacing.md },
   refreshing: { opacity: REFRESHING_OPACITY },
-  count: { ...typography.caption, color: colors.textMuted },
+  count: { ...typography.overline, color: colors.primary, marginTop: spacing.sm },
   hint: { ...typography.caption, color: colors.textMuted },
 });

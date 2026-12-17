@@ -1,8 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { mk } from '@/i18n/mk';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, gradients, radius, shadows, spacing, typography } from '@/theme';
+
+import { linearGradient } from './gradient';
+import { PressableScale } from './PressableScale';
 
 type Props = {
   /** Number of active advanced filters; shown as a badge when above 0. */
@@ -17,11 +20,11 @@ const BADGE_SIZE = 22;
 /** Full-width "Повеќе филтри" field that opens the advanced filters sheet. */
 export function MoreFiltersButton({ count, onPress }: Props) {
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={count > 0 ? mk.filters.advanced.buttonActive(count) : mk.filters.moreFilters}
-      style={({ pressed }) => [styles.field, pressed && styles.pressed]}
+      style={styles.field}
     >
       <Ionicons name="options-outline" size={ICON_SIZE} color={colors.primary} />
       <Text style={styles.label}>{mk.filters.moreFilters}</Text>
@@ -29,8 +32,10 @@ export function MoreFiltersButton({ count, onPress }: Props) {
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{count}</Text>
         </View>
-      ) : null}
-    </Pressable>
+      ) : (
+        <Ionicons name="chevron-forward" size={ICON_SIZE} color={colors.textMuted} />
+      )}
+    </PressableScale>
   );
 }
 
@@ -46,8 +51,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
+    ...shadows.field,
   },
-  pressed: { backgroundColor: colors.background },
   label: { ...typography.body, fontWeight: '600', color: colors.primary, flex: 1 },
   badge: {
     minWidth: BADGE_SIZE,
@@ -56,7 +61,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: BADGE_SIZE / 2,
-    backgroundColor: colors.primary,
+    backgroundImage: linearGradient(gradients.gold),
   },
-  badgeText: { ...typography.caption, fontWeight: '700', color: colors.onPrimary },
+  badgeText: { ...typography.caption, fontWeight: '800', color: colors.primaryDark },
 });

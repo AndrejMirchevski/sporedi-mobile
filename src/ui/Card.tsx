@@ -1,8 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { mk } from '@/i18n/mk';
-import { colors, radius, spacing } from '@/theme';
+import { colors, gradients, motion, radius, shadows, spacing } from '@/theme';
+
+import { linearGradient } from './gradient';
+import { PressableScale } from './PressableScale';
 
 type Props = {
   children: React.ReactNode;
@@ -12,15 +16,26 @@ type Props = {
   selected?: boolean;
   /** Read by screen readers when the card is tappable. */
   accessibilityLabel?: string;
+  /**
+   * Position in a list: the first few cards fade up one after another when they appear.
+   * Leave out for cards that are not in a list.
+   */
+  enterIndex?: number;
 };
 
 /** Always reserved (transparent when not selected), so selecting never moves the content. */
-const BORDER = 3;
+const BORDER = 2;
 const BADGE_SIZE = 28;
-const CHECK_SIZE = 20;
+const CHECK_SIZE = 18;
 
-/** White surface with soft navy shadow. Tappable when `onPress` or `onLongPress` is given. */
-export function Card({ children, onPress, onLongPress, selected = false, accessibilityLabel }: Props) {
+/** Entrance for a card at `index` in a list; cards further down appear without animation. */
+function entering(index: number | undefined) {
+  if (index === undefined || index >= motion.maxStaggered) return undefined;
+  return FadeInDown.duration(motion.enter).delay(index * motion.stagger);
+}
+
+/** White surface with soft navy shadow. Tappable (with press feedback) when `onPress` or `onLongPress` is given. */
+export function Card({ children, onPress, onLongPress, selected = false, accessibilityLabel, enterIndex }: Props) {
   const style = [styles.card, selected && styles.selected];
   const content = (
     <>
@@ -33,37 +48,35 @@ export function Card({ children, onPress, onLongPress, selected = false, accessi
     </>
   );
 
-  if (!onPress && !onLongPress) {
-    return <View style={style}>{content}</View>;
-  }
-
   return (
-    <Pressable
-      onPress={onPress}
-      onLongPress={onLongPress}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ selected }}
-      style={({ pressed }) => [...style, pressed && styles.pressed]}
-    >
-      {content}
-    </Pressable>
+    <Animated.View entering={entering(enterIndex)}>
+      {!onPress && !onLongPress ? (
+        <View style={style}>{content}</View>
+      ) : (
+        <PressableScale
+          onPress={onPress}
+          onLongPress={onLongPress}
+          accessibilityRole="button"
+          accessibilityLabel={accessibilityLabel}
+          accessibilityState={{ selected }}
+          style={style}
+        >
+          {content}
+        </PressableScale>
+      )}
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     borderWidth: BORDER,
     borderColor: 'transparent',
     padding: spacing.lg,
     gap: spacing.md,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
+    ...shadows.card,
   },
   selected: { borderColor: colors.primaryLight, backgroundColor: colors.selectedBg },
   badge: {
@@ -73,9 +86,8 @@ const styles = StyleSheet.create({
     width: BADGE_SIZE,
     height: BADGE_SIZE,
     borderRadius: BADGE_SIZE / 2,
-    backgroundColor: colors.primaryLight,
+    backgroundImage: linearGradient(gradients.navy.slice(0, 2)),
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: { opacity: 0.85 },
 });

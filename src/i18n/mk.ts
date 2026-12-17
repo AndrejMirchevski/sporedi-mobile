@@ -21,6 +21,7 @@ export const mk = {
     resetFilters: 'Ресетирај филтри',
     updatedAt: 'Ажурирано на',
     loading: 'Се вчитува…',
+    logo: 'Народна банка на Република Северна Македонија',
     close: 'Затвори',
     selected: 'избрано',
     sortAscending: 'растечки',
