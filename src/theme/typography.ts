@@ -9,6 +9,8 @@ export const typography = {
   caption: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
   /** Chip and sort labels, short emphasised captions. */
   captionStrong: { fontSize: 13, lineHeight: 18, fontWeight: '600' },
+  /** Tab bar labels: five fit side by side on a 320px phone. */
+  tabLabel: { fontSize: 12, lineHeight: 16, fontWeight: '600' },
   /** Body text. Smallest size for reading. */
   body: { fontSize: 15, lineHeight: 22, fontWeight: '400' },
   /** Row labels, button labels, emphasised body text. */

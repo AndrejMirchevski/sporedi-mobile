@@ -197,10 +197,8 @@ export const mk = {
   },
   home: {
     tagline: 'Спореди камати на кредити и депозити на едно место',
-    bestDeposit: 'Највисока камата на депозит',
-    cheapestLoan: 'Најниска СВТ на кредит',
-    denarDeposit: 'денарски депозит',
-    noOffer: 'Моментално нема понуда за прикажување.',
+    depositsHint: 'Споредете камати на штедење',
+    loansHint: 'Споредете камати и трошоци',
     dataFromBanks: (n: number): string => `Податоци од ${n} банки`,
     nearbyBanks: 'Банки во близина',
   },

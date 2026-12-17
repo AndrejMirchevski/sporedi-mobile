@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
 import { useStrings } from '@/i18n/LanguageProvider';
 import { borderWidth, colors, radius, spacing } from '@/theme';
@@ -8,8 +8,9 @@ import { PressableScale } from './PressableScale';
 
 type Props = {
   children: React.ReactNode;
-  onPress?: () => void;
-  onLongPress?: () => void;
+  /** Gets the press event, e.g. for where the finger was. */
+  onPress?: (event: GestureResponderEvent) => void;
+  onLongPress?: (event: GestureResponderEvent) => void;
   /** Navy edge, pale blue fill and a check mark, e.g. an offer picked for comparison. */
   selected?: boolean;
   /** Read by screen readers when the card is tappable. */

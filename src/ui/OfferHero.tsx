@@ -4,7 +4,8 @@ import { formatPercent } from '@/lib/format';
 import { borderWidth, colors, radius, spacing, typography } from '@/theme';
 
 import { BankAvatar } from './BankAvatar';
-import { Chip } from './Chip';
+import { BestChip } from './BestChip';
+import { CountUpText } from './CountUpText';
 
 type Props = {
   bankName: string;
@@ -22,7 +23,7 @@ type Props = {
 
 const AVATAR_SIZE = 48;
 
-/** Top of a detail screen: bank, the big rate and the best-offer mark. */
+/** Top of a detail screen: bank, the big rate (counting up to its value as the screen opens) and the best-offer mark. */
 export function OfferHero({ bankName, logoUri, rate, rateLabel, secondary, bestLabel }: Props) {
   return (
     <View style={styles.card}>
@@ -35,11 +36,11 @@ export function OfferHero({ bankName, logoUri, rate, rateLabel, secondary, bestL
 
       <View style={styles.rateBlock}>
         <Text style={styles.rateLabel}>{rateLabel}</Text>
-        <Text style={styles.rate}>{formatPercent(rate)}</Text>
+        <CountUpText value={rate} format={formatPercent} style={styles.rate} />
         {secondary ? <Text style={styles.secondary}>{secondary}</Text> : null}
       </View>
 
-      {bestLabel ? <Chip label={bestLabel} tone="best" icon="ribbon-outline" /> : null}
+      {bestLabel ? <BestChip label={bestLabel} /> : null}
     </View>
   );
 }

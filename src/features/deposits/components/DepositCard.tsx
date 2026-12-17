@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 
 import type { Deposit } from '@/domain/types';
 import { useStrings } from '@/i18n/LanguageProvider';
@@ -6,6 +6,7 @@ import { formatMoney, formatPercent, formatTerm } from '@/lib/format';
 import { colors, spacing, typography } from '@/theme';
 import { BankAvatar } from '@/ui/BankAvatar';
 import { Card } from '@/ui/Card';
+import { BestChip } from '@/ui/BestChip';
 import { Chip } from '@/ui/Chip';
 
 type Props = {
@@ -16,8 +17,9 @@ type Props = {
   isBest?: boolean;
   /** Picked for comparison: navy edge and a check mark. */
   selected?: boolean;
-  onPress: () => void;
-  onLongPress?: () => void;
+  /** Gets the press event, e.g. for where the finger was. */
+  onPress: (event: GestureResponderEvent) => void;
+  onLongPress?: (event: GestureResponderEvent) => void;
 };
 
 /** One deposit offer on the list: bank, big rate, key facts as chips and the minimum amount. */
@@ -42,7 +44,7 @@ export function DepositCard({ deposit, logoUri, isBest = false, selected = false
       </View>
 
       <View style={styles.chips}>
-        {isBest && <Chip label={t.card.bestOffer} tone="best" icon="ribbon-outline" />}
+        {isBest && <BestChip label={t.card.bestOffer} />}
         <Chip label={term} />
         <Chip label={deposit.currency} />
         <Chip label={deposit.rateType} />

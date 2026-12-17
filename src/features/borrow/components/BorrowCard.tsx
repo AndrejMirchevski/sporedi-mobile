@@ -6,6 +6,7 @@ import { formatMoney, formatPercent } from '@/lib/format';
 import { colors, spacing, typography } from '@/theme';
 import { BankAvatar } from '@/ui/BankAvatar';
 import { Card } from '@/ui/Card';
+import { BestChip } from '@/ui/BestChip';
 import { Chip } from '@/ui/Chip';
 
 type Props = {
@@ -50,7 +51,7 @@ export function BorrowCard({ offer, logoUri, isBest, onPress }: Props) {
       {capped ? <Text style={styles.capped}>{t.borrow.capped}</Text> : null}
       {loan.secured || isBest ? (
         <View style={styles.chips}>
-          {isBest ? <Chip label={t.card.bestOffer} tone="best" icon="ribbon-outline" /> : null}
+          {isBest ? <BestChip label={t.card.bestOffer} /> : null}
           {loan.secured ? <Chip label={t.card.secured} /> : null}
         </View>
       ) : null}

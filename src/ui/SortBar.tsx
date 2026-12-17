@@ -5,6 +5,7 @@ import type { SortOrder } from '@/domain/types';
 import { useStrings } from '@/i18n/LanguageProvider';
 import { borderWidth, colors, radius, spacing, typography } from '@/theme';
 
+import { tickHaptic } from './haptics';
 import { PressableScale } from './PressableScale';
 
 export type SortOption<K extends string> = {
@@ -44,7 +45,10 @@ export function SortBar<K extends string>({ options, value, order, onChange }: P
           return (
             <PressableScale
               key={option.key}
-              onPress={() => onChange(option.key, active ? flipped : option.defaultOrder)}
+              onPress={() => {
+                tickHaptic(); // FLOURISH(haptics)
+                onChange(option.key, active ? flipped : option.defaultOrder);
+              }}
               hitSlop={HIT_SLOP}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}

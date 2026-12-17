@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 
 import type { Loan } from '@/domain/types';
 import { useStrings } from '@/i18n/LanguageProvider';
@@ -6,6 +6,7 @@ import { formatMoney, formatPercent } from '@/lib/format';
 import { colors, spacing, typography } from '@/theme';
 import { BankAvatar } from '@/ui/BankAvatar';
 import { Card } from '@/ui/Card';
+import { BestChip } from '@/ui/BestChip';
 import { Chip } from '@/ui/Chip';
 
 type Props = {
@@ -16,8 +17,9 @@ type Props = {
   isBest?: boolean;
   /** Picked for comparison: navy edge and a check mark. */
   selected?: boolean;
-  onPress: () => void;
-  onLongPress?: () => void;
+  /** Gets the press event, e.g. for where the finger was. */
+  onPress: (event: GestureResponderEvent) => void;
+  onLongPress?: (event: GestureResponderEvent) => void;
 };
 
 /**
@@ -50,7 +52,7 @@ export function LoanCard({ loan, logoUri, isBest = false, selected = false, onPr
       </View>
 
       <View style={styles.chips}>
-        {isBest && <Chip label={t.card.lowestTotalCost} tone="best" icon="ribbon-outline" />}
+        {isBest && <BestChip label={t.card.lowestTotalCost} />}
         <Chip label={loan.loanType} />
         <Chip label={loan.currency} />
         <Chip label={loan.rateType} />
