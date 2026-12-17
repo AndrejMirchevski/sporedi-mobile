@@ -108,6 +108,8 @@ export const en: Strings = {
     showLess: 'Show less',
     bankPageGone: 'The page for this offer is not available, so we opened the bank’s home page.',
     openBankPageFailed: 'The bank’s page could not be opened.',
+    findBranch: 'Find a branch',
+    mapFailed: 'Could not open the map.',
     bestForFilters: 'Best offer for the selected filters',
     totalCostHint: 'Total cost rate: the yearly rate that includes all the costs of the loan, not only the interest.',
     fxClauseHint: FX_CLAUSE_EXPLANATION,
@@ -174,6 +176,7 @@ export const en: Strings = {
     denarDeposit: 'denar deposit',
     noOffer: 'There is no offer to show right now.',
     dataFromBanks: (n: number): string => `Data from ${n} banks`,
+    nearbyBanks: 'Banks nearby',
   },
   more: {
     title: 'More',

@@ -6,6 +6,7 @@ import { useLoanById } from '@/api/queries';
 import { LoanCalculator } from '@/features/calculator/components/LoanCalculator';
 import { useStrings } from '@/i18n/LanguageProvider';
 import { resolveBankLink } from '@/lib/bankLink';
+import { mapsSearchUrl } from '@/lib/maps';
 import { formatDate, formatMoney, formatPercent, formatTerm } from '@/lib/format';
 import { colors, typography } from '@/theme';
 import { Button } from '@/ui/Button';
@@ -26,7 +27,7 @@ export function LoanDetailScreen() {
   const loan = useLoanById(id);
   const [opening, setOpening] = useState(false);
   // Which note to show under the button; the text is looked up at render time, so it follows a language switch.
-  const [linkNote, setLinkNote] = useState<'bankPageGone' | 'openBankPageFailed' | null>(null);
+  const [linkNote, setLinkNote] = useState<'bankPageGone' | 'openBankPageFailed' | 'mapFailed' | null>(null);
 
   /** Opens the offer's page; if the bank removed it, opens the bank's home page and says so. */
   const openBankPage = async (url: string) => {
@@ -40,6 +41,16 @@ export function LoanDetailScreen() {
       setLinkNote('openBankPageFailed');
     } finally {
       setOpening(false);
+    }
+  };
+
+  /** Opens a Maps search for the bank, so the user can find a branch near them. */
+  const findBranch = async (bankName: string) => {
+    setLinkNote(null);
+    try {
+      await Linking.openURL(mapsSearchUrl(bankName));
+    } catch {
+      setLinkNote('mapFailed');
     }
   };
 
@@ -59,12 +70,20 @@ export function LoanDetailScreen() {
   // A zero СВТ means the bank did not publish it: never show "0,00%".
   const totalCost = loan.totalCostRate > 0 ? formatPercent(loan.totalCostRate) : NO_VALUE;
 
-  const footer = url ? (
+  const footer = (
     <>
       {linkNote ? <Text style={styles.note}>{t.detail[linkNote]}</Text> : null}
-      <Button label={t.detail.openBankPage} icon="open-outline" loading={opening} onPress={() => openBankPage(url)} />
+      {url ? (
+        <Button label={t.detail.openBankPage} icon="open-outline" loading={opening} onPress={() => openBankPage(url)} />
+      ) : null}
+      <Button
+        label={t.detail.findBranch}
+        icon="location-outline"
+        variant="secondary"
+        onPress={() => findBranch(loan.bankName)}
+      />
     </>
-  ) : undefined;
+  );
 
   return (
     <Screen title={loan.bankName} onBack={router.back} scroll footer={footer}>

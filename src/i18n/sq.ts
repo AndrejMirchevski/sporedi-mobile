@@ -111,6 +111,8 @@ export const sq: Strings = {
     showLess: 'Shfaq më pak',
     bankPageGone: 'Faqja e ofertës nuk është e disponueshme, prandaj hapëm faqen kryesore të bankës.',
     openBankPageFailed: 'Faqja e bankës nuk mund të hapet.',
+    findBranch: 'Gjej degën',
+    mapFailed: 'Harta nuk mund të hapet.',
     bestForFilters: 'Oferta më e mirë për filtrat e zgjedhur',
     totalCostHint: 'Norma e kostos totale: norma vjetore që përfshin të gjitha kostot e kredisë, jo vetëm interesin.',
     fxClauseHint: FX_CLAUSE_EXPLANATION,
@@ -177,6 +179,7 @@ export const sq: Strings = {
     denarDeposit: 'depozitë në denarë',
     noOffer: 'Për momentin nuk ka ofertë për të shfaqur.',
     dataFromBanks: (n: number): string => `Të dhëna nga ${n} banka`,
+    nearbyBanks: 'Banka afër',
   },
   more: {
     title: 'Më shumë',
