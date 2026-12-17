@@ -11,6 +11,7 @@ import { colors, spacing, typography } from '@/theme';
 import { BankAvatar } from '@/ui/BankAvatar';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { Chip } from '@/ui/Chip';
 import { CollapsibleText } from '@/ui/CollapsibleText';
 import { DetailRow } from '@/ui/DetailRow';
 import { Screen } from '@/ui/Screen';
@@ -20,7 +21,8 @@ const NO_VALUE = '—';
 
 /** All fields of one loan offer, with a link to the bank's page. */
 export function LoanDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `best` is '1' when the list marked this offer "Најдобра понуда" for its filters.
+  const { id, best } = useLocalSearchParams<{ id: string; best?: string }>();
   const loan = useLoanById(id);
   const [opening, setOpening] = useState(false);
   const [linkNote, setLinkNote] = useState<string | null>(null);
@@ -76,6 +78,11 @@ export function LoanDetailScreen() {
             </Text>
           </View>
         </View>
+        {best === '1' && (
+          <View style={styles.best}>
+            <Chip label={mk.detail.bestForFilters} tone="success" />
+          </View>
+        )}
         <DetailRow label={mk.detail.nominalRate} value={formatPercent(loan.nominalRate)} />
         <DetailRow label={mk.detail.totalCost} value={totalCost} hint={mk.detail.totalCostHint} />
         <DetailRow label={mk.detail.loanType} value={loan.loanType || NO_VALUE} />
@@ -105,6 +112,7 @@ export function LoanDetailScreen() {
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  best: { flexDirection: 'row', marginVertical: spacing.sm },
   bank: { ...typography.subtitle, color: colors.text, flex: 1 },
   rates: { flexShrink: 0, alignItems: 'flex-end' },
   rate: { ...typography.rate, color: colors.primary, textAlign: 'right' },

@@ -11,6 +11,7 @@ import { colors, spacing, typography } from '@/theme';
 import { BankAvatar } from '@/ui/BankAvatar';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { Chip } from '@/ui/Chip';
 import { CollapsibleText } from '@/ui/CollapsibleText';
 import { DetailRow } from '@/ui/DetailRow';
 import { Screen } from '@/ui/Screen';
@@ -20,7 +21,8 @@ const NO_VALUE = '—';
 
 /** All fields of one deposit offer, with a link to the bank's page. */
 export function DepositDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `best` is '1' when the list marked this offer "Најдобра понуда" for its filters.
+  const { id, best } = useLocalSearchParams<{ id: string; best?: string }>();
   const deposit = useDepositById(id);
   const [opening, setOpening] = useState(false);
   const [linkNote, setLinkNote] = useState<string | null>(null);
@@ -69,6 +71,11 @@ export function DepositDetailScreen() {
           <Text style={styles.bank}>{deposit.bankName}</Text>
           <Text style={styles.rate}>{formatPercent(deposit.nominalRate)}</Text>
         </View>
+        {best === '1' && (
+          <View style={styles.best}>
+            <Chip label={mk.detail.bestForFilters} tone="success" />
+          </View>
+        )}
         <DetailRow label={mk.detail.nominalRate} value={formatPercent(deposit.nominalRate)} />
         <DetailRow label={mk.detail.currency} value={deposit.currency || NO_VALUE} />
         <DetailRow label={mk.detail.term} value={formatTerm(deposit.isSight ? null : deposit.termMonths)} />
@@ -90,6 +97,7 @@ export function DepositDetailScreen() {
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  best: { flexDirection: 'row', marginVertical: spacing.sm },
   bank: { ...typography.subtitle, color: colors.text, flex: 1 },
   rate: { ...typography.rate, color: colors.primary, flexShrink: 0, textAlign: 'right' },
   heading: { ...typography.subtitle, color: colors.text },

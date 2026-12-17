@@ -83,17 +83,22 @@ export function DepositList({ state }: Props) {
         ListEmptyComponent={empty}
         refreshing={isRefetching && !isPlaceholderData}
         onRefresh={refetch}
-        renderItem={({ item }) => (
-          <DepositCard
-            deposit={item}
-            isBest={bestRate > 0 && item.nominalRate === bestRate}
-            selected={compare.isSelected(item.id)}
-            onLongPress={() => toggleCompare(item)}
-            onPress={() =>
-              selecting ? toggleCompare(item) : router.push({ pathname: '/deposit/[id]', params: { id: item.id } })
-            }
-          />
-        )}
+        renderItem={({ item }) => {
+          const isBest = bestRate > 0 && item.nominalRate === bestRate;
+          return (
+            <DepositCard
+              deposit={item}
+              isBest={isBest}
+              selected={compare.isSelected(item.id)}
+              onLongPress={() => toggleCompare(item)}
+              onPress={() =>
+                selecting
+                  ? toggleCompare(item)
+                  : router.push({ pathname: '/deposit/[id]', params: { id: item.id, best: isBest ? '1' : '0' } })
+              }
+            />
+          );
+        }}
       />
       <CompareBar count={compare.count} onPress={() => router.navigate('/compare')} onClear={compare.clear} />
     </View>
