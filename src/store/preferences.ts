@@ -33,9 +33,16 @@ export type Prefs = {
   /** `undefined` = nothing saved yet, use the defaults. */
   lastDepositFilters: DepositListPrefs | undefined;
   lastLoanFilters: LoanListPrefs | undefined;
+  /** The "how to use the app" tutorial has been shown (or skipped), so it does not open again. */
+  tutorialSeen: boolean;
 };
 
-const DEFAULT_PREFS: Prefs = { favouriteBankIds: [], lastDepositFilters: undefined, lastLoanFilters: undefined };
+const DEFAULT_PREFS: Prefs = {
+  favouriteBankIds: [],
+  lastDepositFilters: undefined,
+  lastLoanFilters: undefined,
+  tutorialSeen: false,
+};
 
 const DEPOSIT_FILTER_KEYS = ['currencyId', 'termMonths', 'rateTypeId'] as const;
 const LOAN_FILTER_KEYS = ['loanTypeId', 'incomeTypeId', 'currencyId', 'rateTypeId', 'termMonths'] as const;
@@ -108,6 +115,7 @@ export function parsePrefs(json: string | null): Prefs {
       favouriteBankIds: isNumberList(raw.favouriteBankIds) ? raw.favouriteBankIds : [],
       lastDepositFilters: parseDepositPrefs(raw.lastDepositFilters),
       lastLoanFilters: parseLoanPrefs(raw.lastLoanFilters),
+      tutorialSeen: raw.tutorialSeen === true,
     };
   } catch {
     return DEFAULT_PREFS;
