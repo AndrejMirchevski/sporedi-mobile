@@ -55,3 +55,4 @@ Newest entries on top. Keep each entry to a few lines.
 
 ## Breaking changes
 <!-- Anything others must update because of my change -->
+- Changed by the Lead at Andrej's request (T25), please review in the PR: `NumberField` and `parseDigits` moved from `src/features/calculator/components/` to `src/ui/NumberField.tsx`; `DepositCalculator` and `LoanCalculator` only changed their import. No props or behaviour changed.

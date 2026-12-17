@@ -1,0 +1,127 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+
+import { mk } from '@/i18n/mk';
+import { colors, radius, spacing, typography } from '@/theme';
+import { BankAvatar } from '@/ui/BankAvatar';
+
+import type { CompareRow } from './compareRows';
+
+export type CompareColumn = { id: string; bankName: string };
+
+type Props = {
+  columns: CompareColumn[];
+  rows: CompareRow[];
+  onRemove: (id: string) => void;
+};
+
+const LABEL_WIDTH = 96;
+const MIN_COLUMN_WIDTH = 112;
+/** Screen padding on each side (the Screen's scroll content). */
+const SCREEN_PADDING = spacing.lg;
+/** Fixed heights keep the label column and the offer columns lined up. */
+const ROW_HEIGHT = 56;
+const HEADER_HEIGHT = 100;
+const AVATAR_SIZE = 36;
+const CLOSE_SIZE = 44;
+const BEST_ICON_SIZE = 16;
+const CLOSE_ICON_SIZE = 20;
+
+/**
+ * Side-by-side table: a fixed label column and one column per offer.
+ * Columns share the free width; with 3 offers on a small phone they scroll sideways.
+ */
+export function CompareTable({ columns, rows, onRemove }: Props) {
+  const { width } = useWindowDimensions();
+  const free = width - 2 * SCREEN_PADDING - LABEL_WIDTH;
+  const columnWidth = Math.max(MIN_COLUMN_WIDTH, Math.floor(free / columns.length));
+
+  return (
+    <View style={styles.table}>
+      <View style={styles.labels}>
+        <View style={styles.headerCell} />
+        {rows.map((row) => (
+          <View key={row.label} style={styles.labelCell}>
+            <Text style={styles.label} numberOfLines={2}>
+              {row.label}
+            </Text>
+          </View>
+        ))}
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroll}>
+        {columns.map((column, c) => (
+          <View key={column.id} style={{ width: columnWidth }}>
+            <View style={styles.headerCell}>
+              <View style={styles.headerTop}>
+                <BankAvatar name={column.bankName} size={AVATAR_SIZE} />
+                <Pressable
+                  onPress={() => onRemove(column.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${mk.compare.remove}: ${column.bankName}`}
+                  style={styles.close}
+                >
+                  <Ionicons name="close" size={CLOSE_ICON_SIZE} color={colors.textMuted} />
+                </Pressable>
+              </View>
+              <Text style={styles.bankName} numberOfLines={2}>
+                {column.bankName}
+              </Text>
+            </View>
+            {rows.map((row) => {
+              const cell = row.cells[c];
+              return (
+                <View
+                  key={row.label}
+                  style={[styles.cell, cell.best && styles.bestCell]}
+                  accessible
+                  accessibilityLabel={`${row.label}: ${cell.text}${cell.best ? `, ${mk.compare.best}` : ''}`}
+                >
+                  {cell.best ? <Ionicons name="checkmark-circle" size={BEST_ICON_SIZE} color={colors.success} /> : null}
+                  <Text style={[styles.value, cell.best && styles.bestValue]} numberOfLines={2}>
+                    {cell.text}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  table: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.md, overflow: 'hidden' },
+  labels: { width: LABEL_WIDTH, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: colors.border },
+  scroll: { flex: 1 },
+  headerCell: {
+    height: HEADER_HEIGHT,
+    paddingHorizontal: spacing.sm,
+    paddingTop: spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  close: { width: CLOSE_SIZE, height: CLOSE_SIZE, alignItems: 'center', justifyContent: 'center', marginRight: -spacing.sm },
+  bankName: { ...typography.caption, fontWeight: '600', color: colors.text },
+  labelCell: {
+    height: ROW_HEIGHT,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  label: { ...typography.caption, color: colors.textMuted },
+  cell: {
+    height: ROW_HEIGHT,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  bestCell: { backgroundColor: colors.successSoft },
+  value: { ...typography.body, fontWeight: '600', color: colors.text, flexShrink: 1 },
+  bestValue: { color: colors.success },
+});

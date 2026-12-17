@@ -1,18 +1,51 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { mk } from '@/i18n/mk';
-import { colors, typography } from '@/theme';
+import { useCompareSelection } from '@/store/compareSelection';
+import { colors, spacing, typography } from '@/theme';
+import { Button } from '@/ui/Button';
+import { EmptyState } from '@/ui/EmptyState';
+import { Screen } from '@/ui/Screen';
 
-/** Placeholder screen, replaced by the real feature. */
+import { CompareCalculator } from './components/CompareCalculator';
+import { CompareTable } from './components/CompareTable';
+import { depositRows, isDeposit, isLoan, loanRows } from './components/compareRows';
+
+/** Side-by-side table of the 1–3 offers picked in the lists, with one calculator for all of them. */
 export function CompareScreen() {
+  const compare = useCompareSelection();
+
+  if (compare.count === 0) {
+    return (
+      <Screen title={mk.compare.title}>
+        <EmptyState message={mk.compare.emptyHint} />
+      </Screen>
+    );
+  }
+
+  const deposits = compare.items.filter(isDeposit);
+  const loans = compare.items.filter(isLoan);
+  const rows = compare.kind === 'loan' ? loanRows(loans) : depositRows(deposits);
+  const sameCurrency = new Set(compare.items.map((item) => item.currency)).size === 1;
+  // Starts afresh when the kind or currency changes, so the default amount fits.
+  const calculatorKey = `${compare.kind}-${compare.items[0].currency}`;
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{mk.tabs.compare}</Text>
-    </View>
+    <Screen title={mk.compare.title} scroll>
+      <CompareTable columns={compare.items} rows={rows} onRemove={compare.remove} />
+      {compare.count === 1 ? <Text style={styles.hint}>{mk.compare.addOne}</Text> : null}
+      {compare.count > 1 && !sameCurrency ? <Text style={styles.hint}>{mk.compare.mixedCurrencies}</Text> : null}
+      {compare.count > 1 && sameCurrency && compare.kind === 'loan' ? (
+        <CompareCalculator key={calculatorKey} kind="loan" offers={loans} />
+      ) : null}
+      {compare.count > 1 && sameCurrency && compare.kind === 'deposit' ? (
+        <CompareCalculator key={calculatorKey} kind="deposit" offers={deposits} />
+      ) : null}
+      <Button label={mk.compare.clearAll} variant="secondary" icon="trash-outline" onPress={compare.clear} />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
-  title: { ...typography.title, color: colors.primary },
+  hint: { ...typography.body, color: colors.textMuted, paddingHorizontal: spacing.xs },
 });
