@@ -1,4 +1,4 @@
-import { depositInterest, loanMonthlyPayment, loanTotalInterest, loanTotalPaid } from './calc';
+import { depositGrowth, depositInterest, loanMonthlyPayment, loanTotalInterest, loanTotalPaid } from './calc';
 
 describe('depositInterest', () => {
   it('uses simple interest over the term', () => {
@@ -41,5 +41,40 @@ describe('loan calculations', () => {
     expect(loanMonthlyPayment(NaN, 5, 12)).toBeNull();
     expect(loanTotalPaid(1000, 5, -3)).toBeNull();
     expect(loanTotalInterest(-1000, 5, 12)).toBeNull();
+  });
+});
+
+describe('depositGrowth', () => {
+  it('has one point per month up to 12 months', () => {
+    const points = depositGrowth(100000, 3, 6);
+    expect(points?.map((p) => p.month)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(points?.[0].interest).toBeCloseTo(250, 6);
+  });
+
+  it('has at most 12 evenly spaced points for longer terms', () => {
+    const points = depositGrowth(100000, 3, 24);
+    expect(points?.map((p) => p.month)).toEqual([2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24]);
+  });
+
+  it('ends exactly on the final month, also when the term does not divide by 12', () => {
+    const points = depositGrowth(100000, 3, 30);
+    expect(points).toHaveLength(12);
+    expect(points?.[11].month).toBe(30);
+    const months = points?.map((p) => p.month) ?? [];
+    expect(months).toEqual([...months].sort((a, b) => a - b));
+  });
+
+  it('matches depositInterest at the end and keeps the principal', () => {
+    const points = depositGrowth(50000, 4.5, 36);
+    const last = points?.[points.length - 1];
+    expect(last?.interest).toBeCloseTo(depositInterest(50000, 4.5, 36) ?? NaN, 6);
+    expect(last?.principal).toBe(50000);
+  });
+
+  it('returns null for invalid input', () => {
+    expect(depositGrowth(0, 3, 12)).toBeNull();
+    expect(depositGrowth(1000, -1, 12)).toBeNull();
+    expect(depositGrowth(1000, 3, 0)).toBeNull();
+    expect(depositGrowth(NaN, 3, 12)).toBeNull();
   });
 });

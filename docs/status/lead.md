@@ -4,7 +4,7 @@ Written by the Lead agent (or person) at the end of every task. All agents read 
 Newest entries on top. Keep each entry to a few lines.
 
 ## Now working on
-- (nothing; T31 done, next: merge PRs, T29 review sweep)
+- (nothing; T33 done on `feat/t33-growth-chart`, waiting for the phone check and PR)
 
 ## Done
 | Task | When | Notes |

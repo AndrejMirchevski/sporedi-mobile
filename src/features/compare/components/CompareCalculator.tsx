@@ -9,6 +9,7 @@ import { Card } from '@/ui/Card';
 import { Chip } from '@/ui/Chip';
 import { NumberField, parseDigits } from '@/ui/NumberField';
 
+import { CompareChart } from './CompareChart';
 import { bestLines, depositLines, loanLines, type CalcLine } from './compareCalc';
 
 const DEFAULT_DEPOSIT_MKD = 100000;
@@ -51,6 +52,8 @@ export function CompareCalculator(props: Props) {
       {lines.map((line, index) => (
         <ResultBlock key={line.id} line={line} isDeposit={isDeposit} isBest={best.includes(index)} />
       ))}
+      <Text style={styles.chartTitle}>{isDeposit ? mk.compare.depositChartTitle : mk.compare.loanChartTitle}</Text>
+      <CompareChart kind={props.kind} lines={lines} best={best} />
       <Text style={styles.note}>{mk.calculator.note}</Text>
     </Card>
   );
@@ -103,5 +106,6 @@ const styles = StyleSheet.create({
   lineValue: { ...typography.body, fontWeight: '600', color: colors.text, textAlign: 'right' },
   strong: { ...typography.subtitle, color: colors.primary },
   bestValue: { color: colors.success },
+  chartTitle: { ...typography.subtitle, color: colors.text },
   note: { ...typography.caption, color: colors.textMuted },
 });

@@ -6,6 +6,7 @@ import { formatMoney } from '@/lib/format';
 import type { Deposit } from '@/domain/types';
 
 import { CalculatorShell } from './CalculatorShell';
+import { GrowthChart } from './GrowthChart';
 import { NumberField, parseDigits } from '@/ui/NumberField';
 import { ResultRow } from './ResultRow';
 
@@ -32,6 +33,7 @@ export function DepositCalculator({ deposit }: Props) {
       <ResultRow label={mk.calculator.interestEarned} value={formatMoney(interest, deposit.currency)} strong />
       <ResultRow label={mk.calculator.totalAtEnd} value={formatMoney(total, deposit.currency)} />
       <ResultRow label={mk.calculator.period} value={mk.calculator.forMonths(months)} />
+      <GrowthChart amount={amount} ratePercent={deposit.nominalRate} months={months} currency={deposit.currency} />
     </CalculatorShell>
   );
 }
