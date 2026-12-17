@@ -3,10 +3,11 @@ import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { userMessage } from '@/api/client';
-import { useDeposits } from '@/api/queries';
+import { useBankLogos, useDeposits } from '@/api/queries';
 import type { Deposit } from '@/domain/types';
 import { useStrings } from '@/i18n/LanguageProvider';
 import { applyDepositAdvancedFilters } from '@/lib/advancedFilters';
+import { logoFor } from '@/lib/bankLogo';
 import { sortBy } from '@/lib/sort';
 import { useDepositExport } from '@/features/export/useDepositExport';
 import { useCompareSelection } from '@/store/compareSelection';
@@ -32,6 +33,9 @@ type Props = {
 /** Filter bar plus the sorted deposit offers, with loading, error and empty states. */
 export function DepositList({ state }: Props) {
   const t = useStrings();
+  const logos = useBankLogos();
+  // Re-render the rows when the language changes or a logo arrives.
+  const rowsState = useMemo(() => ({ t, logos }), [t, logos]);
   const { filters, setFilter, advanced, sort, setSort, reset } = state;
   const { data, isPending, isError, error, refetch, isRefetching, isPlaceholderData } = useDeposits(filters);
   const compare = useCompareSelection();
@@ -87,8 +91,7 @@ export function DepositList({ state }: Props) {
       <FlatList
         data={deposits}
         keyExtractor={(item) => item.id}
-        // Re-render the rows when the language changes (the strings object is new for each language).
-        extraData={t}
+        extraData={rowsState}
         contentContainerStyle={styles.list}
         style={isPlaceholderData ? styles.refreshing : undefined}
         ListHeaderComponent={header}
@@ -101,6 +104,7 @@ export function DepositList({ state }: Props) {
             <DepositCard
               index={index}
               deposit={item}
+              logoUri={logoFor(logos, item.bankId)}
               isBest={isBest}
               selected={compare.isSelected(item.id)}
               onLongPress={() => toggleCompare(item)}

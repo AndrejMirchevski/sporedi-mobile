@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/theme';
 
@@ -7,11 +7,15 @@ type Props = {
   name: string;
   /** Diameter in px. */
   size?: number;
+  /** `data:image/png;base64,...` logo. Without it the initials are shown. */
+  logoUri?: string;
 };
 
 const DEFAULT_SIZE = 44;
 /** Initials take this share of the circle's diameter. */
 const FONT_RATIO = 0.38;
+/** The logo fills this share of the circle, so square corners stay inside it. */
+const LOGO_RATIO = 0.8;
 /** Legal-form words that say nothing about which bank it is. */
 const IGNORED_WORDS = new Set(['АД', 'А.Д.', 'ДООЕЛ']);
 
@@ -41,8 +45,19 @@ function colorFor(name: string): string {
   return colors.avatarPalette[hash % colors.avatarPalette.length];
 }
 
-/** Circle with the bank's initials (the API has no logos in the offer lists). */
-export function BankAvatar({ name, size = DEFAULT_SIZE }: Props) {
+/** The bank's logo on a white circle, or its initials on a coloured one when there is no logo. */
+export function BankAvatar({ name, size = DEFAULT_SIZE, logoUri }: Props) {
+  if (logoUri) {
+    return (
+      <View
+        style={[styles.circle, styles.logoCircle, { width: size, height: size, borderRadius: size / 2 }]}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        <Image source={{ uri: logoUri }} resizeMode="contain" style={{ width: size * LOGO_RATIO, height: size * LOGO_RATIO }} />
+      </View>
+    );
+  }
   return (
     <View
       style={[styles.circle, { width: size, height: size, borderRadius: size / 2, backgroundColor: colorFor(name) }]}
@@ -56,5 +71,6 @@ export function BankAvatar({ name, size = DEFAULT_SIZE }: Props) {
 
 const styles = StyleSheet.create({
   circle: { alignItems: 'center', justifyContent: 'center' },
+  logoCircle: { backgroundColor: colors.surface, overflow: 'hidden' },
   initials: { color: colors.onPrimary, fontWeight: '700' },
 });

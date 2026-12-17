@@ -12,6 +12,8 @@ import { linearGradient } from './gradient';
 
 type Props = {
   bankName: string;
+  /** The bank's logo, if loaded. */
+  logoUri?: string;
   /** The headline rate in percent, e.g. 3.1. */
   rate: number;
   /** Small label above the rate, e.g. "Номинална каматна стапка". */
@@ -28,13 +30,13 @@ const RIBBON_ICON = 14;
 const GOLD_FILL = linearGradient(gradients.gold);
 
 /** Top of a detail screen: bank, the big rate counting up on a drifting navy gradient, and the best-offer ribbon. */
-export function OfferHero({ bankName, rate, rateLabel, secondary, bestLabel }: Props) {
+export function OfferHero({ bankName, logoUri, rate, rateLabel, secondary, bestLabel }: Props) {
   return (
     <Animated.View entering={FadeInDown.duration(motion.enter)} style={styles.shadow}>
       <GradientFill stops={gradients.hero} sheen style={styles.card}>
         <View style={styles.bankRow}>
           <View style={styles.ring}>
-            <BankAvatar name={bankName} size={AVATAR_SIZE} />
+            <BankAvatar name={bankName} size={AVATAR_SIZE} logoUri={logoUri} />
           </View>
           <Text style={styles.bank} numberOfLines={2}>
             {bankName}

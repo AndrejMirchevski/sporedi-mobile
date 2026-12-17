@@ -14,7 +14,12 @@ export type Bank = {
   shortName: string;
   /** Bank's home page. */
   website: string;
+  /** Logo as a `data:image/png;base64,...` URI. Only the single-bank endpoint has it, so it is missing in the bank list. */
+  logoUri?: string;
 };
+
+/** Logo URIs by bank id. A bank whose logo could not be loaded is simply missing. */
+export type BankLogos = ReadonlyMap<number, string>;
 
 export type Currency = {
   id: number;

@@ -115,7 +115,9 @@ export async function getLoanTerms(): Promise<number[]> {
 /** One bank. Throws ApiError(400) for an unknown id, like the API. */
 export async function getBank(id: number): Promise<Bank> {
   if (USE_MOCKS) {
-    const raw = mocks.mockBanks.data.find((bank) => bank.bankId === id);
+    // Only bank 1 has a captured detail (with logo); the others fall back to the list entry without one.
+    const detail = mocks.mockBankDetail.data;
+    const raw = detail.bankId === id ? detail : mocks.mockBanks.data.find((bank) => bank.bankId === id);
     if (!raw) throw new ApiError(400, `unknown bank ${id}`);
     return mapBank(raw);
   }

@@ -11,6 +11,8 @@ import { UpdatedAt } from '@/ui/UpdatedAt';
 
 type Props = {
   deposit: Deposit;
+  /** The bank's logo, if loaded. */
+  logoUri?: string;
   /** Highest rate in the current list: shows the "Најдобра понуда" chip. */
   isBest?: boolean;
   /** Picked for comparison: gold border. */
@@ -22,7 +24,7 @@ type Props = {
 };
 
 /** One deposit offer on the list: bank, big rate, key facts as chips, minimum amount and data date. */
-export function DepositCard({ deposit, isBest = false, selected = false, onPress, onLongPress, index }: Props) {
+export function DepositCard({ deposit, logoUri, isBest = false, selected = false, onPress, onLongPress, index }: Props) {
   const t = useStrings();
   const rate = formatPercent(deposit.nominalRate);
   const term = formatTerm(deposit.isSight ? null : deposit.termMonths);
@@ -36,7 +38,7 @@ export function DepositCard({ deposit, isBest = false, selected = false, onPress
       accessibilityLabel={`${deposit.bankName}, ${rate}, ${term}`}
     >
       <View style={styles.top}>
-        <BankAvatar name={deposit.bankName} />
+        <BankAvatar name={deposit.bankName} logoUri={logoUri} />
         <Text style={styles.bank} numberOfLines={3}>
           {deposit.bankName}
         </Text>

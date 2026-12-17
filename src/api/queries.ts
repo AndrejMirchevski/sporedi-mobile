@@ -3,11 +3,12 @@
  * Lookups (banks, currencies, types) change rarely and are cached for 24 hours.
  * Offers (deposits, loans) are cached for 10 minutes; pull-to-refresh calls `refetch()`.
  */
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQueries, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 
-import type { Deposit, DepositFilters, Loan, LoanFilters } from '@/domain/types';
+import type { Bank, BankLogos, Deposit, DepositFilters, Loan, LoanFilters } from '@/domain/types';
 
 import {
+  getBank,
   getBanks,
   getCurrencies,
   getDeposits,
@@ -28,6 +29,7 @@ const RATES_STALE_MS = HOUR_MS;
 /** Query keys, exported so a screen can invalidate or prefetch without typing key strings. */
 export const queryKeys = {
   banks: ['banks'],
+  bank: (id: number) => ['bank', id],
   currencies: ['currencies'],
   rateTypes: ['rateTypes'],
   loanTypes: ['loanTypes'],
@@ -62,6 +64,32 @@ export const useDepositTerms = () =>
 
 export const useLoanTerms = () =>
   useQuery({ queryKey: queryKeys.loanTerms, queryFn: getLoanTerms, staleTime: LOOKUP_STALE_MS });
+
+/** Module-level so TanStack can memoise it: the same results give the same map, and lists do not re-render. */
+function collectLogos(results: UseQueryResult<Bank>[]): BankLogos {
+  const logos = new Map<number, string>();
+  for (const { data } of results) {
+    if (data?.logoUri) logos.set(data.id, data.logoUri);
+  }
+  return logos;
+}
+
+/**
+ * Logos of all active banks, fetched with one request per bank (the bank list has no logos).
+ * Never fails: a bank whose request failed or has no logo is just missing from the map.
+ */
+export function useBankLogos(): BankLogos {
+  const { data: banks } = useBanks();
+  return useQueries({
+    queries: (banks ?? []).map((bank) => ({
+      queryKey: queryKeys.bank(bank.id),
+      queryFn: () => getBank(bank.id),
+      staleTime: LOOKUP_STALE_MS,
+      retry: false,
+    })),
+    combine: collectLogos,
+  });
+}
 
 // ---------- Offers ----------
 

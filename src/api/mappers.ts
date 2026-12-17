@@ -20,6 +20,7 @@ import { sortRates } from '@/lib/rates';
 import { ApiError } from './client';
 import type {
   RawBank,
+  RawBankDetail,
   RawCurrency,
   RawDeadlineMonths,
   RawDeposit,
@@ -48,8 +49,10 @@ export function activeOnly<T extends { isActive: boolean }>(items: T[]): T[] {
   return items.filter((item) => item.isActive);
 }
 
-export function mapBank(raw: RawBank): Bank {
-  return { id: raw.bankId, name: raw.description, shortName: raw.shortName, website: raw.baseUrl };
+export function mapBank(raw: RawBank | RawBankDetail): Bank {
+  const bank: Bank = { id: raw.bankId, name: raw.description, shortName: raw.shortName, website: raw.baseUrl };
+  const logo = 'logo' in raw ? raw.logo || raw.logoBase64 : '';
+  return logo ? { ...bank, logoUri: `data:image/png;base64,${logo}` } : bank;
 }
 
 export function mapCurrency(raw: RawCurrency): Currency {

@@ -11,6 +11,8 @@ import { UpdatedAt } from '@/ui/UpdatedAt';
 
 type Props = {
   loan: Loan;
+  /** The bank's logo, if loaded. */
+  logoUri?: string;
   /** Lowest СВТ in the current list: shows the "Најдобра понуда" chip. */
   isBest?: boolean;
   /** Picked for comparison: gold border. */
@@ -22,7 +24,7 @@ type Props = {
 };
 
 /** One loan offer on the list: bank, nominal rate with СВТ under it, key facts as chips, maximum amount and data date. */
-export function LoanCard({ loan, isBest = false, selected = false, onPress, onLongPress, index }: Props) {
+export function LoanCard({ loan, logoUri, isBest = false, selected = false, onPress, onLongPress, index }: Props) {
   const t = useStrings();
   const rate = formatPercent(loan.nominalRate);
   // A missing or zero СВТ means the bank did not publish it: never show "0,00%".
@@ -38,7 +40,7 @@ export function LoanCard({ loan, isBest = false, selected = false, onPress, onLo
       accessibilityLabel={`${loan.bankName}, ${rate}, ${totalCostText}`}
     >
       <View style={styles.top}>
-        <BankAvatar name={loan.bankName} />
+        <BankAvatar name={loan.bankName} logoUri={logoUri} />
         <Text style={styles.bank} numberOfLines={3}>
           {loan.bankName}
         </Text>

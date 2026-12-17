@@ -7,7 +7,7 @@ import { BankAvatar } from '@/ui/BankAvatar';
 
 import type { CompareRow } from './compareRows';
 
-export type CompareColumn = { id: string; bankName: string };
+export type CompareColumn = { id: string; bankName: string; logoUri?: string };
 
 type Props = {
   columns: CompareColumn[];
@@ -54,7 +54,7 @@ export function CompareTable({ columns, rows, onRemove }: Props) {
           <View key={column.id} style={{ width: columnWidth }}>
             <View style={styles.headerCell}>
               <View style={styles.headerTop}>
-                <BankAvatar name={column.bankName} size={AVATAR_SIZE} />
+                <BankAvatar name={column.bankName} size={AVATAR_SIZE} logoUri={column.logoUri} />
                 <Pressable
                   onPress={() => onRemove(column.id)}
                   accessibilityRole="button"
