@@ -24,4 +24,5 @@ Newest entries on top. Keep each entry to a few lines.
 <!-- Format: - [ ] @Role: what you need, why, which task it blocks -->
 
 ## Breaking changes
+- Added by the API agent at Andrej's request (T22), please review in the PR: `DepositDetailScreen`: `<DepositCalculator deposit={deposit} />` now sits in the calculator slot (T22). No prop or hook changed.
 - Changed by the Loans agent at Andrej's request (T18), so please review in the PR: `DepositFilterBar` layout is now Валута | Рок in one row and "Тип на каматна стапка" alone on a full-width row (it was cut off in a third of the width). Filter and detail label texts follow sporedi.nbrm.mk (`mk.filters.rateType` = "Тип на каматна стапка", `mk.detail.rateType` the same, `mk.detail.minAmount` = "Минимален износ на депозит"). `Select` labels can wrap to 2 lines. No prop or hook changed.

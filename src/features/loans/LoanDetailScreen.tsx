@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 
 import { useLoanById } from '@/api/queries';
+import { LoanCalculator } from '@/features/calculator/components/LoanCalculator';
 import { mk } from '@/i18n/mk';
 import { resolveBankLink } from '@/lib/bankLink';
 import { formatDate, formatMoney, formatPercent, formatTerm } from '@/lib/format';
@@ -97,8 +98,7 @@ export function LoanDetailScreen() {
         <CollapsibleText text={loan.info.trim() || NO_VALUE} />
       </Card>
 
-      {/* T22: LoanCalculator goes here. */}
-
+      <LoanCalculator loan={loan} />
     </Screen>
   );
 }
