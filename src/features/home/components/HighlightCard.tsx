@@ -13,6 +13,8 @@ type Props = {
   /** Percent, e.g. 4.5. */
   rate: number;
   bankName: string;
+  /** The bank's logo, if loaded. */
+  logoUri?: string;
   /** Context chips under the bank: term, kind of deposit, loan type … */
   context: readonly string[];
   /** Position on the screen, for the entrance animation. */
@@ -24,7 +26,7 @@ const ICON_SIZE = 20;
 const AVATAR_SIZE = 36;
 
 /** A tappable "best offer" card: label, big rate, bank and context chips. */
-export function HighlightCard({ label, rate, bankName, context, enterIndex, onPress }: Props) {
+export function HighlightCard({ label, rate, bankName, logoUri, context, enterIndex, onPress }: Props) {
   return (
     <Card
       onPress={onPress}
@@ -38,7 +40,7 @@ export function HighlightCard({ label, rate, bankName, context, enterIndex, onPr
           <Ionicons name="chevron-forward" size={ICON_SIZE} color={colors.textMuted} />
         </View>
         <View style={styles.bankRow}>
-          <BankAvatar name={bankName} size={AVATAR_SIZE} />
+          <BankAvatar name={bankName} size={AVATAR_SIZE} logoUri={logoUri} />
           <Text style={styles.bank} numberOfLines={2}>
             {bankName}
           </Text>

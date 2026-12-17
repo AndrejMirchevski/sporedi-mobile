@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useBankLogos } from '@/api/queries';
 import type { Strings } from '@/i18n';
 import { useStrings } from '@/i18n/LanguageProvider';
 import type { DepositPick, LoanPick } from '@/lib/advisor';
 import { formatMoney, formatPercent, formatTerm } from '@/lib/format';
+import { logoFor } from '@/lib/bankLogo';
 import { reliableTotalCostRate } from '@/lib/loanCost';
 import { colors, radius, spacing, typography } from '@/theme';
 
@@ -38,6 +40,7 @@ function loanLines(t: Strings, { offer, monthly, totalPaid }: LoanPick): ResultL
 /** The recommendation: a short intro, one card per offer, and the disclaimer. Or a message when nothing fits. */
 export function ResultBlock({ kind, depositPicks, loanPicks }: Props) {
   const t = useStrings();
+  const logos = useBankLogos();
   const count = kind === 'deposit' ? depositPicks.length : loanPicks.length;
   if (count === 0) return <Bubble from="bot" text={t.help.result.none} />;
 
@@ -52,6 +55,7 @@ export function ResultBlock({ kind, depositPicks, loanPicks }: Props) {
             <OfferResult
               key={pick.offer.id}
               bankName={pick.offer.bankName}
+              logoUri={logoFor(logos, pick.offer.bankId)}
               rate={pick.offer.nominalRate}
               term={
                 pick.offer.isSight
@@ -68,6 +72,7 @@ export function ResultBlock({ kind, depositPicks, loanPicks }: Props) {
             <OfferResult
               key={pick.offer.id}
               bankName={pick.offer.bankName}
+              logoUri={logoFor(logos, pick.offer.bankId)}
               rate={pick.offer.nominalRate}
               term={pick.offer.termMonths === null ? formatTerm(null) : loanTermLabel(t, pick.offer.termMonths)}
               lines={loanLines(t, pick)}

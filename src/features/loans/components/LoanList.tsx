@@ -3,11 +3,12 @@ import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { userMessage } from '@/api/client';
-import { useLoans } from '@/api/queries';
+import { useBankLogos, useLoans } from '@/api/queries';
 import type { Loan } from '@/domain/types';
 import { useStrings } from '@/i18n/LanguageProvider';
 import { applyLoanAdvancedFilters } from '@/lib/advancedFilters';
 import { reliableTotalCostRate } from '@/lib/loanCost';
+import { logoFor } from '@/lib/bankLogo';
 import { sortBy } from '@/lib/sort';
 import { useLoanExport } from '@/features/export/useLoanExport';
 import { useCompareSelection } from '@/store/compareSelection';
@@ -33,6 +34,9 @@ type Props = {
 /** Filter bar plus the sorted loan offers, with loading, error and empty states. */
 export function LoanList({ state }: Props) {
   const t = useStrings();
+  const logos = useBankLogos();
+  // Re-render the rows when the language changes or a logo arrives.
+  const rowsState = useMemo(() => ({ t, logos }), [t, logos]);
   const { filters, setFilter, secured, setSecured, advanced, sort, setSort, reset } = state;
   const { data, isPending, isError, error, refetch, isRefetching, isPlaceholderData } = useLoans(filters);
   const compare = useCompareSelection();
@@ -95,8 +99,7 @@ export function LoanList({ state }: Props) {
       <FlatList
         data={loans}
         keyExtractor={(item) => item.id}
-        // Re-render the rows when the language changes (the strings object is new for each language).
-        extraData={t}
+        extraData={rowsState}
         contentContainerStyle={styles.list}
         style={isPlaceholderData ? styles.refreshing : undefined}
         ListHeaderComponent={header}
@@ -109,6 +112,7 @@ export function LoanList({ state }: Props) {
             <LoanCard
               index={index}
               loan={item}
+              logoUri={logoFor(logos, item.bankId)}
               isBest={isBest}
               selected={compare.isSelected(item.id)}
               onLongPress={() => toggleCompare(item)}

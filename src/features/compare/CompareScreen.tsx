@@ -1,6 +1,8 @@
 import { StyleSheet, Text } from 'react-native';
 
+import { useBankLogos } from '@/api/queries';
 import { useStrings } from '@/i18n/LanguageProvider';
+import { logoFor } from '@/lib/bankLogo';
 import { useCompareSelection } from '@/store/compareSelection';
 import { colors, spacing, typography } from '@/theme';
 import { Button } from '@/ui/Button';
@@ -16,6 +18,7 @@ import { depositRows, isDeposit, isLoan, loanRows } from './components/compareRo
 export function CompareScreen() {
   const t = useStrings();
   const compare = useCompareSelection();
+  const logos = useBankLogos();
 
   if (compare.count === 0) {
     return (
@@ -32,9 +35,15 @@ export function CompareScreen() {
   // Starts afresh when the kind or currency changes, so the default amount fits.
   const calculatorKey = `${compare.kind}-${compare.items[0].currency}`;
 
+  const columns = compare.items.map((item) => ({
+    id: item.id,
+    bankName: item.bankName,
+    logoUri: logoFor(logos, item.bankId),
+  }));
+
   return (
     <Screen title={t.compare.title} scroll>
-      <CompareTable columns={compare.items} rows={rows} onRemove={compare.remove} />
+      <CompareTable columns={columns} rows={rows} onRemove={compare.remove} />
       {compare.count > 1 ? (
         <CompareExportButton
           selection={compare.kind === 'loan' ? { kind: 'loan', offers: loans } : { kind: 'deposit', offers: deposits }}

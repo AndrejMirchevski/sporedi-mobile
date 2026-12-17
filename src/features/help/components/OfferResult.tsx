@@ -13,6 +13,8 @@ export type ResultLine = { label: string; value: string };
 
 type Props = {
   bankName: string;
+  /** The bank's logo, if loaded. */
+  logoUri?: string;
   /** Nominal rate in percent. */
   rate: number;
   /** This offer's own term ("12 месеци", "5 години", "По видување · проценка за 12 месеци"). */
@@ -27,12 +29,12 @@ type Props = {
 const AVATAR_SIZE = 40;
 
 /** One recommended offer: bank, rate, its term, the estimate for the user's amount, and a button to open it. */
-export function OfferResult({ bankName, rate, term, lines, updatedAt, onOpen, enterIndex }: Props) {
+export function OfferResult({ bankName, logoUri, rate, term, lines, updatedAt, onOpen, enterIndex }: Props) {
   const t = useStrings();
   return (
     <Card enterIndex={enterIndex}>
       <View style={styles.header}>
-        <BankAvatar name={bankName} size={AVATAR_SIZE} />
+        <BankAvatar name={bankName} size={AVATAR_SIZE} logoUri={logoUri} />
         <Text style={styles.bank}>{bankName}</Text>
         <View style={styles.rateBox}>
           <Text style={styles.rate}>{formatPercent(rate)}</Text>

@@ -2,10 +2,11 @@ import { router } from 'expo-router';
 import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { userMessage } from '@/api/client';
-import { useBanks, useDeposits, useLoans } from '@/api/queries';
+import { useBankLogos, useBanks, useDeposits, useLoans } from '@/api/queries';
 import type { Strings } from '@/i18n';
 import { useStrings } from '@/i18n/LanguageProvider';
 import { formatDate, formatTerm } from '@/lib/format';
+import { logoFor } from '@/lib/bankLogo';
 import { mapsSearchUrl } from '@/lib/maps';
 import { colors, spacing, typography } from '@/theme';
 import { ErrorState } from '@/ui/ErrorState';
@@ -41,6 +42,7 @@ export function HomeScreen() {
   const deposits = useDeposits();
   const loans = useLoans();
   const banks = useBanks();
+  const logos = useBankLogos();
 
   const refetchAll = () => Promise.all([deposits.refetch(), loans.refetch(), banks.refetch()]);
   const refreshing = deposits.isRefetching || loans.isRefetching || banks.isRefetching;
@@ -78,6 +80,7 @@ export function HomeScreen() {
             label={t.home.bestDeposit}
             rate={deposit.nominalRate}
             bankName={deposit.bankName}
+            logoUri={logoFor(logos, deposit.bankId)}
             context={[formatTerm(deposit.termMonths), t.home.denarDeposit]}
             enterIndex={0}
             onPress={() => router.push({ pathname: '/deposit/[id]', params: { id: deposit.id } })}
@@ -95,6 +98,7 @@ export function HomeScreen() {
             label={t.home.cheapestLoan}
             rate={loan.totalCostRate}
             bankName={loan.bankName}
+            logoUri={logoFor(logos, loan.bankId)}
             context={[loan.loanType, formatTerm(loan.termMonths)]}
             enterIndex={1}
             onPress={() => router.push({ pathname: '/loan/[id]', params: { id: loan.id } })}

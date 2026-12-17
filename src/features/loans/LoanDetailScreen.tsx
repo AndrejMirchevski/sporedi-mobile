@@ -2,9 +2,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, StyleSheet, Text } from 'react-native';
 
-import { useLoanById } from '@/api/queries';
+import { useBankLogos, useLoanById } from '@/api/queries';
 import { LoanCalculator } from '@/features/calculator/components/LoanCalculator';
 import { useStrings } from '@/i18n/LanguageProvider';
+import { logoFor } from '@/lib/bankLogo';
 import { resolveBankLink } from '@/lib/bankLink';
 import { mapsSearchUrl } from '@/lib/maps';
 import { formatDate, formatMoney, formatPercent, formatTerm } from '@/lib/format';
@@ -25,6 +26,7 @@ export function LoanDetailScreen() {
   // `best` is '1' when the list marked this offer "Најдобра понуда" for its filters.
   const { id, best } = useLocalSearchParams<{ id: string; best?: string }>();
   const loan = useLoanById(id);
+  const logos = useBankLogos();
   const [opening, setOpening] = useState(false);
   // Which note to show under the button; the text is looked up at render time, so it follows a language switch.
   const [linkNote, setLinkNote] = useState<'bankPageGone' | 'openBankPageFailed' | 'mapFailed' | null>(null);
@@ -89,6 +91,7 @@ export function LoanDetailScreen() {
     <Screen title={loan.bankName} onBack={router.back} scroll footer={footer}>
       <OfferHero
         bankName={loan.bankName}
+        logoUri={logoFor(logos, loan.bankId)}
         rate={loan.nominalRate}
         rateLabel={t.detail.nominalRate}
         secondary={`${t.card.totalCost} ${totalCost}`}
