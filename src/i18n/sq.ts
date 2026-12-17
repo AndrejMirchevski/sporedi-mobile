@@ -401,6 +401,18 @@ export const sq: Strings = {
       helpLoan: 'Më ndihmo me kredi',
     },
   },
+  borrow: {
+    title: 'Sa mund të marr hua?',
+    payment: 'Kësti mujor që mund ta paguaj',
+    paymentPlaceholder: 'p.sh. 10.000',
+    denarsOnly: 'Vetëm kredi në denarë.',
+    enterPayment: 'Shkruani një këst mujor për të parë sa mund të merrni hua.',
+    upTo: (amount: string): string => `deri në ${amount}`,
+    nominalRate: 'Norma nominale',
+    capped: 'E kufizuar në shumën maksimale të bankës.',
+    disclaimer: 'Banka vendos në bazë të të ardhurave dhe historisë suaj të kredisë.',
+    showAll: 'Shfaqi të gjitha',
+  },
   exportData: {
     button: 'Eksporto',
     sheetTitle: 'Eksporto ofertat',

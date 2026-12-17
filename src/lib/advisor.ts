@@ -26,7 +26,7 @@ function isValidAmount(amount: number): boolean {
 }
 
 /** Keeps the first (best) offer of each bank, so the user sees different banks. */
-function onePerBank<T extends { bankName: string }>(sorted: readonly T[]): T[] {
+export function onePerBank<T extends { bankName: string }>(sorted: readonly T[]): T[] {
   const seen = new Set<string>();
   return sorted.filter((offer) => {
     const key = nameKey(offer.bankName);

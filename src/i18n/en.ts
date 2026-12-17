@@ -398,6 +398,18 @@ export const en: Strings = {
       helpLoan: 'Help me with a loan',
     },
   },
+  borrow: {
+    title: 'How much can I borrow?',
+    payment: 'Monthly payment I can afford',
+    paymentPlaceholder: 'e.g. 10.000',
+    denarsOnly: 'Denar loans only.',
+    enterPayment: 'Enter a monthly payment to see how much you could borrow.',
+    upTo: (amount: string): string => `up to ${amount}`,
+    nominalRate: 'Nominal rate',
+    capped: 'Limited to the bank’s maximum amount.',
+    disclaimer: 'The bank decides based on your income and credit history.',
+    showAll: 'Show all',
+  },
   exportData: {
     button: 'Export',
     sheetTitle: 'Export offers',

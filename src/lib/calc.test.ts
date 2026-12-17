@@ -1,4 +1,13 @@
-import { depositGrowth, depositInterest, loanMonthlyPayment, loanTotalInterest, loanTotalPaid } from './calc';
+import {
+  depositGrowth,
+  depositInterest,
+  loanMonthlyPayment,
+  loanPrincipalForPayment,
+  loanTotalCostRepaid,
+  loanTotalInterest,
+  loanTotalPaid,
+  repaymentMultiple,
+} from './calc';
 
 describe('depositInterest', () => {
   it('uses simple interest over the term', () => {
@@ -44,6 +53,36 @@ describe('loan calculations', () => {
   });
 });
 
+describe('loanPrincipalForPayment', () => {
+  it('lends about 517.000 for 10.000 a month at 6% over 60 months', () => {
+    expect(loanPrincipalForPayment(10000, 6, 60)).toBeCloseTo(517255.61, 2);
+  });
+
+  it('is the exact inverse of loanMonthlyPayment', () => {
+    for (const [principal, rate, months] of [
+      [300000, 6, 60],
+      [50000, 0, 12],
+      [3000000, 4.35, 360],
+      [120000, 11.9, 24],
+    ]) {
+      const payment = loanMonthlyPayment(principal, rate, months)!;
+      expect(loanPrincipalForPayment(payment, rate, months)).toBeCloseTo(principal, 4);
+    }
+  });
+
+  it('multiplies the payment by the term at 0%', () => {
+    expect(loanPrincipalForPayment(1000, 0, 12)).toBe(12000);
+  });
+
+  it('returns null for invalid input', () => {
+    expect(loanPrincipalForPayment(0, 6, 60)).toBeNull();
+    expect(loanPrincipalForPayment(-1, 6, 60)).toBeNull();
+    expect(loanPrincipalForPayment(1000, -1, 60)).toBeNull();
+    expect(loanPrincipalForPayment(1000, 6, 0)).toBeNull();
+    expect(loanPrincipalForPayment(NaN, 6, 60)).toBeNull();
+  });
+});
+
 describe('depositGrowth', () => {
   it('has one point per month up to 12 months', () => {
     const points = depositGrowth(100000, 3, 6);
@@ -76,5 +115,38 @@ describe('depositGrowth', () => {
     expect(depositGrowth(1000, -1, 12)).toBeNull();
     expect(depositGrowth(1000, 3, 0)).toBeNull();
     expect(depositGrowth(NaN, 3, 12)).toBeNull();
+  });
+});
+
+describe('loanTotalCostRepaid', () => {
+  it('repays a little less at 7% СВТ than at 7% nominal, because СВТ is an effective annual rate', () => {
+    const atTotalCost = loanTotalCostRepaid(300000, 7, 60);
+    const atNominal = loanTotalPaid(300000, 7, 60);
+    expect(atTotalCost).not.toBeNull();
+    expect(atTotalCost!).toBeLessThan(atNominal!);
+    expect(atTotalCost!).toBeGreaterThan(300000);
+  });
+
+  it('matches a monthly annuity at (1 + СВТ)^(1/12) − 1', () => {
+    const r = Math.pow(1.12, 1 / 12) - 1;
+    const expected = ((100000 * r) / (1 - Math.pow(1 + r, -12))) * 12;
+    expect(loanTotalCostRepaid(100000, 12, 12)).toBeCloseTo(expected, 6);
+  });
+
+  it('gives back the principal at 0% and null for invalid input', () => {
+    expect(loanTotalCostRepaid(1000, 0, 12)).toBe(1000);
+    expect(loanTotalCostRepaid(0, 7, 12)).toBeNull();
+    expect(loanTotalCostRepaid(1000, 7, 0)).toBeNull();
+  });
+});
+
+describe('repaymentMultiple', () => {
+  it('divides the repaid amount by the principal', () => {
+    expect(repaymentMultiple(300000, 412000)).toBeCloseTo(1.3733, 4);
+  });
+
+  it('returns null when there is nothing to divide', () => {
+    expect(repaymentMultiple(300000, null)).toBeNull();
+    expect(repaymentMultiple(0, 1000)).toBeNull();
   });
 });

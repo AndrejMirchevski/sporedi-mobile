@@ -1,4 +1,4 @@
-import { formatDate, formatMoney, formatPercent, formatRate, formatTerm } from './format';
+import { formatDate, formatMoney, formatMultiple, formatPercent, formatRate, formatTerm } from './format';
 
 describe('formatMoney', () => {
   it('formats denars, euros and other currencies', () => {
@@ -58,5 +58,19 @@ describe('formatDate', () => {
   it('returns a dash for bad input', () => {
     expect(formatDate('')).toBe('—');
     expect(formatDate('not a date')).toBe('—');
+  });
+});
+
+describe('formatMoney with whole amounts', () => {
+  it('drops the decimals when asked', () => {
+    expect(formatMoney(300000, 'MKD', 0)).toBe('300.000 ден.');
+    expect(formatMoney(411999.6, 'MKD', 0)).toBe('412.000 ден.');
+  });
+});
+
+describe('formatMultiple', () => {
+  it('writes the multiple with a decimal comma and an x', () => {
+    expect(formatMultiple(1.37333)).toBe('1,37x');
+    expect(formatMultiple(null)).toBe('—');
   });
 });

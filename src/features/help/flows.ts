@@ -178,6 +178,8 @@ const menuNodes = {
       goto(t.help.menu.explain, 'explain'),
       goto(t.help.menu.howTo, 'howTo'),
       goto(t.help.menu.compare, 'compareHelp'),
+      // Opens on top of the chat, so "back" returns to it.
+      open(t.borrow.title, '/borrow', true),
     ],
   },
   compareHelp: {

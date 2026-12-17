@@ -48,10 +48,35 @@ export function loanMonthlyPayment(principal: number, ratePercent: number, month
   return (principal * r) / (1 - Math.pow(1 + r, -months));
 }
 
+/** The largest loan a monthly payment can repay: the exact inverse of `loanMonthlyPayment`. */
+export function loanPrincipalForPayment(payment: number, ratePercent: number, months: number): number | null {
+  if (!isValid(payment, ratePercent, months)) return null;
+  const r = ratePercent / 100 / 12;
+  if (r === 0) return payment * months;
+  return (payment * (1 - Math.pow(1 + r, -months))) / r;
+}
+
 /** Everything the borrower pays back: monthly payment × months. */
 export function loanTotalPaid(principal: number, ratePercent: number, months: number): number | null {
   const monthly = loanMonthlyPayment(principal, ratePercent, months);
   return monthly === null ? null : monthly * months;
+}
+
+/**
+ * Everything the borrower pays back when the loan costs its СВТ (total cost rate), so fees are included.
+ * СВТ is an effective annual rate: the monthly rate is (1 + СВТ)^(1/12) − 1, repaid as an annuity.
+ */
+export function loanTotalCostRepaid(principal: number, totalCostRatePercent: number, months: number): number | null {
+  if (!isValid(principal, totalCostRatePercent, months)) return null;
+  const r = Math.pow(1 + totalCostRatePercent / 100, 1 / 12) - 1;
+  if (r === 0) return principal;
+  return ((principal * r) / (1 - Math.pow(1 + r, -months))) * months;
+}
+
+/** How many times the borrowed amount is paid back: 412.000 for 300.000 → 1.37. */
+export function repaymentMultiple(principal: number, repaid: number | null): number | null {
+  if (repaid === null || !Number.isFinite(principal) || principal <= 0) return null;
+  return repaid / principal;
 }
 
 /** Interest part of the total paid: total − principal. */

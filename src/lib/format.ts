@@ -20,11 +20,17 @@ function formatNumber(value: number, decimals: number): string {
 /**
  * Money with the currency written after the amount.
  * `formatMoney(60000, 'MKD')` → "60.000,00 ден.", EUR → "60.000,00 €", any other code is printed as given.
- * `null` gives "—".
+ * `null` gives "—". Pass `decimals = 0` for whole amounts in a sentence: "300.000 ден.".
  */
-export function formatMoney(amount: number | null, currency: string): string {
+export function formatMoney(amount: number | null, currency: string, decimals = 2): string {
   if (amount === null || !Number.isFinite(amount)) return getStrings().format.empty;
-  return `${formatNumber(amount, 2)} ${currencyLabel(currency)}`;
+  return `${formatNumber(amount, decimals)} ${currencyLabel(currency)}`;
+}
+
+/** `formatMultiple(1.3733)` → "1,37x". `null` gives "—". */
+export function formatMultiple(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) return getStrings().format.empty;
+  return `${formatNumber(value, 2)}x`;
 }
 
 /** The currency as written after an amount: "ден." for MKD ("MKD" in EN/SQ), "€" for EUR, any other code as given. */
