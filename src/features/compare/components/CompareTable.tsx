@@ -20,9 +20,11 @@ const MIN_COLUMN_WIDTH = 112;
 /** Screen padding on each side (the Screen's scroll content). */
 const SCREEN_PADDING = spacing.lg;
 /** Fixed heights keep the label column and the offer columns lined up. */
-const ROW_HEIGHT = 56;
+const ROW_HEIGHT = 64;
 const HEADER_HEIGHT = 100;
 const AVATAR_SIZE = 36;
+/** The denar equivalent shrinks up to this much before it is cut off. */
+const SUB_MIN_SCALE = 0.75;
 const CLOSE_SIZE = 44;
 const BEST_ICON_SIZE = 16;
 const CLOSE_ICON_SIZE = 20;
@@ -75,12 +77,19 @@ export function CompareTable({ columns, rows, onRemove }: Props) {
                   key={row.label}
                   style={[styles.cell, cell.best && styles.bestCell]}
                   accessible
-                  accessibilityLabel={`${row.label}: ${cell.text}${cell.best ? `, ${t.compare.best}` : ''}`}
+                  accessibilityLabel={`${row.label}: ${cell.text}${cell.sub ? `, ${cell.sub}` : ''}${cell.best ? `, ${t.compare.best}` : ''}`}
                 >
                   {cell.best ? <Ionicons name="checkmark-circle" size={BEST_ICON_SIZE} color={colors.success} /> : null}
-                  <Text style={[styles.value, cell.best && styles.bestValue]} numberOfLines={2}>
-                    {cell.text}
-                  </Text>
+                  <View style={styles.valueBox}>
+                    <Text style={[styles.value, cell.best && styles.bestValue]} numberOfLines={2}>
+                      {cell.text}
+                    </Text>
+                    {cell.sub ? (
+                      <Text style={styles.sub} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={SUB_MIN_SCALE}>
+                        {cell.sub}
+                      </Text>
+                    ) : null}
+                  </View>
                 </View>
               );
             })}
@@ -123,6 +132,8 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   bestCell: { backgroundColor: colors.successSoft },
-  value: { ...typography.body, fontWeight: '600', color: colors.text, flexShrink: 1 },
+  valueBox: { flexShrink: 1 },
+  value: { ...typography.body, fontWeight: '600', color: colors.text },
+  sub: { ...typography.caption, color: colors.textMuted },
   bestValue: { color: colors.success },
 });

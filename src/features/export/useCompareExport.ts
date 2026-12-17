@@ -1,3 +1,4 @@
+import { useExchangeRates } from '@/api/queries';
 import type { Deposit, Loan } from '@/domain/types';
 import { depositTable, latestUpdatedAt, loanTable } from '@/lib/export/offerTables';
 import type { ExportAction, ExportFormat } from '@/lib/export/types';
@@ -12,12 +13,13 @@ export type CompareExportSelection =
 /** Export of the compared offers, one row per offer. `run(format)` makes the file and opens the share sheet. */
 export function useCompareExport(selection: CompareExportSelection) {
   const runner = useExportRunner();
+  const rates = useExchangeRates().data ?? null;
 
   const run = (format: ExportFormat, action: ExportAction) => {
     void runner.run({
       kind: 'compare',
       format,
-      table: selection.kind === 'deposit' ? depositTable(selection.offers) : loanTable(selection.offers),
+      table: selection.kind === 'deposit' ? depositTable(selection.offers, rates) : loanTable(selection.offers, rates),
       updatedAt: latestUpdatedAt(selection.offers),
       filters: '',
       action,

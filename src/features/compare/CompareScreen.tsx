@@ -1,8 +1,9 @@
 import { StyleSheet, Text } from 'react-native';
 
-import { useBankLogos } from '@/api/queries';
+import { useBankLogos, useExchangeRates } from '@/api/queries';
 import { useStrings } from '@/i18n/LanguageProvider';
 import { logoFor } from '@/lib/bankLogo';
+import { canConvertAll } from '@/lib/currency';
 import { useCompareSelection } from '@/store/compareSelection';
 import { colors, spacing, typography } from '@/theme';
 import { Button } from '@/ui/Button';
@@ -19,6 +20,7 @@ export function CompareScreen() {
   const t = useStrings();
   const compare = useCompareSelection();
   const logos = useBankLogos();
+  const rates = useExchangeRates().data ?? null;
 
   if (compare.count === 0) {
     return (
@@ -30,10 +32,14 @@ export function CompareScreen() {
 
   const deposits = compare.items.filter(isDeposit);
   const loans = compare.items.filter(isLoan);
-  const rows = compare.kind === 'loan' ? loanRows(loans) : depositRows(deposits);
-  const sameCurrency = new Set(compare.items.map((item) => item.currency)).size === 1;
+  const rows = compare.kind === 'loan' ? loanRows(loans, rates) : depositRows(deposits, rates);
+  const currencies = new Set(compare.items.map((item) => item.currency));
+  const sameCurrency = currencies.size === 1;
+  // Offers in different currencies are compared in denars, if every currency has an NBRM rate.
+  const convertWith = !sameCurrency && canConvertAll(currencies, rates) ? rates : null;
+  const canCalculate = sameCurrency || convertWith !== null;
   // Starts afresh when the kind or currency changes, so the default amount fits.
-  const calculatorKey = `${compare.kind}-${compare.items[0].currency}`;
+  const calculatorKey = `${compare.kind}-${convertWith ? 'MKD' : compare.items[0].currency}`;
 
   const columns = compare.items.map((item) => ({
     id: item.id,
@@ -50,12 +56,12 @@ export function CompareScreen() {
         />
       ) : null}
       {compare.count === 1 ? <Text style={styles.hint}>{t.compare.addOne}</Text> : null}
-      {compare.count > 1 && !sameCurrency ? <Text style={styles.hint}>{t.compare.mixedCurrencies}</Text> : null}
-      {compare.count > 1 && sameCurrency && compare.kind === 'loan' ? (
-        <CompareCalculator key={calculatorKey} kind="loan" offers={loans} />
+      {compare.count > 1 && !canCalculate ? <Text style={styles.hint}>{t.compare.mixedCurrencies}</Text> : null}
+      {compare.count > 1 && canCalculate && compare.kind === 'loan' ? (
+        <CompareCalculator key={calculatorKey} kind="loan" offers={loans} rates={convertWith} />
       ) : null}
-      {compare.count > 1 && sameCurrency && compare.kind === 'deposit' ? (
-        <CompareCalculator key={calculatorKey} kind="deposit" offers={deposits} />
+      {compare.count > 1 && canCalculate && compare.kind === 'deposit' ? (
+        <CompareCalculator key={calculatorKey} kind="deposit" offers={deposits} rates={convertWith} />
       ) : null}
       <Button label={t.compare.clearAll} variant="secondary" icon="trash-outline" onPress={compare.clear} />
     </Screen>
