@@ -146,6 +146,9 @@ export const mk = {
     bestMarker: 'најдобро',
     addOne: 'Додадете уште една понуда за да ги споредите.',
     mixedCurrencies: 'Калкулаторот работи само за понуди во иста валута.',
+    approx: (value: string): string => `≈ ${value}`,
+    ratesNote: (date: string): string => `Пресметано по средниот курс на НБРМ од ${date}.`,
+    rateMayChange: 'Износот во денари може да се менува со курсот.',
     belowMin: 'Под минималниот износ',
     aboveMax: 'Над максималниот износ',
     // Short row labels: the label column of the compare table is narrow.
@@ -460,6 +463,7 @@ export const mk = {
       totalCost: 'СВТ (%)',
       minAmount: 'Мин. износ',
       maxAmount: 'Макс. износ',
+      amountMkd: 'Износ во ден. (≈)',
       term: 'Рок',
       termMonths: 'Рок (месеци)',
       currency: 'Валута',

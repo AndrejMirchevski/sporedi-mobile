@@ -190,4 +190,16 @@ describe('offer tables', () => {
     expect(latestUpdatedAt([deposit, loan])).toBe('2026-12-17T08:00:00');
     expect(latestUpdatedAt([])).toBeNull();
   });
+
+  it('adds a denar column for foreign amounts only when rates are given', () => {
+    const name = { mk: '', en: '', sq: '' };
+    const rates = { date: '2026-12-17', rates: [{ code: 'EUR', name, rate: 60, change: null }] };
+    const eur: Deposit = { ...deposit, currency: 'EUR', minAmount: 100 };
+    const without = depositTable([deposit, eur]);
+    const withRates = depositTable([deposit, eur], rates);
+    expect(withRates.columns).toHaveLength(without.columns.length + 1);
+    expect(withRates.rows.every((row) => row.length === withRates.columns.length)).toBe(true);
+    expect(withRates.rows[1][6]).toEqual({ text: '6.000,00 ден.', number: 6000, decimals: undefined });
+    expect(depositTable([deposit], rates).columns).toHaveLength(without.columns.length);
+  });
 });

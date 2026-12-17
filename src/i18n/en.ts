@@ -137,6 +137,9 @@ export const en: Strings = {
     bestMarker: 'best',
     addOne: 'Add one more offer to compare them.',
     mixedCurrencies: 'The calculator only works for offers in the same currency.',
+    approx: (value: string): string => `≈ ${value}`,
+    ratesNote: (date: string): string => `Calculated at the NBRM middle exchange rate of ${date}.`,
+    rateMayChange: 'The amount in denars may change with the exchange rate.',
     belowMin: 'Below the minimum amount',
     aboveMax: 'Above the maximum amount',
     rows: {
@@ -441,6 +444,7 @@ export const en: Strings = {
       totalCost: 'APR (%)',
       minAmount: 'Min. amount',
       maxAmount: 'Max. amount',
+      amountMkd: 'Amount in MKD (≈)',
       term: 'Term',
       termMonths: 'Term (months)',
       currency: 'Currency',

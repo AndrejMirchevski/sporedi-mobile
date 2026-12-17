@@ -140,6 +140,9 @@ export const sq: Strings = {
     bestMarker: 'më e mira',
     addOne: 'Shtoni edhe një ofertë për t’i krahasuar.',
     mixedCurrencies: 'Kalkulatori punon vetëm për oferta në të njëjtën valutë.',
+    approx: (value: string): string => `≈ ${value}`,
+    ratesNote: (date: string): string => `Llogaritur me kursin mesatar të Bankës Popullore më ${date}.`,
+    rateMayChange: 'Shuma në denarë mund të ndryshojë me kursin e këmbimit.',
     belowMin: 'Nën shumën minimale',
     aboveMax: 'Mbi shumën maksimale',
     rows: {
@@ -444,6 +447,7 @@ export const sq: Strings = {
       totalCost: 'NKT (%)',
       minAmount: 'Shuma min.',
       maxAmount: 'Shuma maks.',
+      amountMkd: 'Shuma në denarë (≈)',
       term: 'Afati',
       termMonths: 'Afati (muaj)',
       currency: 'Valuta',
