@@ -6,6 +6,7 @@ import { useDepositById } from '@/api/queries';
 import { DepositCalculator } from '@/features/calculator/components/DepositCalculator';
 import { useStrings } from '@/i18n/LanguageProvider';
 import { resolveBankLink } from '@/lib/bankLink';
+import { mapsSearchUrl } from '@/lib/maps';
 import { formatDate, formatMoney, formatPercent, formatTerm } from '@/lib/format';
 import { colors, typography } from '@/theme';
 import { Button } from '@/ui/Button';
@@ -26,7 +27,7 @@ export function DepositDetailScreen() {
   const deposit = useDepositById(id);
   const [opening, setOpening] = useState(false);
   // Which note to show under the button; the text is looked up at render time, so it follows a language switch.
-  const [linkNote, setLinkNote] = useState<'bankPageGone' | 'openBankPageFailed' | null>(null);
+  const [linkNote, setLinkNote] = useState<'bankPageGone' | 'openBankPageFailed' | 'mapFailed' | null>(null);
 
   /** Opens the offer's page; if the bank removed it, opens the bank's home page and says so. */
   const openBankPage = async (url: string) => {
@@ -40,6 +41,16 @@ export function DepositDetailScreen() {
       setLinkNote('openBankPageFailed');
     } finally {
       setOpening(false);
+    }
+  };
+
+  /** Opens a Maps search for the bank, so the user can find a branch near them. */
+  const findBranch = async (bankName: string) => {
+    setLinkNote(null);
+    try {
+      await Linking.openURL(mapsSearchUrl(bankName));
+    } catch {
+      setLinkNote('mapFailed');
     }
   };
 
@@ -57,12 +68,20 @@ export function DepositDetailScreen() {
 
   const { url } = deposit;
 
-  const footer = url ? (
+  const footer = (
     <>
       {linkNote ? <Text style={styles.note}>{t.detail[linkNote]}</Text> : null}
-      <Button label={t.detail.openBankPage} icon="open-outline" loading={opening} onPress={() => openBankPage(url)} />
+      {url ? (
+        <Button label={t.detail.openBankPage} icon="open-outline" loading={opening} onPress={() => openBankPage(url)} />
+      ) : null}
+      <Button
+        label={t.detail.findBranch}
+        icon="location-outline"
+        variant="secondary"
+        onPress={() => findBranch(deposit.bankName)}
+      />
     </>
-  ) : undefined;
+  );
 
   return (
     <Screen title={deposit.bankName} onBack={router.back} scroll footer={footer}>

@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { userMessage } from '@/api/client';
 import { useBanks, useDeposits, useLoans } from '@/api/queries';
 import type { Strings } from '@/i18n';
 import { useStrings } from '@/i18n/LanguageProvider';
 import { formatDate, formatTerm } from '@/lib/format';
+import { mapsSearchUrl } from '@/lib/maps';
 import { colors, spacing, typography } from '@/theme';
 import { ErrorState } from '@/ui/ErrorState';
 import { Loading } from '@/ui/Loading';
@@ -16,6 +17,13 @@ import { HighlightMessage } from './components/HighlightMessage';
 import { QuickActions, type QuickAction } from './components/QuickActions';
 import { bestDeposit, cheapestLoan, latestUpdate } from './highlights';
 
+/** The Maps search word for "bank"; it is always Macedonian, like the bank names in the data. */
+const NEARBY_BANKS_QUERY = 'банка';
+
+function openNearbyBanks(t: Strings) {
+  Linking.openURL(mapsSearchUrl(NEARBY_BANKS_QUERY)).catch(() => Alert.alert(t.detail.mapFailed));
+}
+
 function quickActions(t: Strings): QuickAction[] {
   return [
     { icon: 'wallet', label: t.tabs.deposits, onPress: () => router.navigate('/deposits') },
@@ -23,6 +31,7 @@ function quickActions(t: Strings): QuickAction[] {
     { icon: 'git-compare', label: t.tabs.compare, onPress: () => router.navigate('/compare') },
     { icon: 'footsteps', label: t.more.tutorialTitle, onPress: () => router.push('/more/tutorial') },
     { icon: 'chatbubbles', label: t.more.helpRow, onPress: () => router.push('/help') },
+    { icon: 'location', label: t.home.nearbyBanks, onPress: () => openNearbyBanks(t) },
   ];
 }
 
