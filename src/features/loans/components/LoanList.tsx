@@ -44,6 +44,9 @@ export function LoanList({ state }: Props) {
     return known.length > 0 ? Math.min(...known) : null;
   }, [loans]);
 
+  // Selection mode: this tab's kind is being compared, so a tap picks offers instead of opening them.
+  const selecting = compare.kind === 'loan';
+
   const toggleCompare = async (offer: Loan) => {
     if ((await compare.toggle(offer, 'loan')) === 'full') Alert.alert(mk.compare.maxReached);
   };
@@ -59,7 +62,7 @@ export function LoanList({ state }: Props) {
         onSortChange={setSort}
       />
       {loans.length > 0 && <Text style={styles.count}>{mk.card.offersCount(loans.length)}</Text>}
-      {loans.length > 0 && <Text style={styles.hint}>{mk.compare.listHint}</Text>}
+      {loans.length > 0 && <Text style={styles.hint}>{selecting ? mk.compare.selectionHint : mk.compare.listHint}</Text>}
     </>
   );
 
@@ -89,11 +92,13 @@ export function LoanList({ state }: Props) {
             isBest={bestCost !== null && item.totalCostRate === bestCost}
             selected={compare.isSelected(item.id)}
             onLongPress={() => toggleCompare(item)}
-            onPress={() => router.push({ pathname: '/loan/[id]', params: { id: item.id } })}
+            onPress={() =>
+              selecting ? toggleCompare(item) : router.push({ pathname: '/loan/[id]', params: { id: item.id } })
+            }
           />
         )}
       />
-      <CompareBar count={compare.count} onPress={() => router.navigate('/compare')} />
+      <CompareBar count={compare.count} onPress={() => router.navigate('/compare')} onClear={compare.clear} />
     </View>
   );
 }

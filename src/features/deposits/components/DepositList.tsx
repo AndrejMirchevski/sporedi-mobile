@@ -37,6 +37,9 @@ export function DepositList({ state }: Props) {
   // The highest rate gets the badge (all of them if tied); a rate of 0 is not "best".
   const bestRate = useMemo(() => Math.max(0, ...deposits.map((d) => d.nominalRate)), [deposits]);
 
+  // Selection mode: this tab's kind is being compared, so a tap picks offers instead of opening them.
+  const selecting = compare.kind === 'deposit';
+
   const toggleCompare = async (offer: Deposit) => {
     if ((await compare.toggle(offer, 'deposit')) === 'full') Alert.alert(mk.compare.maxReached);
   };
@@ -45,7 +48,7 @@ export function DepositList({ state }: Props) {
     <>
       <DepositFilterBar filters={filters} onFilterChange={setFilter} sort={sort} onSortChange={setSort} />
       {deposits.length > 0 && <Text style={styles.count}>{mk.card.offersCount(deposits.length)}</Text>}
-      {deposits.length > 0 && <Text style={styles.hint}>{mk.compare.listHint}</Text>}
+      {deposits.length > 0 && <Text style={styles.hint}>{selecting ? mk.compare.selectionHint : mk.compare.listHint}</Text>}
     </>
   );
 
@@ -75,11 +78,13 @@ export function DepositList({ state }: Props) {
             isBest={bestRate > 0 && item.nominalRate === bestRate}
             selected={compare.isSelected(item.id)}
             onLongPress={() => toggleCompare(item)}
-            onPress={() => router.push({ pathname: '/deposit/[id]', params: { id: item.id } })}
+            onPress={() =>
+              selecting ? toggleCompare(item) : router.push({ pathname: '/deposit/[id]', params: { id: item.id } })
+            }
           />
         )}
       />
-      <CompareBar count={compare.count} onPress={() => router.navigate('/compare')} />
+      <CompareBar count={compare.count} onPress={() => router.navigate('/compare')} onClear={compare.clear} />
     </View>
   );
 }
