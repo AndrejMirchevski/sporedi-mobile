@@ -9,13 +9,14 @@ Newest entries on top. Keep each entry to a few lines.
 ## Done
 | Task | When | Notes |
 |---|---|---|
+| T23 CompareProvider | 2026-12-17 | Added `CompareProvider` around the Stack in `src/app/_layout.tsx`, together with Deposits' T23 (Andrej holds both roles). `tsc` + lint pass. |
 | T31 Installable APK | 2026-12-17 | First `preview` APK built with EAS and tested by Andrej on Android: installs from the EAS link, runs without a dev server, real data on both tabs, detail screens and bank links work, error state shows with wifi off. Config:  `eas.json` (profiles `preview` = APK, `production`), `app.json`: `android.package` and `ios.bundleIdentifier` = `mk.nbrm.sporedi.hackathon`, adaptive icon and splash background = theme navy `#002F6A`, `web` block removed. Icon and splash images are still the Expo template's (needs the NBRM logo from Design). Not yet tested on iOS. Keep the last good `.apk` on a laptop and a USB stick. |
 | T10 UI kit | 2026-12-16 | 11 components in `src/ui/` + shared `StateMessage`. No Design spec: nbrm.mk look from the theme; Design may restyle. New theme tokens and `mk.ui` strings (approved by Andrej). Checked on a phone via a temporary showcase tab (removed). `tsc` + lint pass. |
 | T02 Theme tokens | 2026-12-16 | Real colours from nbrm.mk CSS (list in design.md). New tokens: `primaryLight`, `accentDark`, `link`. Gold only for fills/icons/badges. |
 | T01 Scaffold | 2026-12-15 | Template code removed, folders from CLAUDE.md §4 created, 4 placeholder tabs, QueryClientProvider, temporary theme values. Needs a quick Expo Go check of the 4 tabs. |
 
 ## Interfaces (what others can use from my area)
-- `src/app/_layout.tsx`: `QueryClientProvider` (`retry: 1`) and a Stack with headers hidden. A comment marks where `CompareProvider` goes (T23).
+- `src/app/_layout.tsx`: `QueryClientProvider` (`retry: 1`) and a Stack with headers hidden. `CompareProvider` (from `@/store/compareSelection`) wraps the Stack.
 - `src/app/(tabs)/_layout.tsx`: 4 tabs. Each tab file only renders `<XScreen />` from `src/features/<x>/`. Replace the placeholder screens in place (`DepositsScreen`, `LoansScreen`, `CompareScreen`, `MoreScreen`).
 - `src/theme`: `import { colors, spacing, radius, typography, theme } from '@/theme'`. Colours come from nbrm.mk (T02). New tokens: `primaryLight`, `accentDark` (gold text only), `link`. Gold `accent` is for fills, icons and badges, never text.
 - `src/i18n/mk.ts`: `mk` object for all UI strings; add your own sections, don't hard-code text.
