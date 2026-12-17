@@ -247,6 +247,143 @@ export const sq: Strings = {
       text: 'Koha, në muaj, për të cilën e lini depozitën ose e ktheni kredinë.',
     },
   },
+  help: {
+    title: 'Ndihmë',
+    greeting:
+      'Përshëndetje! Mund t’ju gjej ofertën më të mirë nga të dhënat e sotme, t’ju shpjegoj një term ose t’ju tregoj si përdoret aplikacioni. Çfarë ju duhet?',
+    menu: {
+      findDeposit: 'Gjej depozitën më të mirë',
+      findLoan: 'Gjej kredinë më të lirë',
+      explain: 'Më shpjego një term',
+      howTo: 'Si të …?',
+      compare: 'Krahaso ofertat',
+    },
+    back: '← Kthehu',
+    restart: 'Fillo nga e para',
+    any: 'Çdo lloj',
+    whatIsThis: 'Çfarë është kjo?',
+    typing: 'Po kërkoj ofertat…',
+    mkd: 'MKD',
+    continue: 'Vazhdo',
+    amountPlaceholder: 'ose shkruani shumën',
+    years: (n: number): string => (n === 1 ? '1 vit' : `${n} vjet`),
+    deposit: {
+      currency: 'Në cilën valutë dëshironi të kurseni?',
+      amount: 'Sa para dëshironi të depozitoni?',
+      early: 'A do t’ju duhen paratë para se të mbarojë afati?',
+      earlyYes: 'Po, në çdo kohë',
+      earlyNo: 'Jo',
+      term: 'Për sa kohë mund t’i lini paratë?',
+      dontKnow: 'Nuk e di',
+      maxTerm: 'Sa më gjatë mund t’i lini?',
+      upTo: (months: number): string => `Deri në ${months} muaj`,
+      rateType: 'Çfarë lloji norme interesi dëshironi?',
+      termSight: 'pa afat',
+      termUpTo: (months: number): string => `me afat deri në ${months} muaj`,
+      termExact: (term: string): string => `për ${term}`,
+      search: (amount: string, term: string): string => `Kërkova depozitat për ${amount}, ${term}.`,
+    },
+    loan: {
+      type: 'Për çfarë ju duhet kredia?',
+      currency: 'Në cilën valutë?',
+      whatIsFx: 'Çfarë është klauzola valutore?',
+      amount: 'Sa para ju duhen?',
+      term: 'Për sa kohë dëshironi ta ktheni?',
+      rateType: 'Çfarë lloji norme interesi dëshironi?',
+      search: (loanType: string, amount: string, term: string): string =>
+        `Kërkova kreditë „${loanType}“ për ${amount} për ${term}.`,
+    },
+    rateSuffix: (rateType: string): string => `, norma: ${rateType}`,
+    result: {
+      bestDeposits: 'Përputhen më mirë, me interesin më të lartë së pari:',
+      bestLoans: 'Më të lirat së pari, sipas NKT-së më të ulët:',
+      loanWhy: 'I rendita sipas NKT-së, sepse ajo përfshin edhe kostot e kredisë, jo vetëm interesin.',
+      none: 'Asnjë ofertë nuk përputhet me përgjigjet. Provoni një shumë tjetër ose filloni nga e para.',
+      nominal: 'norma nominale',
+      earned: 'Fitoni ≈',
+      total: 'Gjithsej merrni ≈',
+      monthly: 'Kësti mujor ≈',
+      totalPaid: 'Gjithsej ktheni ≈',
+      sightEstimate: 'vlerësim për 12 muaj',
+      open: 'Hap ofertën',
+      compare: 'Krahasoji',
+      showAllDeposits: 'Shfaq të gjitha depozitat',
+      showAllLoans: 'Shfaq të gjitha kreditë',
+      changeAmount: 'Ndrysho shumën',
+      replaceTitle: 'Ta zëvendësojmë krahasimin?',
+      replaceMessage: 'Keni zgjedhur tashmë oferta për krahasim. T’i zëvendësojmë me këto?',
+      replaceConfirm: 'Zëvendëso',
+    },
+    explain: {
+      intro: 'Cilin term t’ju shpjegoj?',
+      other: 'Term tjetër',
+      whatIs: 'Çfarë është depozita dhe çfarë është kredia?',
+      accuracy: 'A janë të sakta të dhënat?',
+      source: 'Nga vijnë të dhënat?',
+    },
+    howTo: {
+      intro: 'Çfarë dëshironi të bëni?',
+      other: 'Pyetje tjetër',
+      openDeposits: 'Hap depozitat',
+      openLoans: 'Hap kreditë',
+      openCompare: 'Hap krahasimin',
+      openTutorial: 'Hap udhëzuesin',
+      items: {
+        filterDeposits: {
+          question: 'Si t’i filtroj depozitat?',
+          answer:
+            'Te skeda „Depozita“, zgjidhni lart valutën, afatin dhe llojin e normës së interesit. Lista menjëherë shfaq vetëm ofertat që përputhen.',
+        },
+        filterLoans: {
+          question: 'Si t’i filtroj kreditë?',
+          answer:
+            'Te skeda „Kredi“, zgjidhni llojin e kredisë, të ardhurat, valutën, afatin, llojin e normës dhe nëse kredia është e siguruar.',
+        },
+        moreFilters: {
+          question: 'Çfarë janë „Më shumë filtra“?',
+          answer:
+            'Butoni „Më shumë filtra“ nën filtrat hap një faqe me afat nga–deri, shumën që keni ose që ju duhet, dhe normën minimale ose NKT-në maksimale.',
+        },
+        sort: {
+          question: 'Si t’i rendis?',
+          answer:
+            'Nën filtrat prekni „Rendit sipas“: norma, banka, shuma ose afati. Prekni të njëjtën zgjedhje përsëri për renditje të kundërt.',
+        },
+        compare: {
+          question: 'Si t’i krahasoj ofertat?',
+          answer:
+            'Mbani të shtypur një ofertë për ta zgjedhur, pastaj prekni deri në dy të tjera. Shiriti poshtë hap krahasimin. Depozitat dhe kreditë nuk përzihen.',
+        },
+        calculate: {
+          question: 'Si ta llogaris fitimin ose këstin?',
+          answer: 'Hapni ofertën: aty ka një kalkulator. Shkruani shumën dhe afatin për të parë vlerësimin.',
+        },
+        best: {
+          question: 'Çfarë do të thotë „Oferta më e mirë“?',
+          answer:
+            'Shënon ofertën me interesin më të lartë (depozita) ose NKT-në më të ulët (kredi) për filtrat që keni zgjedhur.',
+        },
+        bankPage: {
+          question: 'Si të shkoj te faqja e bankës?',
+          answer: 'Hapni ofertën dhe prekni poshtë „Më shumë për ofertën“.',
+        },
+        remember: {
+          question: 'A i mban mend aplikacioni filtrat?',
+          answer: 'Po. Filtrat dhe renditja e fundit ruhen dhe janë aty herën tjetër.',
+        },
+        tutorial: {
+          question: 'Më trego udhëzuesin',
+          answer: 'Udhëzuesi e shpjegon aplikacionin në pesë hapa të shkurtër.',
+        },
+      },
+    },
+    compare: {
+      intro: 'A keni zgjedhur tashmë oferta për krahasim?',
+      haveSelection: 'Kam zgjedhur tashmë',
+      helpDeposit: 'Më ndihmo me depozitë',
+      helpLoan: 'Më ndihmo me kredi',
+    },
+  },
   disclaimer: {
     title: 'E rëndësishme',
     text: 'Të dhënat i dorëzojnë bankat dhe shtëpitë e kursimit, të cilat janë përgjegjëse për saktësinë e tyre. Kushtet mund të ndryshojnë nga ato të shfaqura, prandaj kontrollojini drejtpërdrejt në bankë para se të vendosni.',

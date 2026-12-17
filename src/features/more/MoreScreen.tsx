@@ -7,7 +7,7 @@ import { Screen } from '@/ui/Screen';
 
 import { MoreRow } from './components/MoreRow';
 
-/** The "Повеќе" tab: a list of rows that open the explanation, glossary, tutorial, about and language screens. */
+/** The "Повеќе" tab: a list of rows that open the explanation, glossary, tutorial, about, language and help screens. */
 export function MoreScreen() {
   const t = useStrings();
   return (
@@ -19,7 +19,7 @@ export function MoreScreen() {
         <MoreRow icon="information-circle" title={t.more.aboutTitle} onPress={() => router.push('/more/about')} />
         <MoreRow icon="language" title={t.more.languageRow} onPress={() => router.push('/more/language')} />
         <MoreRow icon="cash" title={t.more.exchangeRow} />
-        <MoreRow icon="chatbubbles" title={t.more.helpRow} />
+        <MoreRow icon="chatbubbles" title={t.more.helpRow} onPress={() => router.push('/help')} />
       </View>
     </Screen>
   );
