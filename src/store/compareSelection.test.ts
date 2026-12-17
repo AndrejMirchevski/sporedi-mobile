@@ -1,6 +1,6 @@
 import type { Deposit, Loan } from '@/domain/types';
 
-import { applyToggle, type CompareSelection } from './compareSelection';
+import { applyReplace, applyToggle, type CompareSelection } from './compareSelection';
 
 function deposit(id: string): Deposit {
   return {
@@ -80,5 +80,27 @@ describe('applyToggle', () => {
     const result = applyToggle(one, loan('x'), 'loan');
     expect(result.outcome).toBe('switch-kind');
     expect(result.selection).toBe(one);
+  });
+});
+
+describe('applyReplace', () => {
+  it('sets the kind and the offers', () => {
+    const selection = applyReplace('loan', [loan('a'), loan('b')]);
+    expect(selection.kind).toBe('loan');
+    expect(selection.items.map((i) => i.id)).toEqual(['a', 'b']);
+  });
+
+  it('keeps at most 3 offers, the first ones', () => {
+    const selection = applyReplace('deposit', ['a', 'b', 'c', 'd'].map(deposit));
+    expect(selection.items.map((i) => i.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('drops duplicate ids before counting', () => {
+    const selection = applyReplace('deposit', ['a', 'a', 'b', 'c'].map(deposit));
+    expect(selection.items.map((i) => i.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('gives the empty selection for an empty list', () => {
+    expect(applyReplace('deposit', [])).toEqual(empty);
   });
 });
