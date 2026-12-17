@@ -28,7 +28,7 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
   }, REQUEST_TIMEOUT_MS);
 
   try {
-    const response = await fetch(BASE_URL + path, {
+    const response = await fetch(/^https?:\/\//.test(path) ? path : BASE_URL + path, {
       ...init,
       headers: { Accept: 'application/json', ...init.headers },
       signal: controller.signal,
@@ -55,7 +55,7 @@ export function postJson<T>(path: string, body: object = {}): Promise<T> {
   });
 }
 
-/** GET without a body. */
+/** GET without a body. `path` is relative to the base URL, or a full URL for another service. */
 export function getJson<T>(path: string): Promise<T> {
   return request<T>(path, { method: 'GET' });
 }

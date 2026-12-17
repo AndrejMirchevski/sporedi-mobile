@@ -218,6 +218,16 @@ export const sq: Strings = {
     exchangeRow: 'Kursi i këmbimit',
     helpRow: 'Ndihmë',
   },
+  /** The exchange-rate list (T36). */
+  rates: {
+    title: 'Kursi i këmbimit',
+    dateLabel: 'Vlen për',
+    hint: 'Kursi mesatar i Bankës Popullore: sa denarë kushton një njësi e monedhës. ▲ dhe ▼ tregojnë ndryshimin nga dita e mëparshme.',
+    empty: 'Nuk është publikuar kurs këmbimi në ditët e fundit.',
+    changeUp: (amount: string): string => `u rrit me ${amount}`,
+    changeDown: (amount: string): string => `u ul me ${amount}`,
+    changeNone: 'pa ndryshim',
+  },
   glossary: {
     nominalRate: {
       term: 'Norma nominale e interesit',
@@ -329,6 +339,7 @@ export const sq: Strings = {
       openLoans: 'Hap kreditë',
       openCompare: 'Hap krahasimin',
       openTutorial: 'Hap udhëzuesin',
+      openRates: 'Hap kursin e këmbimit',
       items: {
         filterDeposits: {
           question: 'Si t’i filtroj depozitat?',
@@ -371,6 +382,11 @@ export const sq: Strings = {
         remember: {
           question: 'A i mban mend aplikacioni filtrat?',
           answer: 'Po. Filtrat dhe renditja e fundit ruhen dhe janë aty herën tjetër.',
+        },
+        rates: {
+          question: 'Kursi i këmbimit',
+          answer:
+            'Lista e kursit të këmbimit tregon kurset mesatare më të fundit të Bankës Popullore për euron, dollarin, frangun, stërlinën dhe monedhat e tjera, me ndryshimin nga dita e mëparshme.',
         },
         tutorial: {
           question: 'Më trego udhëzuesin',

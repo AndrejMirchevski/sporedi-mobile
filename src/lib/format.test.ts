@@ -1,4 +1,4 @@
-import { formatDate, formatMoney, formatPercent, formatTerm } from './format';
+import { formatDate, formatMoney, formatPercent, formatRate, formatTerm } from './format';
 
 describe('formatMoney', () => {
   it('formats denars, euros and other currencies', () => {
@@ -24,6 +24,19 @@ describe('formatPercent', () => {
     expect(formatPercent(3.1)).toBe('3,10%');
     expect(formatPercent(12)).toBe('12,00%');
     expect(formatPercent(0.255)).toBe('0,26%');
+  });
+});
+
+describe('formatRate', () => {
+  it('uses a decimal comma and four decimals', () => {
+    expect(formatRate(61.6366)).toBe('61,6366');
+    expect(formatRate(0.0031)).toBe('0,0031');
+    expect(formatRate(5)).toBe('5,0000');
+    expect(formatRate(1234.5)).toBe('1.234,5000');
+  });
+
+  it('shows a dash for a value that is not a number', () => {
+    expect(formatRate(Number.NaN)).toBe('—');
   });
 });
 

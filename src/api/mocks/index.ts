@@ -11,6 +11,7 @@ import type {
   RawCurrencyResponse,
   RawDeadlineMonthsResponse,
   RawDepositResponse,
+  RawExchangeRateResponse,
   RawIncomeTypeResponse,
   RawInterestRateTypeResponse,
   RawLoanResponse,
@@ -22,6 +23,7 @@ import banks from './bank.json';
 import currencies from './currency.json';
 import depositTerms from './depositDeadlineMonths.json';
 import deposits from './deposit.json';
+import exchangeRates from './exchange-rates.json';
 import incomeTypes from './incomeType.json';
 import rateTypes from './interestRateType.json';
 import loanTerms from './loanDeadlineMonths.json';
@@ -39,3 +41,5 @@ export const mockDepositTerms: RawDeadlineMonthsResponse = depositTerms;
 export const mockLoanTerms: RawDeadlineMonthsResponse = loanTerms;
 export const mockDeposits: RawDepositResponse = deposits;
 export const mockLoans: RawLoanResponse = loans;
+/** Eight days of rates (2026-12-10 to 2026-12-17) from NBRM's exchange-rate service. */
+export const mockExchangeRates: RawExchangeRateResponse = exchangeRates;

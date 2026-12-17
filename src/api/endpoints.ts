@@ -8,6 +8,7 @@ import type {
   Currency,
   Deposit,
   DepositFilters,
+  ExchangeRates,
   IncomeType,
   Loan,
   LoanFilters,
@@ -16,13 +17,14 @@ import type {
 } from '@/domain/types';
 
 import { ApiError, getJson, postJson } from './client';
-import { USE_MOCKS } from './config';
+import { EXCHANGE_RATES_URL, USE_MOCKS } from './config';
 import { filterByBanks, filterDeposits, filterLoans, type FilterLookups } from './filters';
 import {
   activeOnly,
   mapBank,
   mapCurrency,
   mapDeposit,
+  mapExchangeRates,
   mapIncomeType,
   mapLoan,
   mapLoanType,
@@ -41,6 +43,7 @@ import type {
   RawCurrencyResponse,
   RawDeadlineMonthsResponse,
   RawDepositResponse,
+  RawExchangeRateResponse,
   RawIncomeTypeResponse,
   RawInterestRateTypeResponse,
   RawLoanResponse,
@@ -174,4 +177,25 @@ export async function getLoans(filters: LoanFilters = {}): Promise<Loan[]> {
     unwrap(response).map((raw) => mapLoan(raw, lookups)),
     filters.bankIds,
   );
+}
+
+// ---------- Exchange rates ----------
+
+/** How many days back the rate list is asked for. No rates are published on some days, so the latest one is shown. */
+const RATES_DAYS_BACK = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The date as the rate service expects it: dd.MM.yyyy. */
+function rateServiceDate(date: Date): string {
+  const part = (value: number) => String(value).padStart(2, '0');
+  return `${part(date.getDate())}.${part(date.getMonth() + 1)}.${date.getFullYear()}`;
+}
+
+/** The latest published middle rates with the change against the day before; `null` if none were published. */
+export async function getExchangeRates(): Promise<ExchangeRates | null> {
+  if (USE_MOCKS) return mapExchangeRates(mocks.mockExchangeRates);
+  const today = new Date();
+  const start = new Date(today.getTime() - RATES_DAYS_BACK * DAY_MS);
+  const query = `StartDate=${rateServiceDate(start)}&EndDate=${rateServiceDate(today)}&format=json`;
+  return mapExchangeRates(await getJson<RawExchangeRateResponse>(`${EXCHANGE_RATES_URL}?${query}`));
 }

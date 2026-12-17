@@ -8,12 +8,14 @@ import type {
   Currency,
   Deposit,
   DepositFilters,
+  ExchangeRates,
   IncomeType,
   Loan,
   LoanFilters,
   LoanType,
   RateType,
 } from '@/domain/types';
+import { sortRates } from '@/lib/rates';
 
 import { ApiError } from './client';
 import type {
@@ -22,6 +24,7 @@ import type {
   RawDeadlineMonths,
   RawDeposit,
   RawDepositRequest,
+  RawExchangeRate,
   RawIncomeType,
   RawInterestRateType,
   RawLoan,
@@ -181,4 +184,36 @@ export function toLoanRequest(filters: LoanFilters): RawLoanRequest {
     InteresetRateTypeId: filters.rateTypeId,
     DeadlineMonths: filters.termMonths,
   };
+}
+
+// ---------- Exchange rates ----------
+
+/** Middle rate in denars for one unit; `nomin` is the number of units the API quotes it for. */
+const unitRate = (row: RawExchangeRate): number => row.sreden / row.nomin;
+
+/** Removes floating-point noise from a difference of two rates (the API gives four decimals). */
+const roundChange = (value: number): number => Math.round(value * 1e6) / 1e6;
+
+/**
+ * Latest day in the rows, with each currency's rate on that day and its change against the day before
+ * (the previous date in the data where the currency has a row). `null` when there are no rows.
+ */
+export function mapExchangeRates(rows: readonly RawExchangeRate[]): ExchangeRates | null {
+  if (rows.length === 0) return null;
+  // ISO dates sort as text.
+  const latest = rows.reduce((max, row) => (row.datum > max ? row.datum : max), rows[0].datum);
+  const rates = rows
+    .filter((row) => row.datum === latest)
+    .map((row) => {
+      const earlier = rows
+        .filter((other) => other.oznaka === row.oznaka && other.datum < latest)
+        .reduce<RawExchangeRate | null>((best, other) => (best === null || other.datum > best.datum ? other : best), null);
+      return {
+        code: row.oznaka,
+        name: { mk: row.nazivMak, en: row.nazivAng, sq: row.nazivAl },
+        rate: unitRate(row),
+        change: earlier === null ? null : roundChange(unitRate(row) - unitRate(earlier)),
+      };
+    });
+  return { date: latest, rates: sortRates(rates) };
 }
