@@ -274,10 +274,6 @@ Same as T12–T15 for loans, with these differences:
 ### T27 · Best-offer badge polish · D + N
 Already computed in T14/T18. Make sure it shows on only the top result(s), and the detail screen also says "Најдобра понуда за избраните филтри".
 
-### T28 · More screen · N or X
-- **Files:** `src/features/more/MoreScreen.tsx`, `src/app/(tabs)/more.tsx`.
-- **How it works:** sections: "За апликацијата" (what it does, that the data comes from the NBRM API), the full data disclaimer (T11), "Мои банки" picker (if T26 optional part done), a glossary (номинална каматна стапка, СВТ, девизна клаузула, депозит по видување) in collapsible rows, app version.
-
 ---
 
 ## Phase 5 — finish (Fri morning; final version installed by 12:00)
@@ -304,6 +300,25 @@ README: what the app does, 3–4 screenshots, how to run (`npm install`, `npx ex
   - Placeholders for later rows: "Јазик" (T35), "Курсна листа" (T36), "Помош" (T37). Don't build them here.
 - All text in `mk.ts`. No new libraries.
 - **Done when:** every row opens, the tutorial shows once after a fresh install, and it looks right on a small phone.
+
+### T38 · Home screen · any
+- **Files:** `src/features/home/*`, `src/app/(tabs)/_layout.tsx`, `src/app/(tabs)/index.tsx` (becomes Home),
+  new `src/app/(tabs)/deposits.tsx` (DepositsScreen moves here), `src/i18n/mk.ts`.
+- **How it works:**
+  - Tabs become: Почетна, Депозити, Кредити, Спореди, Повеќе. Home is the first tab.
+  - Header: the NBRM logo (`assets/images/nbrm-logo.png`) and a one-line tagline
+    ("Спореди камати на кредити и депозити на едно место").
+  - Two highlight cards, each tappable to the offer's detail screen:
+    "Највисока камата на депозит" (highest nominal rate among MKD deposits) and
+    "Најниска СВТ на кредит" (lowest total cost rate among loans). Big number, bank name, term.
+  - Quick actions grid: Депозити, Кредити, Спореди, Како се користи (opens the tutorial),
+    plus Курсна листа and Помош only once T36 and T37 exist.
+  - Footer: "Податоци од N банки · Ажурирано на <date>".
+  - Uses the existing hooks (useDeposits, useLoans, useBanks) with no filters, so the data is
+    shared with the lists through the cache. All 4 states, pull to refresh. Uses the new design's
+    components (OfferHero, Card, PressableScale…), colours only from the theme.
+- **Done when:** the app opens on Home, both highlight cards open the right offer,
+  every tab still works, and it looks good on a small phone.
 
 ### T33 · Growth chart · any
 - **Files:** `src/ui/BarChart.tsx` (dumb, Views only, no chart library), `src/features/calculator/*`, `src/features/compare/*`, `src/lib/calc.ts` (+ test).

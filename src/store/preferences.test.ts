@@ -32,16 +32,26 @@ const loans: LoanListPrefs = {
 describe('parsePrefs', () => {
   it('gives the defaults for nothing, bad JSON or the wrong shape', () => {
     for (const json of [null, 'not json', '[]', '5']) {
-      expect(parsePrefs(json)).toEqual({ favouriteBankIds: [], lastDepositFilters: undefined, lastLoanFilters: undefined });
+      expect(parsePrefs(json)).toEqual({
+        favouriteBankIds: [],
+        lastDepositFilters: undefined,
+        lastLoanFilters: undefined,
+        tutorialSeen: false,
+      });
     }
   });
 
   it('keeps "Сите" as an explicit undefined after a round trip', () => {
-    const parsed = parsePrefs(serializePrefs({ favouriteBankIds: [4], lastDepositFilters: deposits, lastLoanFilters: loans }));
+    const parsed = parsePrefs(serializePrefs({ favouriteBankIds: [4], lastDepositFilters: deposits, lastLoanFilters: loans, tutorialSeen: true }));
     expect(parsed.lastDepositFilters?.filters).toHaveProperty('termMonths', undefined);
     expect(parsed.lastDepositFilters).toEqual(deposits);
     expect(parsed.lastLoanFilters).toEqual(loans);
     expect(parsed.favouriteBankIds).toEqual([4]);
+    expect(parsed.tutorialSeen).toBe(true);
+  });
+
+  it('treats a missing or non-boolean tutorial flag as not seen', () => {
+    expect(parsePrefs(JSON.stringify({ tutorialSeen: 'yes' })).tutorialSeen).toBe(false);
   });
 
   it('ignores invalid values and falls back to the default sort', () => {
@@ -65,6 +75,13 @@ describe('savePrefs / loadPrefs', () => {
     const loaded = await loadPrefs();
     expect(loaded.lastDepositFilters).toEqual(deposits);
     expect(loaded.lastLoanFilters).toEqual(loans);
+  });
+
+  it('remembers that the tutorial was seen without touching the filters', async () => {
+    await savePrefs({ tutorialSeen: true });
+    const loaded = await loadPrefs();
+    expect(loaded.tutorialSeen).toBe(true);
+    expect(loaded.lastDepositFilters).toEqual(deposits);
   });
 
   it('falls back to the defaults when storage fails', async () => {
