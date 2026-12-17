@@ -61,6 +61,7 @@ installed and ready**. Presentation max **4 minutes**.
 | Styling | `StyleSheet.create` + tokens from `src/theme` (no UI kit, no Tailwind) |
 | Local storage | `@react-native-async-storage/async-storage` |
 | Icons | `@expo/vector-icons` (Ionicons) |
+| Haptics | `expo-haptics`, only through `src/ui/haptics.ts` (a flourish, see section 11) |
 | Run/test on phones | Expo Go (scan QR) during development |
 | Installable build | EAS Build → Android `.apk` (profile `preview`), for the jury's phone |
 
@@ -323,18 +324,27 @@ update it in the same change when you add or change a token. The look is the nbr
 - **Edges, not shadows:** cards, list groups, the hero and the compare table have a 1px `border`;
   inputs and selects a 1px `borderStrong` outline; the tab bar and footers a 1px top border.
   The only shadow is `shadows.floating`, for layers that float (sheets, the compare bar).
-- Flat fills. One static navy gradient is allowed, in the header, plus the gold header line.
+- Flat fills. One static navy gradient is allowed, in the header (and the Home hero block), plus the gold line under it.
   No drifting gradients, glass, glow, or cards inside cards (separate results with hairlines).
 - Touch targets at least 44 x 44.
 
 ### Motion
 - Durations only `motion.fast` 150 / `base` 200 / `slow` 250 ms. Animate `opacity` and `transform` only,
   never width, height or layout. Press scale 0.98 (use `PressableScale`).
-- No list stagger, no count-up numbers. The only loop is the skeleton pulse while loading.
+- No list stagger. No count-up, except the big rate on a detail screen (`OfferHero` uses `CountUpText`).
+  The only loop is the skeleton pulse while loading.
+- The one exception to the 150-250 ms rule is the Home launch intro and the shimmer and icon spin after it,
+  which play once per launch (`motion.intro*`, `shimmer`, `iconSpin`; see `DESIGN.md` section 6). Don't add more.
+- Tab changes: the `TabBar` box and a full-width page slide move together (`motion.page` 300 ms, the other
+  exception). No fade between pages. Keep the custom `TabBar` and `lazy: false` in the tabs layout.
 - Skip every animation when the phone's "reduce motion" setting is on.
+- Extras (coin flip, gold line draw, coin refresh, sort glide, compare fly-in, calculator flash, tab bounce,
+  haptics) each have a switch in `src/theme/flourishes.ts` and a `FLOURISH(<name>)` tag on every line of their
+  code. Keep new extras the same way: one switch, tagged, and the app unchanged when it is off.
 
 ### Components (reuse before you build)
-- Cards: `Card`. Buttons: `Button` (one primary per screen). Fact labels: `Chip`; best mark: `Chip tone="best"`.
+- Cards: `Card`. Buttons: `Button` (one primary per screen). Fact labels: `Chip`; best mark: `BestChip` (gold, glints
+  once each time its page comes into view).
 - Pop-ups: `Sheet` (never a new `Modal`). Rows that navigate: `ListGroup` (never a stack of cards or a tile grid).
 - Filters: `Select`, `NumberField`, `SortBar`, `MoreFiltersButton`. Lists end in `EmptyState` / `ErrorState`
   (`kind={errorKind(error)}`) / `Loading`. Charts: `BarChart`, `HorizontalBars`.
@@ -351,6 +361,7 @@ update it in the same change when you add or change a token. The look is the nbr
 ### Before you finish UI work
 - [ ] `npx tsc --noEmit`, `npx expo lint` and `npx jest` pass
 - [ ] No hex, no `fontWeight`, no `radius` outside `sm` / `md` / `lg`, no extra shadow, no duration outside 150-250 ms
+  (except `motion.page` and the Home intro tokens)
 - [ ] Loading, error, empty and data states all look right; focus and pressed states exist
 - [ ] `DESIGN.md` updated if a token or a component changed
 - [ ] For a larger UI change, run the design skills listed in `docs/SKILLS.md` (audit, deslop, guidelines review)

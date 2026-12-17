@@ -1,22 +1,21 @@
-import { router } from 'expo-router';
-import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router, useIsFocused } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Alert, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { errorKind, userMessage } from '@/api/client';
-import { useBankLogos, useBanks, useDeposits, useLoans } from '@/api/queries';
+import { useBanks, useDeposits, useLoans } from '@/api/queries';
 import type { Strings } from '@/i18n';
 import { useStrings } from '@/i18n/LanguageProvider';
-import { formatDate, formatTerm } from '@/lib/format';
-import { logoFor } from '@/lib/bankLogo';
+import { formatDate } from '@/lib/format';
 import { mapsSearchUrl } from '@/lib/maps';
 import { colors, spacing, typography } from '@/theme';
-import { ErrorState } from '@/ui/ErrorState';
+import { CoinRefreshIndicator, coinRefreshControl } from '@/ui/CoinRefresh';
 import { ListGroup, type ListItem } from '@/ui/ListGroup';
-import { Loading } from '@/ui/Loading';
-import { Screen } from '@/ui/Screen';
 
-import { HighlightCard } from './components/HighlightCard';
-import { HighlightMessage } from './components/HighlightMessage';
-import { bestDeposit, cheapestLoan, latestUpdate } from './highlights';
+import { HomeHero } from './components/HomeHero';
+import { HomeLink } from './components/HomeLink';
+import { latestUpdate } from './highlights';
+import { useHomeIntro, type HeroTarget } from './intro/HomeIntroContext';
 
 /** The Maps search word for "bank"; it is always Macedonian, like the bank names in the data. */
 const NEARBY_BANKS_QUERY = 'банка';
@@ -28,105 +27,104 @@ function openNearbyBanks(t: Strings) {
 /** Shortcuts that are not already in the tab bar. */
 function shortcuts(t: Strings): ListItem[] {
   return [
-    { icon: 'chatbubbles-outline', label: t.more.helpRow, onPress: () => router.push('/help') },
-    { icon: 'swap-horizontal-outline', label: t.more.exchangeRow, onPress: () => router.push('/more/rates') },
-    { icon: 'location-outline', label: t.home.nearbyBanks, onPress: () => openNearbyBanks(t), external: true },
+    {
+      icon: 'chatbubbles-outline',
+      label: t.more.helpRow,
+      onPress: () => router.push('/help'),
+    },
+    {
+      icon: 'swap-horizontal-outline',
+      label: t.more.exchangeRow,
+      onPress: () => router.push('/more/rates'),
+    },
+    {
+      icon: 'location-outline',
+      label: t.home.nearbyBanks,
+      onPress: () => openNearbyBanks(t),
+      external: true,
+    },
   ];
 }
 
-/** Home tab: the best deposit and the cheapest loan right now, shortcuts, and where the data comes from. */
+/**
+ * Home tab: no header bar. The NBRM logo sits on a navy block with a gold edge, under it two big buttons to
+ * Депозити and Кредити, and the other shortcuts pushed to the bottom. Offers are loaded here only to warm the
+ * cache for the lists and to show where the data comes from.
+ */
 export function HomeScreen() {
   const t = useStrings();
   const deposits = useDeposits();
   const loans = useLoans();
   const banks = useBanks();
-  const logos = useBankLogos();
+  const intro = useHomeIntro();
+  const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
+  const [hero, setHero] = useState<HeroTarget | null>(null);
+
+  // The launch intro starts once the hero is laid out and Home is really on screen (not under the tutorial).
+  useEffect(() => {
+    if (focused && hero) intro.reportHero(hero);
+  }, [focused, hero, intro]);
 
   const refetchAll = () => Promise.all([deposits.refetch(), loans.refetch(), banks.refetch()]);
   const refreshing = deposits.isRefetching || loans.isRefetching || banks.isRefetching;
 
-  if (deposits.isPending && loans.isPending) {
-    return (
-      <Screen>
-        <Loading inset />
-      </Screen>
-    );
-  }
-  if (deposits.isError && loans.isError) {
-    return (
-      <Screen>
-        <ErrorState message={userMessage(deposits.error)} kind={errorKind(deposits.error)} onRetry={() => void refetchAll()} />
-      </Screen>
-    );
-  }
-
-  const deposit = bestDeposit(deposits.data ?? []);
-  const loan = cheapestLoan(loans.data ?? []);
   const updated = latestUpdate([...(deposits.data ?? []), ...(loans.data ?? [])]);
   const bankCount = banks.data?.length;
+  const source = [
+    bankCount ? t.home.dataFromBanks(bankCount) : undefined,
+    updated ? `${t.ui.updatedAt} ${formatDate(updated)}` : undefined,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
-    <Screen>
+    <View style={styles.root}>
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refetchAll()} colors={[colors.primary]} />}
+        refreshControl={coinRefreshControl(refreshing, () => void refetchAll(), colors.primary)}
       >
-        <Text style={styles.tagline}>{t.home.tagline}</Text>
+        <HomeHero onMeasure={setHero} drawLine={intro.done} />
 
-        {deposit ? (
-          <HighlightCard
-            label={t.home.bestDeposit}
-            rate={deposit.nominalRate}
-            bankName={deposit.bankName}
-            logoUri={logoFor(logos, deposit.bankId)}
-            context={[formatTerm(deposit.termMonths), t.home.denarDeposit]}
-            onPress={() => router.push({ pathname: '/deposit/[id]', params: { id: deposit.id } })}
-          />
-        ) : (
-          <HighlightMessage
-            label={t.home.bestDeposit}
-            message={deposits.isError ? userMessage(deposits.error) : t.home.noOffer}
-            onRetry={deposits.isError ? () => void deposits.refetch() : undefined}
-          />
-        )}
-
-        {loan ? (
-          <HighlightCard
-            label={t.home.cheapestLoan}
-            rate={loan.totalCostRate}
-            bankName={loan.bankName}
-            logoUri={logoFor(logos, loan.bankId)}
-            context={[loan.loanType, formatTerm(loan.termMonths)]}
-            onPress={() => router.push({ pathname: '/loan/[id]', params: { id: loan.id } })}
-          />
-        ) : (
-          <HighlightMessage
-            label={t.home.cheapestLoan}
-            message={loans.isError ? userMessage(loans.error) : t.home.noOffer}
-            onRetry={loans.isError ? () => void loans.refetch() : undefined}
-          />
-        )}
-
-        <ListGroup items={shortcuts(t)} />
-
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>
-            {[
-              bankCount ? t.home.dataFromBanks(bankCount) : undefined,
-              updated ? `${t.ui.updatedAt} ${formatDate(updated)}` : undefined,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </Text>
+        <View style={styles.body}>
+          <View style={styles.spacer} />
+          <View style={styles.links}>
+            <HomeLink
+              icon="wallet-outline"
+              title={t.tabs.deposits}
+              hint={t.home.depositsHint}
+              onPress={() => router.navigate('/deposits')}
+              celebrate={intro.done}
+            />
+            <HomeLink
+              icon="cash-outline"
+              title={t.tabs.loans}
+              hint={t.home.loansHint}
+              onPress={() => router.navigate('/loans')}
+              celebrate={intro.done}
+            />
+          </View>
+          <View style={styles.spacer} />
+          <View style={styles.bottom}>
+            <ListGroup items={shortcuts(t)} />
+            {source ? <Text style={styles.source}>{source}</Text> : null}
+          </View>
         </View>
       </ScrollView>
-    </Screen>
+      {/* FLOURISH(coinRefresh) */}
+      <CoinRefreshIndicator refreshing={refreshing} top={insets.top + spacing.sm} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl },
-  tagline: { ...typography.title, color: colors.primaryDark },
-  footer: { alignItems: 'center' },
-  footerText: { ...typography.caption, color: colors.textMuted, textAlign: 'center' },
+  root: { flex: 1, backgroundColor: colors.background },
+  content: { flexGrow: 1 },
+  body: { flexGrow: 1, gap: spacing.md, padding: spacing.lg },
+  // On a tall phone the spare height is split above and below the big buttons, so they sit in the middle
+  // of the light area and the shortcuts stay at the bottom; a short phone scrolls instead of squashing.
+  spacer: { flexGrow: 1 },
+  links: { gap: spacing.md },
+  bottom: { gap: spacing.md },
+  source: { ...typography.caption, textAlign: 'center', color: colors.textMuted },
 });

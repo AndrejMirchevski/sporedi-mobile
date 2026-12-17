@@ -58,12 +58,27 @@ export const colors = {
   primaryMid: '#0A3F86',
   /** Skeleton placeholders while data loads. */
   skeleton: '#E4E9F1',
+  /** NBRM gold at low opacity and fully clear: the one-off shimmer over the big Home buttons. */
+  accentTint: 'rgba(209, 172, 102, 0.32)',
+  accentClear: 'rgba(209, 172, 102, 0)',
+  /** `accentLight` fully clear: the glint that crosses the gold best-offer chip. */
+  accentLightClear: 'rgba(235, 211, 160, 0)',
+  /** FLOURISH(coinRefresh): hides the stock pull-to-refresh spinner, which still drives the pull gesture. */
+  invisible: 'transparent',
 } as const;
 
-/** Static gradients. Only the header and the gold line under it use them; everything else is flat. */
+/**
+ * Static gradients. Only the header (and the Home hero block) and the gold line under it use them; everything
+ * else is flat. `shimmer` and `glint` are not fills: they are the bands that sweep once over the big Home buttons
+ * after the intro and over the gold best-offer chip when its page comes into view.
+ */
 export const gradients = {
   /** Header background: navy to mid navy, like the nbrm.mk hero. */
   navy: [colors.primaryDark, colors.primaryMid],
   /** The thin gold line under the header (the coin in the NBRM logo). */
   gold: [colors.accent, colors.accentLight, colors.accent],
+  /** Clear, pale gold, clear: the shimmer band. */
+  shimmer: [colors.accentClear, colors.accentTint, colors.accentClear],
+  /** Clear, light gold, clear: the glint over the gold best-offer chip. */
+  glint: [colors.accentLightClear, colors.accentLight, colors.accentLightClear],
 } as const;

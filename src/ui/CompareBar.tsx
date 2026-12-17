@@ -1,9 +1,21 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import { useEffect, useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  FadeIn,
+  FadeOut,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { useStrings } from '@/i18n/LanguageProvider';
 import { colors, motion, radius, shadows, spacing, typography } from '@/theme';
+import { flourishes } from '@/theme/flourishes';
 
 import { PressableScale } from './PressableScale';
 
@@ -17,10 +29,24 @@ type Props = {
 
 const ICON_SIZE = 20;
 const MIN_TOUCH = 48;
+const POP_UP = { duration: motion.fast, easing: Easing.out(Easing.cubic) };
+const POP_DOWN = { duration: motion.base, easing: Easing.inOut(Easing.cubic) };
 
 /** Floating navy bar under an offers list: "Избрани 2/3 · Спореди". Tapping it opens the compare screen. */
 export function CompareBar({ count, onPress, onClear }: Props) {
   const t = useStrings();
+  const reduceMotion = useReducedMotion();
+  // FLOURISH(compareFly): the counter pops when an offer is added, timed for the flying logo to land.
+  const pop = useSharedValue(1);
+  const lastCount = useRef(count);
+  useEffect(() => {
+    if (count > lastCount.current && flourishes.compareFly && !reduceMotion) {
+      pop.value = withDelay(motion.fly, withSequence(withTiming(motion.popScale, POP_UP), withTiming(1, POP_DOWN)));
+    }
+    lastCount.current = count;
+  }, [count, reduceMotion, pop]);
+  const popMotion = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
+
   if (count === 0) return null;
 
   const label = t.compare.selectedBar(count);
@@ -30,7 +56,7 @@ export function CompareBar({ count, onPress, onClear }: Props) {
       <View style={styles.bar}>
         <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={styles.main}>
           <Ionicons name="git-compare-outline" size={ICON_SIZE} color={colors.onPrimary} />
-          <Text style={styles.label}>{label}</Text>
+          <Animated.Text style={[styles.label, popMotion]}>{label}</Animated.Text>
           <Ionicons name="chevron-forward" size={ICON_SIZE} color={colors.onPrimaryMuted} />
         </PressableScale>
         <View style={styles.divider} />

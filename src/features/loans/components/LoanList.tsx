@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
+import Animated, { Easing, LinearTransition } from 'react-native-reanimated';
 import { router } from 'expo-router';
 
 import { errorKind, userMessage } from '@/api/client';
@@ -12,12 +13,16 @@ import { logoFor } from '@/lib/bankLogo';
 import { sortBy } from '@/lib/sort';
 import { useLoanExport } from '@/features/export/useLoanExport';
 import { useCompareSelection } from '@/store/compareSelection';
-import { colors, spacing, typography } from '@/theme';
+import { colors, motion, spacing, typography } from '@/theme';
+import { flourishes } from '@/theme/flourishes';
 import { Button } from '@/ui/Button';
+import { CoinRefreshIndicator, coinRefreshControl } from '@/ui/CoinRefresh';
 import { CompareBar } from '@/ui/CompareBar';
+import { useCompareFlight } from '@/ui/CompareFlight';
 import { EmptyState } from '@/ui/EmptyState';
 import { ErrorState } from '@/ui/ErrorState';
 import { ExportButton } from '@/ui/ExportButton';
+import { addHaptic, tickHaptic } from '@/ui/haptics';
 import { Loading } from '@/ui/Loading';
 import { UpdatedAt } from '@/ui/UpdatedAt';
 
@@ -27,6 +32,10 @@ import { LoanFilterBar } from './LoanFilterBar';
 
 /** Opacity of the old list while the list for new filters loads. */
 const REFRESHING_OPACITY = 0.5;
+/** FLOURISH(sortGlide): cards glide to their new places when the order changes (skipped with reduce motion). */
+const GLIDE = flourishes.sortGlide
+  ? LinearTransition.duration(motion.page).easing(Easing.inOut(Easing.cubic))
+  : undefined;
 
 type Props = {
   /** Filters and sort from `useLoanFilters`, which must be `ready`. */
@@ -65,8 +74,17 @@ export function LoanList({ state }: Props) {
   // Selection mode: this tab's kind is being compared, so a tap picks offers instead of opening them.
   const selecting = compare.kind === 'loan';
 
-  const toggleCompare = async (offer: Loan) => {
-    if ((await compare.toggle(offer, 'loan')) === 'full') Alert.alert(t.compare.maxReached);
+  const { ref: flightArea, capture, launch, layer: flights } = useCompareFlight(); // FLOURISH(compareFly)
+
+  const toggleCompare = async (offer: Loan, event?: GestureResponderEvent) => {
+    const start = capture(event); // FLOURISH(compareFly): read the finger position before awaiting
+    const result = await compare.toggle(offer, 'loan');
+    if (result === 'full') Alert.alert(t.compare.maxReached);
+    if (result === 'added') {
+      launch(start, offer.bankName, logoFor(logos, offer.bankId)); // FLOURISH(compareFly)
+      addHaptic(); // FLOURISH(haptics)
+    }
+    if (result === 'removed') tickHaptic(); // FLOURISH(haptics)
   };
 
   const header = (
@@ -111,8 +129,8 @@ export function LoanList({ state }: Props) {
   }
 
   return (
-    <View style={styles.container}>
-      <FlatList
+    <View style={styles.container} ref={flightArea}>
+      <Animated.FlatList
         data={loans}
         keyExtractor={(item) => item.id}
         extraData={rowsState}
@@ -120,8 +138,8 @@ export function LoanList({ state }: Props) {
         style={isPlaceholderData ? styles.refreshing : undefined}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
-        refreshing={isRefetching && !isPlaceholderData}
-        onRefresh={refetch}
+        refreshControl={coinRefreshControl(isRefetching && !isPlaceholderData, () => void refetch())}
+        itemLayoutAnimation={GLIDE}
         renderItem={({ item }) => {
           const isBest = bestCost !== null && reliableTotalCostRate(item) === bestCost;
           return (
@@ -130,10 +148,10 @@ export function LoanList({ state }: Props) {
               logoUri={logoFor(logos, item.bankId)}
               isBest={isBest}
               selected={compare.isSelected(item.id)}
-              onLongPress={() => toggleCompare(item)}
-              onPress={() =>
+              onLongPress={(event) => toggleCompare(item, event)}
+              onPress={(event) =>
                 selecting
-                  ? toggleCompare(item)
+                  ? toggleCompare(item, event)
                   : router.push({ pathname: '/loan/[id]', params: { id: item.id, best: isBest ? '1' : '0' } })
               }
             />
@@ -141,6 +159,8 @@ export function LoanList({ state }: Props) {
         }}
       />
       <CompareBar count={compare.count} onPress={() => router.navigate('/compare')} onClear={compare.clear} />
+      <CoinRefreshIndicator refreshing={isRefetching && !isPlaceholderData} />
+      {flights}
     </View>
   );
 }

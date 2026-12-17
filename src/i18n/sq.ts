@@ -190,10 +190,8 @@ export const sq: Strings = {
   },
   home: {
     tagline: 'Krahasoni normat e interesit për kredi dhe depozita në një vend',
-    bestDeposit: 'Interesi më i lartë për depozitë',
-    cheapestLoan: 'NKT më e ulët për kredi',
-    denarDeposit: 'depozitë në denarë',
-    noOffer: 'Për momentin nuk ka ofertë për të shfaqur.',
+    depositsHint: 'Krahasoni normat e kursimit',
+    loansHint: 'Krahasoni normat dhe kostot',
     dataFromBanks: (n: number): string => `Të dhëna nga ${n} banka`,
     nearbyBanks: 'Banka afër',
   },

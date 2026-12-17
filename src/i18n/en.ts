@@ -187,10 +187,8 @@ export const en: Strings = {
   },
   home: {
     tagline: 'Compare loan and deposit interest rates in one place',
-    bestDeposit: 'Highest deposit interest',
-    cheapestLoan: 'Lowest loan APR',
-    denarDeposit: 'denar deposit',
-    noOffer: 'There is no offer to show right now.',
+    depositsHint: 'Compare savings rates',
+    loansHint: 'Compare rates and costs',
     dataFromBanks: (n: number): string => `Data from ${n} banks`,
     nearbyBanks: 'Banks nearby',
   },
