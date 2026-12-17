@@ -113,6 +113,23 @@ export const mk = {
     best: 'Најдобро',
     calculatorTitle: 'Колку добивате',
     loanCalculatorTitle: 'Колку плаќате',
+    addOne: 'Додадете уште една понуда за да ги споредите.',
+    mixedCurrencies: 'Калкулаторот работи само за понуди во иста валута.',
+    belowMin: 'Под минималниот износ',
+    aboveMax: 'Над максималниот износ',
+    // Short row labels: the label column of the compare table is narrow.
+    rows: {
+      rate: 'Камата',
+      totalCost: 'СВТ',
+      term: 'Рок',
+      currency: 'Валута',
+      minAmount: 'Мин. износ',
+      maxAmount: 'Макс. износ',
+      rateType: 'Тип на стапка',
+      fxClause: 'Дев. клаузула',
+      secured: 'Обезбеден',
+      updated: 'Ажурирано',
+    },
   },
   calculator: {
     estimate: 'Проценка',

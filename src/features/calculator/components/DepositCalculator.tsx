@@ -6,7 +6,7 @@ import { formatMoney } from '@/lib/format';
 import type { Deposit } from '@/domain/types';
 
 import { CalculatorShell } from './CalculatorShell';
-import { NumberField, parseDigits } from './NumberField';
+import { NumberField, parseDigits } from '@/ui/NumberField';
 import { ResultRow } from './ResultRow';
 
 const DEFAULT_AMOUNT_MKD = 100000;

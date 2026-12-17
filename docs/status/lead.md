@@ -9,6 +9,7 @@ Newest entries on top. Keep each entry to a few lines.
 ## Done
 | Task | When | Notes |
 |---|---|---|
+| NumberField to UI kit (with T25) | 2026-12-17 | Moved `NumberField` + `parseDigits` from `src/features/calculator/components/` to `src/ui/NumberField.tsx` (`git mv`, no code change), because the compare calculator (features/compare) needs it and features must not import each other. `DepositCalculator` and `LoanCalculator` now import it from `@/ui/NumberField`. `tsc`, lint and tests pass. Not yet checked on a phone. |
 | Card selected style | 2026-12-17 | `Card selected`: 3px `primaryLight` border (always reserved as a transparent 3px border, so selecting never shifts content), `selectedBg` tint (new theme token `#EAF1FB`, approved by Andrej), and a 28px check badge (filled `primaryLight` circle, white `checkmark`, label `mk.card.selected` "Избрано") at the bottom-right, 8px from the edges. The old gold border is gone; unselected cards lose the faint 2px `border` outline. `tsc` + lint pass. Not yet checked on a phone. |
 | T24 CompareBar | 2026-12-17 | New `src/ui/CompareBar.tsx` (added in T24 at Andrej's request): `CompareBar({ count, onPress })`, navy bar with gold top line, "Избрани 2/3 · Спореди", hidden when `count` is 0. Used under both offer lists. |
 | T23 CompareProvider | 2026-12-17 | Added `CompareProvider` around the Stack in `src/app/_layout.tsx`, together with Deposits' T23 (Andrej holds both roles). `tsc` + lint pass. |
@@ -18,6 +19,7 @@ Newest entries on top. Keep each entry to a few lines.
 | T01 Scaffold | 2026-12-15 | Template code removed, folders from CLAUDE.md §4 created, 4 placeholder tabs, QueryClientProvider, temporary theme values. Needs a quick Expo Go check of the 4 tabs. |
 
 ## Interfaces (what others can use from my area)
+- `NumberField({ label, value, onChange })` and `parseDigits(text): number` in `@/ui/NumberField`: digits-only input with a numeric keyboard (moved here from the calculator feature, T25).
 - `CompareBar({ count, onPress })` in `@/ui/CompareBar`: bar under an offers list for the compare selection (T24).
 - `src/app/_layout.tsx`: `QueryClientProvider` (`retry: 1`) and a Stack with headers hidden. `CompareProvider` (from `@/store/compareSelection`) wraps the Stack.
 - `src/app/(tabs)/_layout.tsx`: 4 tabs. Each tab file only renders `<XScreen />` from `src/features/<x>/`. Replace the placeholder screens in place (`DepositsScreen`, `LoansScreen`, `CompareScreen`, `MoreScreen`).
