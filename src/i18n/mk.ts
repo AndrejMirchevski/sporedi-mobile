@@ -21,6 +21,7 @@ export const mk = {
     timeout: 'Барањето трае предолго. Обидете се повторно.',
   },
   ui: {
+    clearSearch: 'Исчисти го пребарувањето',
     all: 'Сите',
     retry: 'Обиди се повторно', 
     resetFilters: 'Ресетирај филтри',
@@ -246,6 +247,9 @@ export const mk = {
     dateLabel: 'Важи за',
     hint: 'Среден курс на Народната банка: колку денари чини една единица валута. ▲ и ▼ ја покажуваат промената од претходниот ден.',
     empty: 'Нема објавена курсна листа во последните денови.',
+    searchPlaceholder: 'Пребарај валута',
+    source: 'Извор: курсна листа на НБРМ',
+    noMatch: (query: string): string => `Нема валута за „${query}“`,
     changeUp: (amount: string): string => `порасна за ${amount}`,
     changeDown: (amount: string): string => `опадна за ${amount}`,
     changeNone: 'непроменет',
