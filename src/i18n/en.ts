@@ -162,12 +162,10 @@ export const en: Strings = {
     totalInterest: 'Total interest',
     period: 'Period',
     forMonths: (n: number): string => (n === 1 ? 'for 1 month' : `for ${n} months`),
-    growthTitle: 'Deposit growth',
-    principal: 'Deposit',
-    interest: 'Interest',
+    growthTitle: 'Interest earned by month',
     monthShort: (n: number): string => `${n} mo.`,
-    growthSummary: (amount: string, interest: string, total: string, months: number): string =>
-      `Deposit growth, estimate: deposit ${amount}, interest ${interest}, total ${total} after ${months} months.`,
+    growthSummary: (interest: string, months: number): string =>
+      `Interest earned by month, estimate: ${interest} after ${months} months.`,
   },
   home: {
     tagline: 'Compare loan and deposit interest rates in one place',

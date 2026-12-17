@@ -1,7 +1,9 @@
+import { StyleSheet, Text, View } from 'react-native';
+
 import { useStrings } from '@/i18n/LanguageProvider';
 import { depositGrowth } from '@/lib/calc';
 import { formatMoney } from '@/lib/format';
-import { colors } from '@/theme';
+import { colors, spacing, typography } from '@/theme';
 import { BarChart } from '@/ui/BarChart';
 
 type Props = {
@@ -11,36 +13,32 @@ type Props = {
   currency: string;
 };
 
-/** How the deposit grows month by month: the amount put in (navy) and the interest on top (gold). */
+/** The interest earned so far, month by month (gold bars from zero), with the final interest on the last bar. */
 export function GrowthChart({ amount, ratePercent, months, currency }: Props) {
   const t = useStrings();
   const points = depositGrowth(amount, ratePercent, months);
   if (!points) return null;
 
   const last = points[points.length - 1];
-  const total = formatMoney(last.principal + last.interest, currency);
-  const summary = t.calculator.growthSummary(
-    formatMoney(last.principal, currency),
-    formatMoney(last.interest, currency),
-    total,
-    months,
-  );
+  const finalInterest = formatMoney(last.interest, currency);
 
   return (
-    <BarChart
-      bars={points.map((point) => ({
-        label: t.calculator.monthShort(point.month),
-        segments: [
-          { value: point.principal, color: colors.primary },
-          { value: point.interest, color: colors.accent },
-        ],
-      }))}
-      legend={[
-        { label: t.calculator.principal, color: colors.primary },
-        { label: t.calculator.interest, color: colors.accent },
-      ]}
-      totalLabel={total}
-      accessibilityLabel={summary}
-    />
+    <View style={styles.wrap}>
+      <Text style={styles.title}>{t.calculator.growthTitle}</Text>
+      <BarChart
+        bars={points.map((point) => ({
+          label: t.calculator.monthShort(point.month),
+          value: point.interest,
+          color: colors.accent,
+        }))}
+        endLabel={finalInterest}
+        accessibilityLabel={t.calculator.growthSummary(finalInterest, months)}
+      />
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  wrap: { gap: spacing.sm },
+  title: { ...typography.caption, color: colors.textMuted },
+});
