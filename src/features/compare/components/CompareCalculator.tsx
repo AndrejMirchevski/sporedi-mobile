@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -17,6 +18,7 @@ const DEFAULT_LOAN_MKD = 300000;
 /** Default for EUR, USD and every other currency. */
 const DEFAULT_FOREIGN = 5000;
 const DEFAULT_MONTHS = 12;
+const BEST_ICON_SIZE = 16;
 
 /**
  * Offers must share one currency, or `rates` must be given: then the amount is in denars and
@@ -52,7 +54,7 @@ export function CompareCalculator(props: Props) {
     <Card>
       <View style={styles.header}>
         <Text style={styles.title}>{isDeposit ? t.compare.calculatorTitle : t.compare.loanCalculatorTitle}</Text>
-        <Chip label={t.calculator.estimate} tone="accent" />
+        <Chip label={t.calculator.estimate} />
       </View>
       <NumberField onCard label={`${t.calculator.amount} (${currency})`} value={amountText} onChange={setAmountText} />
       <NumberField onCard label={t.calculator.term} value={monthsText} onChange={setMonthsText} />
@@ -81,9 +83,12 @@ function ResultBlock({ line, isDeposit, isBest }: BlockProps) {
 
   return (
     <View style={[styles.block, isBest && styles.bestBlock]}>
-      <Text style={styles.bank} numberOfLines={1}>
-        {line.bankName}
-      </Text>
+      <View style={styles.bankRow}>
+        <Text style={styles.bank} numberOfLines={1}>
+          {line.bankName}
+        </Text>
+        {isBest ? <Ionicons name="ribbon-outline" size={BEST_ICON_SIZE} color={colors.accentDark} accessibilityLabel={t.compare.best} /> : null}
+      </View>
       <Line
         label={mainLabel}
         value={formatMoney(line.main, line.currency)}
@@ -120,22 +125,25 @@ function Line({ label, value, sub, strong = false, isBest }: LineProps) {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
   title: { ...typography.subtitle, color: colors.text, flexShrink: 1 },
+  // Results are separated by a line, not boxed: no card inside the card.
   block: {
     gap: spacing.xs,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm,
+    marginHorizontal: -spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
   },
-  bestBlock: { backgroundColor: colors.successSoft, borderColor: colors.success },
-  bank: { ...typography.body, fontWeight: '700', color: colors.text },
+  bestBlock: { backgroundColor: colors.accentSoft, borderRadius: radius.md, borderTopColor: colors.accentSoft },
+  bankRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  bank: { ...typography.bodyStrong, color: colors.text, flexShrink: 1 },
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
   lineLabel: { ...typography.body, color: colors.textMuted, flexShrink: 1 },
-  lineValue: { ...typography.body, fontWeight: '600', color: colors.text, textAlign: 'right' },
+  lineValue: { ...typography.value, color: colors.text, textAlign: 'right' },
   values: { alignItems: 'flex-end' },
   sub: { ...typography.caption, color: colors.textMuted },
-  strong: { ...typography.subtitle, color: colors.primary },
-  bestValue: { color: colors.success },
+  strong: { ...typography.subtitle, fontVariant: ['tabular-nums'], color: colors.primary },
+  bestValue: { color: colors.accentDark },
   chartTitle: { ...typography.subtitle, color: colors.text },
   note: { ...typography.caption, color: colors.textMuted },
 });

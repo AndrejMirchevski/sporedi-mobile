@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useStrings } from '@/i18n/LanguageProvider';
-import { colors, radius, shadows, spacing, typography } from '@/theme';
+import { borderWidth, colors, radius, spacing, typography } from '@/theme';
+
+import { focusRing } from './PressableScale';
+import { Sheet } from './Sheet';
 
 export type SelectOption<T extends string | number> = { id: T; label: string };
 
@@ -20,18 +22,15 @@ type Props<T extends string | number> = {
 
 const ICON_SIZE = 20;
 const MIN_TOUCH = 44;
+const OPTION_HEIGHT = 52;
 /** Long names such as "Тип на каматна стапка" wrap instead of being cut off in a half-width field. */
 const LABEL_LINES = 2;
-/** The sheet never covers the whole screen, so the user sees it is a pop-up. */
-const SHEET_MAX_HEIGHT = '70%';
-const GRABBER_WIDTH = 40;
-const GRABBER_HEIGHT = 5;
 
 /** A filter field: shows label + current value; tap opens a bottom sheet with the options. */
 export function Select<T extends string | number>({ label, value, options, onChange, allowAll = false }: Props<T>) {
   const t = useStrings();
   const [open, setOpen] = useState(false);
-  const insets = useSafeAreaInsets();
+  const [focused, setFocused] = useState(false);
 
   const items: { id: T | null; label: string }[] = allowAll ? [{ id: null, label: t.ui.all }, ...options] : options;
   const current = items.find((item) => item.id === value)?.label ?? t.format.empty;
@@ -45,9 +44,11 @@ export function Select<T extends string | number>({ label, value, options, onCha
     <>
       <Pressable
         onPress={() => setOpen(true)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${current}`}
-        style={({ pressed }) => [styles.field, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.field, pressed && styles.pressed, focused && focusRing.ring]}
       >
         <View style={styles.fieldText}>
           <Text style={styles.label} numberOfLines={LABEL_LINES}>
@@ -60,49 +61,34 @@ export function Select<T extends string | number>({ label, value, options, onCha
         <Ionicons name="chevron-down" size={ICON_SIZE} color={colors.primary} />
       </Pressable>
 
-      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
-        <Pressable
-          style={styles.backdrop}
-          onPress={() => setOpen(false)}
-          accessibilityRole="button"
-          accessibilityLabel={t.ui.close}
+      <Sheet visible={open} onClose={() => setOpen(false)} title={label}>
+        <FlatList
+          data={items}
+          keyExtractor={(item) => String(item.id)}
+          extraData={t}
+          ItemSeparatorComponent={Separator}
+          renderItem={({ item }) => {
+            const isCurrent = item.id === value;
+            return (
+              <Pressable
+                onPress={() => choose(item.id)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isCurrent }}
+                style={({ pressed }) => [styles.option, pressed && styles.optionPressed]}
+              >
+                <Text style={[styles.optionText, isCurrent && styles.optionTextCurrent]}>{item.label}</Text>
+                {isCurrent ? <Ionicons name="checkmark" size={ICON_SIZE} color={colors.primary} /> : null}
+              </Pressable>
+            );
+          }}
         />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }]}>
-          <View style={styles.grabber} />
-          <View style={styles.sheetHeader}>
-            <Text style={styles.sheetTitle}>{label}</Text>
-            <Pressable
-              onPress={() => setOpen(false)}
-              hitSlop={spacing.md}
-              accessibilityRole="button"
-              accessibilityLabel={t.ui.close}
-            >
-              <Ionicons name="close" size={ICON_SIZE} color={colors.primary} />
-            </Pressable>
-          </View>
-          <FlatList
-            data={items}
-            keyExtractor={(item) => String(item.id)}
-            extraData={t}
-            renderItem={({ item }) => {
-              const isCurrent = item.id === value;
-              return (
-                <Pressable
-                  onPress={() => choose(item.id)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isCurrent }}
-                  style={({ pressed }) => [styles.option, isCurrent && styles.optionCurrent, pressed && styles.optionPressed]}
-                >
-                  <Text style={[styles.optionText, isCurrent && styles.optionTextCurrent]}>{item.label}</Text>
-                  {isCurrent ? <Ionicons name="checkmark" size={ICON_SIZE} color={colors.primary} /> : null}
-                </Pressable>
-              );
-            }}
-          />
-        </View>
-      </Modal>
+      </Sheet>
     </>
   );
+}
+
+function Separator() {
+  return <View style={styles.separator} />;
 }
 
 const styles = StyleSheet.create({
@@ -116,49 +102,24 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     backgroundColor: colors.surface,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...shadows.field,
+    borderWidth,
+    borderColor: colors.borderStrong,
   },
   pressed: { backgroundColor: colors.primarySoft },
   fieldText: { flex: 1 },
   label: { ...typography.caption, color: colors.textMuted },
-  value: { ...typography.body, fontWeight: '600', color: colors.text },
-  backdrop: { flex: 1, backgroundColor: colors.overlay },
-  sheet: {
-    maxHeight: SHEET_MAX_HEIGHT,
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-  },
-  grabber: {
-    alignSelf: 'center',
-    width: GRABBER_WIDTH,
-    height: GRABBER_HEIGHT,
-    borderRadius: GRABBER_HEIGHT / 2,
-    backgroundColor: colors.border,
-    marginTop: spacing.sm,
-  },
-  sheetHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  sheetTitle: { ...typography.title, color: colors.primaryDark },
+  value: { ...typography.bodyStrong, color: colors.text },
   option: {
-    minHeight: MIN_TOUCH + spacing.sm,
+    minHeight: OPTION_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginHorizontal: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    borderRadius: radius.md,
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
   },
-  optionCurrent: { backgroundColor: colors.primarySoft },
-  optionPressed: { backgroundColor: colors.selectedBg },
-  optionText: { ...typography.body, color: colors.text },
-  optionTextCurrent: { fontWeight: '700', color: colors.primary },
+  optionPressed: { backgroundColor: colors.primarySoft },
+  // Same weight as the other options, so the text never moves when it becomes the current one.
+  optionText: { ...typography.bodyStrong, color: colors.text, flexShrink: 1 },
+  optionTextCurrent: { color: colors.primary },
+  separator: { height: StyleSheet.hairlineWidth, marginLeft: spacing.lg, backgroundColor: colors.border },
 });

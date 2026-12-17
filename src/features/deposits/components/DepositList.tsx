@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { userMessage } from '@/api/client';
+import { errorKind, userMessage } from '@/api/client';
 import { useBankLogos, useDeposits } from '@/api/queries';
 import type { Deposit } from '@/domain/types';
 import { useStrings } from '@/i18n/LanguageProvider';
@@ -17,6 +17,7 @@ import { EmptyState } from '@/ui/EmptyState';
 import { ErrorState } from '@/ui/ErrorState';
 import { ExportButton } from '@/ui/ExportButton';
 import { Loading } from '@/ui/Loading';
+import { UpdatedAt } from '@/ui/UpdatedAt';
 
 import type { DepositFilterState } from '../hooks/useDepositFilters';
 import { DepositCard } from './DepositCard';
@@ -51,6 +52,9 @@ export function DepositList({ state }: Props) {
   // The highest rate gets the badge (all of them if tied); a rate of 0 is not "best".
   const bestRate = useMemo(() => Math.max(0, ...deposits.map((d) => d.nominalRate)), [deposits]);
 
+  // The data date is shown once above the list (the newest one; each offer's own date is on its detail screen).
+  const updatedAt = useMemo(() => deposits.reduce((latest, offer) => (offer.updatedAt > latest ? offer.updatedAt : latest), ''), [deposits]);
+
   // Selection mode: this tab's kind is being compared, so a tap picks offers instead of opening them.
   const selecting = compare.kind === 'deposit';
 
@@ -69,7 +73,10 @@ export function DepositList({ state }: Props) {
       />
       {deposits.length > 0 && (
         <View style={styles.countRow}>
-          <Text style={styles.count}>{t.card.offersCount(deposits.length)}</Text>
+          <View>
+            <Text style={styles.count}>{t.card.offersCount(deposits.length)}</Text>
+            {updatedAt ? <UpdatedAt iso={updatedAt} /> : null}
+          </View>
           <ExportButton loading={exporter.exporting} onExport={exporter.run} />
         </View>
       )}
@@ -81,7 +88,7 @@ export function DepositList({ state }: Props) {
   if (isPending) {
     empty = <Loading />;
   } else if (isError) {
-    empty = <ErrorState message={userMessage(error)} onRetry={refetch} />;
+    empty = <ErrorState message={userMessage(error)} kind={errorKind(error)} onRetry={refetch} />;
   } else {
     empty = <EmptyState message={t.states.emptyDeposits} onReset={reset} />;
   }
@@ -98,11 +105,10 @@ export function DepositList({ state }: Props) {
         ListEmptyComponent={empty}
         refreshing={isRefetching && !isPlaceholderData}
         onRefresh={refetch}
-        renderItem={({ item, index }) => {
+        renderItem={({ item }) => {
           const isBest = bestRate > 0 && item.nominalRate === bestRate;
           return (
             <DepositCard
-              index={index}
               deposit={item}
               logoUri={logoFor(logos, item.bankId)}
               isBest={isBest}

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { userMessage } from '@/api/client';
+import { errorKind, userMessage } from '@/api/client';
 import { useBankLogos, useBanks, useDeposits, useLoans } from '@/api/queries';
 import type { Strings } from '@/i18n';
 import { useStrings } from '@/i18n/LanguageProvider';
@@ -10,12 +10,12 @@ import { logoFor } from '@/lib/bankLogo';
 import { mapsSearchUrl } from '@/lib/maps';
 import { colors, spacing, typography } from '@/theme';
 import { ErrorState } from '@/ui/ErrorState';
+import { ListGroup, type ListItem } from '@/ui/ListGroup';
 import { Loading } from '@/ui/Loading';
 import { Screen } from '@/ui/Screen';
 
 import { HighlightCard } from './components/HighlightCard';
 import { HighlightMessage } from './components/HighlightMessage';
-import { QuickActions, type QuickAction } from './components/QuickActions';
 import { bestDeposit, cheapestLoan, latestUpdate } from './highlights';
 
 /** The Maps search word for "bank"; it is always Macedonian, like the bank names in the data. */
@@ -25,14 +25,12 @@ function openNearbyBanks(t: Strings) {
   Linking.openURL(mapsSearchUrl(NEARBY_BANKS_QUERY)).catch(() => Alert.alert(t.detail.mapFailed));
 }
 
-function quickActions(t: Strings): QuickAction[] {
+/** Shortcuts that are not already in the tab bar. */
+function shortcuts(t: Strings): ListItem[] {
   return [
-    { icon: 'wallet', label: t.tabs.deposits, onPress: () => router.navigate('/deposits') },
-    { icon: 'cash', label: t.tabs.loans, onPress: () => router.navigate('/loans') },
-    { icon: 'git-compare', label: t.tabs.compare, onPress: () => router.navigate('/compare') },
-    { icon: 'footsteps', label: t.more.tutorialTitle, onPress: () => router.push('/more/tutorial') },
-    { icon: 'chatbubbles', label: t.more.helpRow, onPress: () => router.push('/help') },
-    { icon: 'location', label: t.home.nearbyBanks, onPress: () => openNearbyBanks(t) },
+    { icon: 'chatbubbles-outline', label: t.more.helpRow, onPress: () => router.push('/help') },
+    { icon: 'swap-horizontal-outline', label: t.more.exchangeRow, onPress: () => router.push('/more/rates') },
+    { icon: 'location-outline', label: t.home.nearbyBanks, onPress: () => openNearbyBanks(t), external: true },
   ];
 }
 
@@ -57,7 +55,7 @@ export function HomeScreen() {
   if (deposits.isError && loans.isError) {
     return (
       <Screen>
-        <ErrorState message={userMessage(deposits.error)} onRetry={() => void refetchAll()} />
+        <ErrorState message={userMessage(deposits.error)} kind={errorKind(deposits.error)} onRetry={() => void refetchAll()} />
       </Screen>
     );
   }
@@ -82,7 +80,6 @@ export function HomeScreen() {
             bankName={deposit.bankName}
             logoUri={logoFor(logos, deposit.bankId)}
             context={[formatTerm(deposit.termMonths), t.home.denarDeposit]}
-            enterIndex={0}
             onPress={() => router.push({ pathname: '/deposit/[id]', params: { id: deposit.id } })}
           />
         ) : (
@@ -100,7 +97,6 @@ export function HomeScreen() {
             bankName={loan.bankName}
             logoUri={logoFor(logos, loan.bankId)}
             context={[loan.loanType, formatTerm(loan.termMonths)]}
-            enterIndex={1}
             onPress={() => router.push({ pathname: '/loan/[id]', params: { id: loan.id } })}
           />
         ) : (
@@ -111,7 +107,7 @@ export function HomeScreen() {
           />
         )}
 
-        <QuickActions actions={quickActions(t)} />
+        <ListGroup items={shortcuts(t)} />
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>

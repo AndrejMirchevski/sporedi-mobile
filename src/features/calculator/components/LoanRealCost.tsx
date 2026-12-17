@@ -14,6 +14,7 @@ type Props = {
 };
 
 const BAR_HEIGHT = 12;
+const SWATCH = 10;
 
 /** What the loan really costs for the typed amount and term: total repaid, the interest part, and a principal/interest bar. */
 export function LoanRealCost({ loan, amount, months }: Props) {
@@ -31,7 +32,7 @@ export function LoanRealCost({ loan, amount, months }: Props) {
 
   return (
     <View style={styles.wrap} accessible accessibilityLabel={`${t.calculator.estimate}: ${summary}. ${interestLine}`}>
-      <Chip label={t.calculator.estimate} tone="accent" />
+      <Chip label={t.calculator.estimate} />
       <Text style={styles.summary}>{summary}</Text>
       <Text style={styles.interest}>{interestLine}</Text>
       {valid ? (
@@ -41,8 +42,14 @@ export function LoanRealCost({ loan, amount, months }: Props) {
             <View style={[styles.interestFill, { flex: Math.max(interest, 0) }]} />
           </View>
           <View style={styles.legend}>
-            <Text style={styles.legendText}>■ {text.principal}</Text>
-            <Text style={styles.legendText}>■ {text.interestLabel}</Text>
+            <View style={styles.legendItem}>
+              <View style={[styles.swatch, styles.principal]} />
+              <Text style={styles.legendText}>{text.principal}</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.swatch, styles.interestFill]} />
+              <Text style={styles.legendText}>{text.interestLabel}</Text>
+            </View>
           </View>
         </>
       ) : null}
@@ -53,7 +60,7 @@ export function LoanRealCost({ loan, amount, months }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.sm, alignItems: 'flex-start' },
-  summary: { ...typography.subtitle, color: colors.primary },
+  summary: { ...typography.subtitle, fontVariant: ['tabular-nums'], color: colors.primary },
   interest: { ...typography.body, color: colors.text },
   bar: {
     flexDirection: 'row',
@@ -63,8 +70,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   principal: { backgroundColor: colors.primary },
-  interestFill: { backgroundColor: colors.accent },
+  // Dark gold: it reads apart from navy and passes 3:1 on white, which the bright gold does not.
+  interestFill: { backgroundColor: colors.accentDark },
   legend: { flexDirection: 'row', gap: spacing.lg },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  swatch: { width: SWATCH, height: SWATCH, borderRadius: radius.sm / 2 },
   legendText: { ...typography.caption, color: colors.textMuted },
   note: { ...typography.caption, color: colors.textMuted },
 });

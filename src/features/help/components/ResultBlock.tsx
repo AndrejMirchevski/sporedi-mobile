@@ -51,7 +51,7 @@ export function ResultBlock({ kind, depositPicks, loanPicks }: Props) {
         text={kind === 'deposit' ? t.help.result.bestDeposits : `${t.help.result.bestLoans}\n${t.help.result.loanWhy}`}
       />
       {kind === 'deposit'
-        ? depositPicks.map((pick, index) => (
+        ? depositPicks.map((pick) => (
             <OfferResult
               key={pick.offer.id}
               bankName={pick.offer.bankName}
@@ -64,11 +64,10 @@ export function ResultBlock({ kind, depositPicks, loanPicks }: Props) {
               }
               lines={depositLines(t, pick)}
               updatedAt={pick.offer.updatedAt}
-              enterIndex={index}
               onOpen={() => router.push({ pathname: '/deposit/[id]', params: { id: pick.offer.id } })}
             />
           ))
-        : loanPicks.map((pick, index) => (
+        : loanPicks.map((pick) => (
             <OfferResult
               key={pick.offer.id}
               bankName={pick.offer.bankName}
@@ -77,7 +76,6 @@ export function ResultBlock({ kind, depositPicks, loanPicks }: Props) {
               term={pick.offer.termMonths === null ? formatTerm(null) : loanTermLabel(t, pick.offer.termMonths)}
               lines={loanLines(t, pick)}
               updatedAt={pick.offer.updatedAt}
-              enterIndex={index}
               onOpen={() => router.push({ pathname: '/loan/[id]', params: { id: pick.offer.id } })}
             />
           ))}
@@ -98,6 +96,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.primarySoft,
   },
-  disclaimerTitle: { ...typography.caption, fontWeight: '700', color: colors.primaryDark },
+  disclaimerTitle: { ...typography.captionStrong, color: colors.primaryDark },
   disclaimerText: { ...typography.caption, color: colors.text },
 });

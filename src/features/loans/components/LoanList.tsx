@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { userMessage } from '@/api/client';
+import { errorKind, userMessage } from '@/api/client';
 import { useBankLogos, useLoans } from '@/api/queries';
 import type { Loan } from '@/domain/types';
 import { useStrings } from '@/i18n/LanguageProvider';
@@ -19,6 +19,7 @@ import { EmptyState } from '@/ui/EmptyState';
 import { ErrorState } from '@/ui/ErrorState';
 import { ExportButton } from '@/ui/ExportButton';
 import { Loading } from '@/ui/Loading';
+import { UpdatedAt } from '@/ui/UpdatedAt';
 
 import type { LoanFilterState } from '../hooks/useLoanFilters';
 import { LoanCard } from './LoanCard';
@@ -58,6 +59,9 @@ export function LoanList({ state }: Props) {
     return known.length > 0 ? Math.min(...known) : null;
   }, [loans]);
 
+  // The data date is shown once above the list (the newest one; each offer's own date is on its detail screen).
+  const updatedAt = useMemo(() => loans.reduce((latest, offer) => (offer.updatedAt > latest ? offer.updatedAt : latest), ''), [loans]);
+
   // Selection mode: this tab's kind is being compared, so a tap picks offers instead of opening them.
   const selecting = compare.kind === 'loan';
 
@@ -86,7 +90,10 @@ export function LoanList({ state }: Props) {
       />
       {loans.length > 0 && (
         <View style={styles.countRow}>
-          <Text style={styles.count}>{t.card.offersCount(loans.length)}</Text>
+          <View>
+            <Text style={styles.count}>{t.card.offersCount(loans.length)}</Text>
+            {updatedAt ? <UpdatedAt iso={updatedAt} /> : null}
+          </View>
           <ExportButton loading={exporter.exporting} onExport={exporter.run} />
         </View>
       )}
@@ -98,7 +105,7 @@ export function LoanList({ state }: Props) {
   if (isPending) {
     empty = <Loading />;
   } else if (isError) {
-    empty = <ErrorState message={userMessage(error)} onRetry={refetch} />;
+    empty = <ErrorState message={userMessage(error)} kind={errorKind(error)} onRetry={refetch} />;
   } else {
     empty = <EmptyState message={t.states.emptyLoans} onReset={reset} />;
   }
@@ -115,11 +122,10 @@ export function LoanList({ state }: Props) {
         ListEmptyComponent={empty}
         refreshing={isRefetching && !isPlaceholderData}
         onRefresh={refetch}
-        renderItem={({ item, index }) => {
+        renderItem={({ item }) => {
           const isBest = bestCost !== null && reliableTotalCostRate(item) === bestCost;
           return (
             <LoanCard
-              index={index}
               loan={item}
               logoUri={logoFor(logos, item.bankId)}
               isBest={isBest}

@@ -1,6 +1,6 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '@/theme';
+import { colors, typography } from '@/theme';
 
 type Props = {
   /** Bank name as shown on the card, e.g. "Комерцијална банка АД Скопје". */
@@ -72,5 +72,5 @@ export function BankAvatar({ name, size = DEFAULT_SIZE, logoUri }: Props) {
 const styles = StyleSheet.create({
   circle: { alignItems: 'center', justifyContent: 'center' },
   logoCircle: { backgroundColor: colors.surface, overflow: 'hidden' },
-  initials: { color: colors.onPrimary, fontWeight: '700' },
+  initials: { fontWeight: typography.title.fontWeight, color: colors.onPrimary },
 });

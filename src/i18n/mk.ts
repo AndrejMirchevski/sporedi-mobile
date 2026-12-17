@@ -22,8 +22,8 @@ export const mk = {
   },
   ui: {
     all: 'Сите',
-    retry: 'Обиди се повторно', 
-    resetFilters: 'Ресетирај филтри',
+    retry: 'Обидете се повторно',
+    resetFilters: 'Ресетирајте ги филтрите',
     updatedAt: 'Ажурирано на',
     loading: 'Се вчитува…',
     logo: 'Народна банка на Република Северна Македонија',
@@ -82,6 +82,8 @@ export const mk = {
   },
   card: {
     bestOffer: 'Најдобра понуда',
+    /** The best mark on loans: they are ranked by СВТ, so the mark says so. */
+    lowestTotalCost: 'Најниска СВТ',
     selected: 'Избрано',
     minAmount: 'Минимум',
     maxAmount: 'Најмногу',
@@ -137,6 +139,8 @@ export const mk = {
     cancel: 'Откажи',
     remove: 'Отстрани',
     clearAll: 'Исчисти сè',
+    clearTitle: 'Да се исчисти споредбата?',
+    clearMessage: 'Сите избрани понуди ќе се отстранат од споредбата.',
     best: 'Најдобро',
     calculatorTitle: 'Колку добивате',
     loanCalculatorTitle: 'Колку плаќате',
@@ -231,7 +235,6 @@ export const mk = {
       calculate: { title: 'Пресметајте', text: 'Во понудата внесете износ и рок за проценка на заработката или ратата.' },
       compare: { title: 'Споредете', text: 'Задржете притисок на понуда за да ја изберете, па споредете до три понуди една до друга.' },
     },
-    placeholderSoon: 'Наскоро',
     /** Same text in every language, so someone who switched by mistake can still find it. */
     languageRow: 'Јазик / Language / Gjuha',
     languageTitle: 'Јазик',
@@ -239,6 +242,8 @@ export const mk = {
       'Податоците од банките (имиња на банки, видови кредити, видови стапки и другите информации) остануваат на македонски, како што ги објавува Народната банка.',
     exchangeRow: 'Курсна листа',
     helpRow: 'Помош',
+    learnSection: 'Научете',
+    toolsSection: 'Алатки и поставки',
   },
   /** The exchange-rate list (T36). */
   rates: {

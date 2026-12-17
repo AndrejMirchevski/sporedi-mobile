@@ -31,6 +31,6 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: spacing.lg },
   label: { ...typography.body, color: colors.textMuted, flex: 1 },
-  value: { ...typography.body, color: colors.text, fontWeight: '600', flex: 1.6, textAlign: 'right' },
+  value: { ...typography.value, color: colors.text, flex: 1.6, textAlign: 'right' },
   hint: { ...typography.caption, color: colors.textMuted },
 });

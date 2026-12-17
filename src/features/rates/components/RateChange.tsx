@@ -29,5 +29,5 @@ export function RateChange({ change }: Props) {
 }
 
 const styles = StyleSheet.create({
-  text: { ...typography.caption, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  text: { ...typography.captionStrong, fontVariant: ['tabular-nums'] },
 });

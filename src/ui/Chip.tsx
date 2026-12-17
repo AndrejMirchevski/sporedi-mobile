@@ -1,36 +1,36 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, gradients, radius, spacing, typography } from '@/theme';
+import { colors, radius, spacing, typography } from '@/theme';
 
-import { linearGradient } from './gradient';
-
-export type ChipTone = 'default' | 'accent' | 'success';
+/** `fact` = pale navy label, `best` = the gold best-offer mark. */
+export type ChipTone = 'fact' | 'best';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 type Props = {
   label: string;
-  /** `default` = pale navy, `accent` = gold gradient, `success` = green (best offer). */
   tone?: ChipTone;
-  /** Small icon before the label, e.g. `ribbon` on the best-offer chip. */
+  /** Small icon before the label, e.g. `ribbon-outline` on the best-offer mark. */
   icon?: IconName;
 };
 
-const ICON_SIZE = 13;
+const ICON_SIZE = 14;
+/** Keeps the chip at 22px tall, a fact label rather than a button. */
+const PADDING_Y = 2;
 
-const TONES: Record<ChipTone, { fill: ViewStyle; color: string }> = {
-  default: { fill: { backgroundColor: colors.primarySoft }, color: colors.primary },
-  accent: { fill: { backgroundImage: linearGradient(gradients.gold) }, color: colors.primaryDark },
-  success: { fill: { backgroundColor: colors.successSoft }, color: colors.success },
+const TONES: Record<ChipTone, { backgroundColor: string; color: string }> = {
+  fact: { backgroundColor: colors.primarySoft, color: colors.primary },
+  // Navy on gold: 7:1.
+  best: { backgroundColor: colors.accent, color: colors.primaryDark },
 };
 
-/** Small rounded label for key facts on a card (term, currency, rate type …). Not tappable. */
-export function Chip({ label, tone = 'default', icon }: Props) {
-  const { fill, color } = TONES[tone];
+/** Small square-cornered label for key facts on a card (term, currency, rate type …). Not tappable. */
+export function Chip({ label, tone = 'fact', icon }: Props) {
+  const { backgroundColor, color } = TONES[tone];
 
   return (
-    <View style={[styles.chip, fill]}>
+    <View style={[styles.chip, { backgroundColor }]}>
       {icon ? <Ionicons name={icon} size={ICON_SIZE} color={color} /> : null}
       <Text style={[styles.label, { color }]} numberOfLines={1}>
         {label}
@@ -45,9 +45,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: PADDING_Y,
+    borderRadius: radius.sm,
   },
-  label: { ...typography.caption, fontWeight: '600' },
+  label: typography.captionStrong,
 });

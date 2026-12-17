@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
-import { userMessage } from '@/api/client';
+import { errorKind, userMessage } from '@/api/client';
 import { useExchangeRates } from '@/api/queries';
 import { useStrings } from '@/i18n/LanguageProvider';
 import { formatDate } from '@/lib/format';
@@ -23,7 +23,7 @@ export function RatesScreen() {
     body = <Loading inset />;
   } else if (data === undefined) {
     // No data and not pending: the request failed. After a failed refresh the last rates stay on screen.
-    body = <ErrorState message={userMessage(error)} onRetry={refetch} />;
+    body = <ErrorState message={userMessage(error)} kind={errorKind(error)} onRetry={refetch} />;
   } else if (data === null) {
     body = <StateMessage icon="cash-outline" message={t.rates.empty} />;
   } else {
@@ -44,7 +44,7 @@ export function RatesScreen() {
             <Text style={styles.hint}>{t.rates.hint}</Text>
           </View>
         }
-        renderItem={({ item, index }) => <RateRow rate={item} index={index} />}
+        renderItem={({ item }) => <RateRow rate={item} />}
       />
     );
   }

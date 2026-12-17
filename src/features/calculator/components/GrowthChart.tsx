@@ -13,7 +13,7 @@ type Props = {
   currency: string;
 };
 
-/** The interest earned so far, month by month (gold bars from zero), with the final interest on the last bar. */
+/** The interest earned so far, month by month (navy bars from zero), with the final interest on the last bar. */
 export function GrowthChart({ amount, ratePercent, months, currency }: Props) {
   const t = useStrings();
   const points = depositGrowth(amount, ratePercent, months);
@@ -29,7 +29,7 @@ export function GrowthChart({ amount, ratePercent, months, currency }: Props) {
         bars={points.map((point) => ({
           label: t.calculator.monthShort(point.month),
           value: point.interest,
-          color: colors.accent,
+          color: colors.primary,
         }))}
         endLabel={finalInterest}
         accessibilityLabel={t.calculator.growthSummary(finalInterest, months)}

@@ -23,16 +23,15 @@ type Props = {
   lines: readonly ResultLine[];
   updatedAt: string;
   onOpen: () => void;
-  enterIndex: number;
 };
 
 const AVATAR_SIZE = 40;
 
 /** One recommended offer: bank, rate, its term, the estimate for the user's amount, and a button to open it. */
-export function OfferResult({ bankName, logoUri, rate, term, lines, updatedAt, onOpen, enterIndex }: Props) {
+export function OfferResult({ bankName, logoUri, rate, term, lines, updatedAt, onOpen }: Props) {
   const t = useStrings();
   return (
-    <Card enterIndex={enterIndex}>
+    <Card>
       <View style={styles.header}>
         <BankAvatar name={bankName} size={AVATAR_SIZE} logoUri={logoUri} />
         <Text style={styles.bank}>{bankName}</Text>
@@ -43,7 +42,7 @@ export function OfferResult({ bankName, logoUri, rate, term, lines, updatedAt, o
       </View>
       <View style={styles.chips}>
         <Chip label={term} icon="time-outline" />
-        <Chip label={t.calculator.estimate} tone="accent" />
+        <Chip label={t.calculator.estimate} />
       </View>
       <View style={styles.lines}>
         {lines.map((line) => (
@@ -69,5 +68,5 @@ const styles = StyleSheet.create({
   lines: { gap: spacing.xs },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
   lineLabel: { ...typography.body, color: colors.textMuted, flexShrink: 1 },
-  lineValue: { ...typography.body, fontWeight: '700', color: colors.text },
+  lineValue: { ...typography.value, color: colors.text },
 });

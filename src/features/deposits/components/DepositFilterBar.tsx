@@ -13,7 +13,6 @@ import { MoreFiltersButton } from '@/ui/MoreFiltersButton';
 import { Select } from '@/ui/Select';
 import { SortBar, type SortOption } from '@/ui/SortBar';
 
-
 type Props = {
   filters: DepositFilters;
   onFilterChange: <K extends keyof DepositFilters>(key: K, value: DepositFilters[K]) => void;
@@ -34,7 +33,7 @@ function sortOptions(t: Strings): SortOption<DepositSortKey>[] {
 }
 
 /**
- * Currency and term side by side, rate type under them, the "Повеќе филтри" button, then the sort chips
+ * Currency and term side by side, rate type and the "Повеќе филтри" button under them, then the sort chips
  * (names as on sporedi.nbrm.mk).
  */
 export function DepositFilterBar({ filters, onFilterChange, advanced, sort, onSortChange }: Props) {
@@ -63,7 +62,7 @@ export function DepositFilterBar({ filters, onFilterChange, advanced, sort, onSo
           allowAll
         />
       </View>
-      {/* Alone in its row, so "Тип на каматна стапка" has the full width and is not cut off. */}
+      {/* Both fields wrap a long label onto a second line instead of cutting it off. */}
       <View style={styles.row}>
         <Select
           label={t.filters.rateType}
@@ -72,8 +71,11 @@ export function DepositFilterBar({ filters, onFilterChange, advanced, sort, onSo
           onChange={(value) => onFilterChange('rateTypeId', value ?? undefined)}
           allowAll
         />
+        <MoreFiltersButton
+          count={countAdvancedFilters(advanced)}
+          onPress={() => router.push({ pathname: '/filters/deposits', params: { currency: currencyCode } })}
+        />
       </View>
-      <MoreFiltersButton count={countAdvancedFilters(advanced)} onPress={() => router.push({ pathname: '/filters/deposits', params: { currency: currencyCode } })} />
       <SortBar options={sortOptions(t)} value={sort.key} order={sort.order} onChange={onSortChange} />
     </View>
   );

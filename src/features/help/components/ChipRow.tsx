@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, spacing, typography } from '@/theme';
+import { borderWidth, colors, radius, spacing, typography } from '@/theme';
 import { PressableScale } from '@/ui/PressableScale';
 
 /** Anything with a label: a flow chip, or a quick amount. `action` tone = navy filled button. */
@@ -12,7 +12,6 @@ type Props<T extends ChipLike> = {
 };
 
 const MIN_TOUCH = 44;
-const OUTLINE = 1.5;
 
 /** The answers under the assistant's message, wrapping onto as many lines as needed. */
 export function ChipRow<T extends ChipLike>({ chips, onPress }: Props<T>) {
@@ -43,12 +42,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
-    borderWidth: OUTLINE,
+    borderRadius: radius.md,
+    borderWidth,
   },
-  answer: { backgroundColor: colors.surface, borderColor: colors.primaryLight },
+  answer: { backgroundColor: colors.surface, borderColor: colors.borderStrong },
   action: { backgroundColor: colors.primary, borderColor: colors.primary },
-  label: { ...typography.body, fontWeight: '600' },
+  label: typography.bodyStrong,
   answerLabel: { color: colors.primary },
   actionLabel: { color: colors.onPrimary },
 });

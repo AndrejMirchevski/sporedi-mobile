@@ -1,76 +1,69 @@
 /**
  * App colours, taken from the CSS of https://www.nbrm.mk (bundle.min.css).
- * Gold (`accent`) is for fills, icons and badges only; use `accentDark` for gold text.
+ * Navy and gold are the brand; tints and neutrals around them are tuned so every text pair passes WCAG AA.
+ * Gold (`accent`) is for fills and marks only; use `accentDark` for gold text or graphics on light surfaces.
  */
 export const colors = {
   /** NBRM navy: header, active tab, main buttons. */
   primary: '#002F6A',
-  /** Headings (h1-h3 on nbrm.mk). */
+  /** Headings (h1-h3 on nbrm.mk); pressed state of navy. */
   primaryDark: '#012452',
-  /** Light end of the nbrm.mk hero gradient. */
+  /** Light end of the nbrm.mk hero gradient; focus ring. */
   primaryLight: '#1152AF',
-  /** NBRM gold: fills, icons, badges. Not for text. */
+  /** NBRM gold: the header line and the best-offer mark. Not for text on light surfaces. */
   accent: '#D1AC66',
-  /** Darker gold for the rare gold text. */
-  accentDark: '#AD9D68',
+  /** Darker gold for gold text, icons and chart bars on light surfaces (4.8:1 on `background`). */
+  accentDark: '#856628',
+  /** Pale gold fill behind the best value (e.g. in the compare table). */
+  accentSoft: '#F8F0DF',
   /** Screen background (pale blue-grey). */
   background: '#F0F3F8',
-  /** Cards. */
+  /** Cards, sheets, inputs. */
   surface: '#FFFFFF',
   /** Body text. */
   text: '#1A2342',
-  /** Secondary text. nbrm.mk grey #727272, darkened to reach 4.5:1 on `background`. */
-  textMuted: '#6B6B6B',
-  /** Separators and card borders. */
-  border: '#EBEFF5',
+  /** Secondary text: a navy-tinted grey, 5:1 or more on every light fill. */
+  textMuted: '#596275',
+  /** Card edges and separators. */
+  border: '#DCE2EB',
+  /** Outlines of inputs and selects: 3:1 on `surface` and `background`, as WCAG asks for control edges. */
+  borderStrong: '#7D879A',
   /** Text links. */
-  link: '#1E6EDF',
-  /** Best offer. */
+  link: '#1152AF',
+  /** Positive values, rising rates. */
   success: '#2E7D32',
-  /** Errors. */
+  /** Pale green fill behind success text. */
+  successSoft: '#EEF7EF',
+  /** Errors, falling rates. */
   danger: '#C62828',
-  /** Text and icons on navy or other dark fills. */
+  /** Text and icons on navy fills. */
   onPrimary: '#FFFFFF',
-  /** Pale navy fill: default chips, inactive sort chips. */
+  /** Secondary text on navy fills. */
+  onPrimaryMuted: 'rgba(255, 255, 255, 0.78)',
+  /** White at low opacity: separators on navy fills. */
+  onPrimarySoft: 'rgba(255, 255, 255, 0.14)',
+  /** Pale navy fill: fact chips, pressed state of white surfaces. */
   primarySoft: '#E3EAF5',
-  /** Very light blue card background while an offer is selected for comparison. */
+  /** Card background while an offer is selected for comparison. */
   selectedBg: '#EAF1FB',
-  /** Pale green fill behind success chips. */
-  successSoft: '#E5F2E6',
   /** Dimmed backdrop behind bottom sheets. */
   overlay: 'rgba(1, 36, 82, 0.5)',
-  /** Card shadows (navy-tinted, like nbrm.mk). */
+  /** Shadow tint for floating layers (navy, never black). */
   shadow: '#012452',
-  /** Bank avatar backgrounds; white initials must stay readable on each. */
+  /** Bank avatar backgrounds; white initials stay readable on each. */
   avatarPalette: ['#002F6A', '#1152AF', '#00695C', '#6A4C93', '#8C6D2C', '#37474F'],
-  /** Light gold, the highlight of the gold gradient (the coin in the NBRM logo). */
+  /** Light gold, the highlight of the gold header line. */
   accentLight: '#EBD3A0',
-  /** Mid navy between `primary` and `primaryLight`, for gradient stops. */
+  /** Mid navy, for the header gradient. */
   primaryMid: '#0A3F86',
   /** Skeleton placeholders while data loads. */
   skeleton: '#E4E9F1',
-  /** Highlight that sweeps across skeleton placeholders. */
-  skeletonShine: '#F4F7FB',
-  /** White at low opacity: glass-like fills on navy (header buttons, hero chips). */
-  onPrimarySoft: 'rgba(255, 255, 255, 0.14)',
-  /** Secondary text on navy fills. */
-  onPrimaryMuted: 'rgba(255, 255, 255, 0.78)',
-  /** Soft white glow laid over gradients for depth. */
-  sheen: 'rgba(255, 255, 255, 0.12)',
-  /** Fully transparent end of `sheen`. */
-  clear: 'rgba(255, 255, 255, 0)',
 } as const;
 
-/**
- * Colour stops for gradients on big surfaces (header, buttons, hero cards, bars).
- * nbrm.mk uses a navy → blue hero gradient; gold is the logo coin.
- * A gradient that drifts repeats its stops, so keep these as an A, B, A pattern.
- */
+/** Static gradients. Only the header and the gold line under it use them; everything else is flat. */
 export const gradients = {
-  /** Header, primary buttons, compare bar. */
-  navy: [colors.primaryDark, colors.primaryLight, colors.primaryDark],
-  /** Offer hero cards: a little lighter, so white text and gold accents pop. */
-  hero: [colors.primary, colors.primaryLight, colors.primaryMid],
-  /** Gold line under the header, best-offer accents. */
-  gold: [colors.accentDark, colors.accentLight, colors.accent],
+  /** Header background: navy to mid navy, like the nbrm.mk hero. */
+  navy: [colors.primaryDark, colors.primaryMid],
+  /** The thin gold line under the header (the coin in the NBRM logo). */
+  gold: [colors.accent, colors.accentLight, colors.accent],
 } as const;

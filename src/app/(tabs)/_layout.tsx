@@ -3,8 +3,7 @@ import { Tabs } from 'expo-router';
 
 import type { Strings } from '@/i18n';
 import { useStrings } from '@/i18n/LanguageProvider';
-import { colors, shadows } from '@/theme';
-import { HomeTabIcon } from '@/ui/HomeTabIcon';
+import { borderWidth, colors, typography } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -32,10 +31,12 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
           backgroundColor: colors.surface,
-          borderTopWidth: 0,
-          ...shadows.bottomBar,
+          borderTopWidth: borderWidth,
+          borderTopColor: colors.border,
+          elevation: 0,
+          shadowOpacity: 0,
         },
-        tabBarLabelStyle: { fontWeight: '700' },
+        tabBarLabelStyle: { fontWeight: typography.captionStrong.fontWeight },
       }}
     >
       {TABS.map(({ name, titleKey, icon, iconActive }) => (
@@ -44,12 +45,9 @@ export default function TabsLayout() {
           name={name}
           options={{
             title: t.tabs[titleKey],
-            tabBarIcon: ({ focused, size }) =>
-              name === 'index' ? (
-                <HomeTabIcon size={size} focused={focused} />
-              ) : (
-                <Ionicons name={focused ? iconActive : icon} size={size} color={focused ? colors.primary : colors.textMuted} />
-              ),
+            tabBarIcon: ({ focused, size }) => (
+              <Ionicons name={focused ? iconActive : icon} size={size} color={focused ? colors.primary : colors.textMuted} />
+            ),
           }}
         />
       ))}

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet } from 'react-native';
 
-import { userMessage } from '@/api/client';
+import { errorKind, userMessage } from '@/api/client';
 import { useLoans } from '@/api/queries';
 import { useStrings } from '@/i18n/LanguageProvider';
 import { BORROW_CURRENCY } from '@/lib/borrow';
@@ -23,7 +23,7 @@ export function BorrowScreen() {
   if (isPending) {
     content = <Loading />;
   } else if (isError && !data) {
-    content = <ErrorState message={userMessage(error)} onRetry={refetch} />;
+    content = <ErrorState message={userMessage(error)} kind={errorKind(error)} onRetry={refetch} />;
   } else if (!data?.some((loan) => loan.currency === BORROW_CURRENCY)) {
     content = <EmptyState message={t.states.emptyLoans} />;
   } else {

@@ -14,12 +14,10 @@ type Props = {
   /** Shows the "Најдобра понуда" chip. */
   isBest: boolean;
   onPress: () => void;
-  /** Position in the list, for the staggered entrance. */
-  index: number;
 };
 
 /** What one bank could lend: the amount large, its rates under it. */
-export function BorrowCard({ offer, logoUri, isBest, onPress, index }: Props) {
+export function BorrowCard({ offer, logoUri, isBest, onPress }: Props) {
   const t = useStrings();
   const { loan, amount, capped } = offer;
   const upTo = t.borrow.upTo(formatMoney(amount, loan.currency, 0));
@@ -37,7 +35,7 @@ export function BorrowCard({ offer, logoUri, isBest, onPress, index }: Props) {
   ];
 
   return (
-    <Card onPress={onPress} enterIndex={index} accessibilityLabel={spoken.filter(Boolean).join(', ')}>
+    <Card onPress={onPress} accessibilityLabel={spoken.filter(Boolean).join(', ')}>
       <View style={styles.top}>
         <BankAvatar name={loan.bankName} logoUri={logoUri} />
         <Text style={styles.bank} numberOfLines={3}>
@@ -52,8 +50,8 @@ export function BorrowCard({ offer, logoUri, isBest, onPress, index }: Props) {
       {capped ? <Text style={styles.capped}>{t.borrow.capped}</Text> : null}
       {loan.secured || isBest ? (
         <View style={styles.chips}>
+          {isBest ? <Chip label={t.card.bestOffer} tone="best" icon="ribbon-outline" /> : null}
           {loan.secured ? <Chip label={t.card.secured} /> : null}
-          {isBest ? <Chip label={t.card.bestOffer} tone="success" icon="ribbon" /> : null}
         </View>
       ) : null}
     </Card>
@@ -65,7 +63,7 @@ const styles = StyleSheet.create({
   bank: { ...typography.subtitle, color: colors.text, flex: 1 },
   amount: { ...typography.rate, color: colors.primary },
   rates: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg, rowGap: spacing.xs },
-  rate: { ...typography.body, color: colors.text },
+  rate: { ...typography.body, color: colors.text, fontVariant: ['tabular-nums'] },
   capped: { ...typography.caption, color: colors.textMuted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

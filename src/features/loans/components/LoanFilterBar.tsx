@@ -13,7 +13,6 @@ import { MoreFiltersButton } from '@/ui/MoreFiltersButton';
 import { Select, type SelectOption } from '@/ui/Select';
 import { SortBar, type SortOption } from '@/ui/SortBar';
 
-
 type Props = {
   filters: LoanFilters;
   onFilterChange: <K extends keyof LoanFilters>(key: K, value: LoanFilters[K]) => void;
@@ -46,7 +45,7 @@ function securedOptions(t: Strings): SelectOption<string>[] {
 }
 
 /**
- * Filter selects in a 2-column grid (same names and order as sporedi.nbrm.mk), the "Повеќе филтри" button,
+ * Filter selects in a 2-column grid (loan type first: it decides most), the "Повеќе филтри" button,
  * then the sort chips.
  */
 export function LoanFilterBar({
@@ -71,10 +70,10 @@ export function LoanFilterBar({
     <View style={styles.container}>
       <View style={styles.row}>
         <Select
-          label={t.filters.currency}
-          value={filters.currencyId ?? null}
-          options={currencies.map((c) => ({ id: c.id, label: c.code }))}
-          onChange={(value) => onFilterChange('currencyId', value ?? undefined)}
+          label={t.filters.loanType}
+          value={filters.loanTypeId ?? null}
+          options={loanTypes.map((type) => ({ id: type.id, label: type.name }))}
+          onChange={(value) => onFilterChange('loanTypeId', value ?? undefined)}
           allowAll
         />
         <Select
@@ -94,10 +93,10 @@ export function LoanFilterBar({
           allowAll
         />
         <Select
-          label={t.filters.loanType}
-          value={filters.loanTypeId ?? null}
-          options={loanTypes.map((type) => ({ id: type.id, label: type.name }))}
-          onChange={(value) => onFilterChange('loanTypeId', value ?? undefined)}
+          label={t.filters.currency}
+          value={filters.currencyId ?? null}
+          options={currencies.map((c) => ({ id: c.id, label: c.code }))}
+          onChange={(value) => onFilterChange('currencyId', value ?? undefined)}
           allowAll
         />
       </View>
@@ -117,8 +116,11 @@ export function LoanFilterBar({
           allowAll
         />
       </View>
-      <MoreFiltersButton count={countAdvancedFilters(advanced)} onPress={() => router.push({ pathname: '/filters/loans', params: { currency: currencyCode } })} />
-      <SortBar options={sortOptions(t)}value={sort.key} order={sort.order} onChange={onSortChange} />
+      <MoreFiltersButton
+        count={countAdvancedFilters(advanced)}
+        onPress={() => router.push({ pathname: '/filters/loans', params: { currency: currencyCode } })}
+      />
+      <SortBar options={sortOptions(t)} value={sort.key} order={sort.order} onChange={onSortChange} />
     </View>
   );
 }

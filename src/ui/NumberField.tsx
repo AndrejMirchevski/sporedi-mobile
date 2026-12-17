@@ -1,6 +1,6 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { colors, radius, spacing, typography } from '@/theme';
+import { borderWidth, colors, radius, spacing, typography } from '@/theme';
 
 type Props = {
   label: string;
@@ -65,7 +65,7 @@ const MIN_TOUCH = 44;
 const styles = StyleSheet.create({
   wrap: { gap: spacing.xs },
   label: { ...typography.caption, color: colors.textMuted },
-  // Same look as `Select`: white, theme border, same radius and height.
+  // Same look as `Select`: white, strong outline, same radius and height.
   field: {
     minHeight: MIN_TOUCH,
     flexDirection: 'row',
@@ -74,10 +74,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth,
+    borderColor: colors.borderStrong,
   },
   fieldOnCard: { backgroundColor: colors.background },
-  input: { ...typography.subtitle, flex: 1, minHeight: MIN_TOUCH, color: colors.text },
-  suffix: { ...typography.body, fontWeight: '600', color: colors.textMuted },
+  input: { ...typography.subtitle, fontVariant: ['tabular-nums'], flex: 1, minHeight: MIN_TOUCH, color: colors.text },
+  suffix: { ...typography.bodyStrong, color: colors.textMuted },
 });

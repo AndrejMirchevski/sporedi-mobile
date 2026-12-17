@@ -23,6 +23,8 @@ type Props = {
 const CHART_HEIGHT = 88;
 /** Room above the tallest bar for the end label. */
 const END_LABEL_HEIGHT = typography.caption.lineHeight;
+/** Height of the tallest bar. */
+const BAR_MAX = CHART_HEIGHT - END_LABEL_HEIGHT;
 const BAR_GAP = 3;
 /** Wider than a bar, so "12 м." is not cut off; the label is centred under its bar. */
 const LABEL_WIDTH = 56;
@@ -33,12 +35,13 @@ function labelIndexes(count: number): number[] {
   return [...new Set([0, Math.floor((count - 1) / 2), count - 1])];
 }
 
-type BarProps = { bar: ChartBar; height: number; label: string | null; endLabel: string | null };
+type BarProps = { bar: ChartBar; fraction: number; label: string | null; endLabel: string | null };
 
-function Bar({ bar, height, label, endLabel }: BarProps) {
-  const animatedHeight = useTimedValue(height);
-  const barStyle = useAnimatedStyle(() => ({ height: animatedHeight.value }));
-  const endStyle = useAnimatedStyle(() => ({ bottom: animatedHeight.value }));
+function Bar({ bar, fraction, label, endLabel }: BarProps) {
+  const grown = useTimedValue(fraction);
+  // Every bar is full height and slides up out of the plot's bottom edge: moving is cheaper than resizing.
+  const barStyle = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - grown.value) * BAR_MAX }] }));
+  const endStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -grown.value * BAR_MAX }] }));
 
   return (
     <View style={styles.slot}>
@@ -48,7 +51,9 @@ function Bar({ bar, height, label, endLabel }: BarProps) {
             {endLabel}
           </Animated.Text>
         ) : null}
-        <Animated.View style={[styles.bar, { backgroundColor: bar.color }, barStyle]} />
+        <View style={styles.clip}>
+          <Animated.View style={[styles.bar, { backgroundColor: bar.color }, barStyle]} />
+        </View>
       </View>
       <View style={styles.labelBox}>
         {label ? (
@@ -77,7 +82,7 @@ export function BarChart({ bars, endLabel, accessibilityLabel }: Props) {
           <Bar
             key={index}
             bar={bar}
-            height={max > 0 ? (bar.value / max) * (CHART_HEIGHT - END_LABEL_HEIGHT) : 0}
+            fraction={max > 0 ? bar.value / max : 0}
             label={labelled.includes(index) ? bar.label : null}
             endLabel={index === last ? endLabel : null}
           />
@@ -91,9 +96,10 @@ const styles = StyleSheet.create({
   wrap: { gap: spacing.sm },
   bars: { flexDirection: 'row', gap: BAR_GAP },
   slot: { flex: 1, alignItems: 'center' },
-  plot: { height: CHART_HEIGHT, alignSelf: 'stretch', justifyContent: 'flex-end' },
-  bar: { borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm },
-  endLabel: { ...typography.caption, position: 'absolute', right: 0, width: END_LABEL_WIDTH, textAlign: 'right', color: colors.primary },
+  plot: { height: CHART_HEIGHT, alignSelf: 'stretch', justifyContent: 'flex-end', overflow: 'visible' },
+  clip: { height: BAR_MAX, overflow: 'hidden' },
+  bar: { height: BAR_MAX, borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm },
+  endLabel: { ...typography.captionStrong, position: 'absolute', bottom: 0, right: 0, width: END_LABEL_WIDTH, textAlign: 'right', color: colors.primary },
   labelBox: { height: typography.caption.lineHeight, marginTop: spacing.xs, alignItems: 'center' },
   label: { ...typography.caption, width: LABEL_WIDTH, textAlign: 'center', color: colors.textMuted },
 });

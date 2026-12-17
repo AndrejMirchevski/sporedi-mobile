@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
-import { useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Easing, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { motion } from '@/theme';
+
+const TIMING = { duration: motion.slow, easing: Easing.out(Easing.cubic) };
 
 /**
  * A Reanimated value that grows from 0 to `target` when the component appears and glides to the
@@ -12,7 +14,7 @@ export function useTimedValue(target: number) {
   const value = useSharedValue(reduceMotion ? target : 0);
 
   useEffect(() => {
-    value.value = reduceMotion ? target : withTiming(target, { duration: motion.enter });
+    value.value = reduceMotion ? target : withTiming(target, TIMING);
   }, [target, reduceMotion, value]);
 
   return value;

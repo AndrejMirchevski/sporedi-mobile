@@ -13,7 +13,7 @@ export type HorizontalBarItem = {
   value: number | null;
   /** The value as text, e.g. "3.100,00 ден.". */
   valueText: string;
-  /** The best one is drawn in the "best offer" colour. */
+  /** The best one is drawn in the gold "best offer" colour. */
   best: boolean;
 };
 
@@ -29,9 +29,9 @@ type RowProps = { item: HorizontalBarItem; max: number };
 
 function Row({ item, max }: RowProps) {
   const [trackWidth, setTrackWidth] = useState(0);
-  const target = item.value !== null && max > 0 ? (item.value / max) * trackWidth : 0;
-  const width = useTimedValue(target);
-  const style = useAnimatedStyle(() => ({ width: width.value }));
+  const fraction = useTimedValue(item.value !== null && max > 0 ? item.value / max : 0);
+  // The bar is as wide as the track and slides in from the left: moving it is cheaper than resizing it.
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: (fraction.value - 1) * trackWidth }] }));
 
   return (
     <View style={styles.row}>
@@ -66,9 +66,9 @@ const styles = StyleSheet.create({
   row: { gap: spacing.xs },
   texts: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: spacing.md },
   label: { ...typography.body, color: colors.text, flexShrink: 1 },
-  value: { ...typography.body, fontWeight: '600', color: colors.text, textAlign: 'right' },
-  bestText: { color: colors.success, fontWeight: '700' },
-  track: { height: BAR_HEIGHT, borderRadius: radius.pill, backgroundColor: colors.primarySoft, overflow: 'hidden' },
-  bar: { height: BAR_HEIGHT, borderRadius: radius.pill, backgroundColor: colors.primary },
-  bestBar: { backgroundColor: colors.success },
+  value: { ...typography.value, color: colors.text, textAlign: 'right' },
+  bestText: { color: colors.accentDark },
+  track: { height: BAR_HEIGHT, borderRadius: radius.sm, backgroundColor: colors.primarySoft, overflow: 'hidden' },
+  bar: { height: BAR_HEIGHT, borderRadius: radius.sm, backgroundColor: colors.primary },
+  bestBar: { backgroundColor: colors.accentDark },
 });

@@ -35,7 +35,8 @@ export function LanguageScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { padding: spacing.lg, gap: spacing.md },
+  // Screen's scroll content already pads the page.
+  list: { gap: spacing.md },
   name: { ...typography.subtitle, color: colors.primaryDark },
   note: { ...typography.body, color: colors.textMuted },
 });

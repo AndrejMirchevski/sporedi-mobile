@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { Strings } from '@/i18n';
 import { useStrings } from '@/i18n/LanguageProvider';
 import { savePrefs } from '@/store/preferences';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, spacing, typography } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Screen } from '@/ui/Screen';
@@ -18,11 +18,11 @@ const BADGE_SIZE = 44;
 
 /** The steps in order, each with its icon; the texts come from the strings. */
 const STEPS: readonly { key: StepKey; icon: IconName }[] = [
-  { key: 'filter', icon: 'options' },
-  { key: 'sort', icon: 'swap-vertical' },
-  { key: 'open', icon: 'document-text' },
-  { key: 'calculate', icon: 'calculator' },
-  { key: 'compare', icon: 'git-compare' },
+  { key: 'filter', icon: 'options-outline' },
+  { key: 'sort', icon: 'swap-vertical-outline' },
+  { key: 'open', icon: 'document-text-outline' },
+  { key: 'calculate', icon: 'calculator-outline' },
+  { key: 'compare', icon: 'git-compare-outline' },
 ];
 
 /** Closes the tutorial and remembers that it was seen, so it does not open again on launch. */
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   badge: {
     width: BADGE_SIZE,
     height: BADGE_SIZE,
-    borderRadius: radius.pill,
+    borderRadius: BADGE_SIZE / 2,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',

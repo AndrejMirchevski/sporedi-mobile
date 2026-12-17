@@ -35,10 +35,9 @@ export function BorrowResults({ offers }: Props) {
         </Text>
         <Text style={styles.disclaimer}>{t.borrow.disclaimer}</Text>
       </View>
-      {shown.map((offer, index) => (
+      {shown.map((offer) => (
         <BorrowCard
           key={offer.loan.id}
-          index={index}
           offer={offer}
           logoUri={logoFor(logos, offer.loan.bankId)}
           isBest={bestIds.has(offer.loan.id)}
