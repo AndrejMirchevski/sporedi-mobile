@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useCurrencies } from '@/api/queries';
 import type { LoanFilters, LoanSort, LoanSortKey, SortOrder } from '@/domain/types';
-import type { LoanAdvancedFilters } from '@/lib/advancedFilters';
+import { countAdvancedFilters, type LoanAdvancedFilters } from '@/lib/advancedFilters';
 import { DEFAULT_LOAN_SORT } from '@/lib/sort';
 import { useAdvancedFilters } from '@/store/advancedFilters';
 import { loadPrefs, savePrefs } from '@/store/preferences';
@@ -27,6 +27,8 @@ export type LoanFilterState = {
    * While a term range is set, `filters.termMonths` is empty ("Сите").
    */
   advanced: LoanAdvancedFilters;
+  /** True while any filter (including "Обезбеден" and "Повеќе филтри") differs from the defaults; the "reset" button shows then. */
+  isFiltered: boolean;
   sort: LoanSort;
   setSort: (key: LoanSortKey, order: SortOrder) => void;
   /** Back to the defaults (MKD, everything else "Сите", no advanced filters, sorted by nominal rate low → high). */
@@ -77,15 +79,22 @@ export function useLoanFilters(): LoanFilterState {
 
   const termRangeActive = advanced.termMin !== undefined || advanced.termMax !== undefined;
 
+  const defaults = useMemo<LoanFilters>(() => ({ currencyId: defaultCurrencyId }), [defaultCurrencyId]);
+
   const filters = useMemo<LoanFilters>(
     () => ({
-      currencyId: defaultCurrencyId,
+      ...defaults,
       ...overrides,
       // A term range replaces the exact term.
       ...(termRangeActive ? { termMonths: undefined } : {}),
     }),
-    [defaultCurrencyId, overrides, termRangeActive],
+    [defaults, overrides, termRangeActive],
   );
+
+  const isFiltered =
+    secured !== undefined ||
+    countAdvancedFilters(advanced) > 0 ||
+    (Object.keys(overrides) as (keyof LoanFilters)[]).some((key) => overrides[key] !== defaults[key]);
 
   const setFilter = useCallback<LoanFilterState['setFilter']>(
     (key, value) => {
@@ -113,6 +122,7 @@ export function useLoanFilters(): LoanFilterState {
     secured,
     setSecured,
     advanced,
+    isFiltered,
     sort,
     setSort,
     reset,

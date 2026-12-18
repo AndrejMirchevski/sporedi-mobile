@@ -9,6 +9,7 @@ import { countAdvancedFilters, type LoanAdvancedFilters } from '@/lib/advancedFi
 import { formatTerm } from '@/lib/format';
 import { LOAN_SORT_ORDERS } from '@/lib/sort';
 import { spacing } from '@/theme';
+import { ClearFiltersButton } from '@/ui/ClearFiltersButton';
 import { MoreFiltersButton } from '@/ui/MoreFiltersButton';
 import { Select, type SelectOption } from '@/ui/Select';
 import { SortBar, type SortOption } from '@/ui/SortBar';
@@ -19,6 +20,9 @@ type Props = {
   secured: boolean | undefined;
   onSecuredChange: (value: boolean | undefined) => void;
   advanced: LoanAdvancedFilters;
+  /** Shows the "reset filters" button. */
+  isFiltered: boolean;
+  onReset: () => void;
   sort: LoanSort;
   onSortChange: (key: LoanSortKey, order: SortOrder) => void;
 };
@@ -54,6 +58,8 @@ export function LoanFilterBar({
   secured,
   onSecuredChange,
   advanced,
+  isFiltered,
+  onReset,
   sort,
   onSortChange,
 }: Props) {
@@ -120,6 +126,7 @@ export function LoanFilterBar({
         count={countAdvancedFilters(advanced)}
         onPress={() => router.push({ pathname: '/filters/loans', params: { currency: currencyCode } })}
       />
+      {isFiltered ? <ClearFiltersButton onPress={onReset} /> : null}
       <SortBar options={sortOptions(t)} value={sort.key} order={sort.order} onChange={onSortChange} />
     </View>
   );

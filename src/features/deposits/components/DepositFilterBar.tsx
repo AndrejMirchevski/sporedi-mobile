@@ -9,6 +9,7 @@ import { countAdvancedFilters, type DepositAdvancedFilters } from '@/lib/advance
 import { formatTerm } from '@/lib/format';
 import { DEPOSIT_SORT_ORDERS } from '@/lib/sort';
 import { spacing } from '@/theme';
+import { ClearFiltersButton } from '@/ui/ClearFiltersButton';
 import { MoreFiltersButton } from '@/ui/MoreFiltersButton';
 import { Select } from '@/ui/Select';
 import { SortBar, type SortOption } from '@/ui/SortBar';
@@ -17,6 +18,9 @@ type Props = {
   filters: DepositFilters;
   onFilterChange: <K extends keyof DepositFilters>(key: K, value: DepositFilters[K]) => void;
   advanced: DepositAdvancedFilters;
+  /** Shows the "reset filters" button. */
+  isFiltered: boolean;
+  onReset: () => void;
   sort: DepositSort;
   onSortChange: (key: DepositSortKey, order: SortOrder) => void;
 };
@@ -36,7 +40,7 @@ function sortOptions(t: Strings): SortOption<DepositSortKey>[] {
  * Currency and term side by side, rate type and the "Повеќе филтри" button under them, then the sort chips
  * (names as on sporedi.nbrm.mk).
  */
-export function DepositFilterBar({ filters, onFilterChange, advanced, sort, onSortChange }: Props) {
+export function DepositFilterBar({ filters, onFilterChange, advanced, isFiltered, onReset, sort, onSortChange }: Props) {
   const t = useStrings();
   const currencies = useCurrencies().data ?? [];
   const terms = useDepositTerms().data ?? [];
@@ -76,6 +80,7 @@ export function DepositFilterBar({ filters, onFilterChange, advanced, sort, onSo
           onPress={() => router.push({ pathname: '/filters/deposits', params: { currency: currencyCode } })}
         />
       </View>
+      {isFiltered ? <ClearFiltersButton onPress={onReset} /> : null}
       <SortBar options={sortOptions(t)} value={sort.key} order={sort.order} onChange={onSortChange} />
     </View>
   );

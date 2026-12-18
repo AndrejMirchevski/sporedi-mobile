@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useCurrencies } from '@/api/queries';
 import type { DepositFilters, DepositSort, DepositSortKey, SortOrder } from '@/domain/types';
-import type { DepositAdvancedFilters } from '@/lib/advancedFilters';
+import { countAdvancedFilters, type DepositAdvancedFilters } from '@/lib/advancedFilters';
 import { DEFAULT_DEPOSIT_SORT } from '@/lib/sort';
 import { useAdvancedFilters } from '@/store/advancedFilters';
 import { loadPrefs, savePrefs } from '@/store/preferences';
@@ -21,6 +21,8 @@ export type DepositFilterState = {
    * While a term range is set, `filters.termMonths` is empty ("Сите").
    */
   advanced: DepositAdvancedFilters;
+  /** True while any filter (including "Повеќе филтри") differs from the defaults; the "reset" button shows then. */
+  isFiltered: boolean;
   sort: DepositSort;
   setSort: (key: DepositSortKey, order: SortOrder) => void;
   /** Back to the defaults (MKD, 12 months, no advanced filters, sorted by rate high → low). */
@@ -69,16 +71,24 @@ export function useDepositFilters(): DepositFilterState {
 
   const termRangeActive = advanced.termMin !== undefined || advanced.termMax !== undefined;
 
+  const defaults = useMemo<DepositFilters>(
+    () => ({ currencyId: defaultCurrencyId, termMonths: DEFAULT_TERM_MONTHS }),
+    [defaultCurrencyId],
+  );
+
   const filters = useMemo<DepositFilters>(
     () => ({
-      currencyId: defaultCurrencyId,
-      termMonths: DEFAULT_TERM_MONTHS,
+      ...defaults,
       ...overrides,
       // A term range replaces the exact term.
       ...(termRangeActive ? { termMonths: undefined } : {}),
     }),
-    [defaultCurrencyId, overrides, termRangeActive],
+    [defaults, overrides, termRangeActive],
   );
+
+  const isFiltered =
+    countAdvancedFilters(advanced) > 0 ||
+    (Object.keys(overrides) as (keyof DepositFilters)[]).some((key) => overrides[key] !== defaults[key]);
 
   const setFilter = useCallback<DepositFilterState['setFilter']>(
     (key, value) => {
@@ -99,5 +109,5 @@ export function useDepositFilters(): DepositFilterState {
     setSortState(DEFAULT_DEPOSIT_SORT);
   }, [setAdvanced]);
 
-  return { filters, setFilter, advanced, sort, setSort, reset, ready: loaded && !currencies.isPending };
+  return { filters, setFilter, advanced, isFiltered, sort, setSort, reset, ready: loaded && !currencies.isPending };
 }
