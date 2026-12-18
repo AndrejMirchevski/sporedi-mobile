@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Alert, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
+import { StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 import Animated, { Easing, LinearTransition } from 'react-native-reanimated';
 import { router } from 'expo-router';
 
@@ -72,7 +72,6 @@ export function DepositList({ state }: Props) {
   const toggleCompare = async (offer: Deposit, event?: GestureResponderEvent) => {
     const start = capture(event); // FLOURISH(compareFly): read the finger position before awaiting
     const result = await compare.toggle(offer, 'deposit');
-    if (result === 'full') Alert.alert(t.compare.maxReached);
     if (result === 'added') {
       launch(start, offer.bankName, logoFor(logos, offer.bankId)); // FLOURISH(compareFly)
       addHaptic(); // FLOURISH(haptics)

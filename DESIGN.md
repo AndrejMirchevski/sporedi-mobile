@@ -209,6 +209,13 @@ as it was before it; every line of its code is tagged `FLOURISH(<name>)` for rem
 - **Best mark:** `BestChip` (a `Chip tone="best"` with the glint): gold fill, navy text, `ribbon-outline`. Deposits say
   "Најдобра понуда"; loans say **"Најниска СВТ"**, because that is what they are ranked by.
   In comparisons the best value gets `accentSoft` + `accentDark` and a ribbon icon.
+- **Compare screen** (any number of offers): a two-part switch at the top (`ViewToggle`: 1px `borderStrong`
+  outline, radius `md`, the chosen half `primary` with white text) picks the view. **Една табела**: fixed label
+  column, one column per bank, columns scroll sideways and snap; a thin scrollbar (`CompareScrollbar`: 4px
+  `border` track, 6px `primary` thumb, radius `sm`, 44px touch area) is pinned on a white strip with a 1px top
+  `border` just above the tab bar, under the bank columns, with "Банки 1–2 од 5" in the label column.
+  **По банки**: banks as rows (`BankRowsTable`), key numbers first (sortable headers, arrow on the active one),
+  facts equal for all offers in one "Исто кај сите" line, the rest in tables of at most three columns.
 - **List groups** (`ListGroup`): one white surface with hairline separators, outline icons, chevron
   (or `open-outline` for rows that leave the app). Used on Home and More instead of tile grids and
   stacks of cards.

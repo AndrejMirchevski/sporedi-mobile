@@ -32,7 +32,7 @@ const MIN_TOUCH = 48;
 const POP_UP = { duration: motion.fast, easing: Easing.out(Easing.cubic) };
 const POP_DOWN = { duration: motion.base, easing: Easing.inOut(Easing.cubic) };
 
-/** Floating navy bar under an offers list: "Избрани 2/3 · Спореди". Tapping it opens the compare screen. */
+/** Floating navy bar under an offers list: "Избрани 2 · Спореди". Tapping it opens the compare screen. */
 export function CompareBar({ count, onPress, onClear }: Props) {
   const t = useStrings();
   const reduceMotion = useReducedMotion();
