@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { Alert, StyleSheet, Text } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useBankLogos, useExchangeRates } from '@/api/queries';
 import { useStrings } from '@/i18n/LanguageProvider';
 import { logoFor } from '@/lib/bankLogo';
 import { canConvertAll } from '@/lib/currency';
 import { useCompareSelection } from '@/store/compareSelection';
-import { colors, spacing, typography } from '@/theme';
+import { colors, motion, spacing, typography } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
 import { StateMessage } from '@/ui/StateMessage';
@@ -26,11 +27,22 @@ export function CompareScreen() {
   if (compare.count === 0) {
     return (
       <Screen title={t.compare.title}>
-        <StateMessage
-          icon="git-compare-outline"
-          message={t.compare.emptyHint}
-          action={{ label: t.help.howTo.openDeposits, onPress: () => router.navigate('/deposits') }}
-        />
+        <StateMessage icon="git-compare-outline" message={t.compare.emptyHint} />
+        {/* Offers are picked in the lists, so the empty screen leads to both of them. */}
+        <Animated.View entering={FadeIn.duration(motion.slow)} style={styles.emptyActions}>
+          <Button
+            label={t.help.howTo.openDeposits}
+            variant="secondary"
+            icon="wallet-outline"
+            onPress={() => router.navigate('/deposits')}
+          />
+          <Button
+            label={t.help.howTo.openLoans}
+            variant="secondary"
+            icon="cash-outline"
+            onPress={() => router.navigate('/loans')}
+          />
+        </Animated.View>
       </Screen>
     );
   }
@@ -82,4 +94,5 @@ export function CompareScreen() {
 
 const styles = StyleSheet.create({
   hint: { ...typography.body, color: colors.textMuted, paddingHorizontal: spacing.xs },
+  emptyActions: { gap: spacing.md, paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl },
 });
