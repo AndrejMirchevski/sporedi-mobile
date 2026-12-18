@@ -4,8 +4,6 @@ import { Alert } from 'react-native';
 import type { Deposit, Loan } from '@/domain/types';
 import { getStrings } from '@/i18n';
 
-export const MAX_COMPARE_ITEMS = 3;
-
 export type CompareKind = 'deposit' | 'loan';
 export type CompareItem = Deposit | Loan;
 
@@ -16,13 +14,13 @@ export type CompareSelection = {
 };
 
 /** What a toggle did. `'switch-kind'` = nothing changed yet, the user must confirm a new comparison. */
-export type ToggleOutcome = 'added' | 'removed' | 'full' | 'switch-kind';
+export type ToggleOutcome = 'added' | 'removed' | 'switch-kind';
 
 export type ToggleResult = ToggleOutcome | 'cancelled';
 
 const EMPTY: CompareSelection = { kind: null, items: [] };
 
-/** Pure selection rules: remove if selected, add up to 3, never mix deposits and loans. */
+/** Pure selection rules: remove if selected, otherwise add (no limit), never mix deposits and loans. */
 export function applyToggle(
   selection: CompareSelection,
   item: CompareItem,
@@ -35,31 +33,26 @@ export function applyToggle(
     const items = selection.items.filter((it) => it.id !== item.id);
     return { selection: items.length === 0 ? EMPTY : { kind, items }, outcome: 'removed' };
   }
-  if (selection.items.length >= MAX_COMPARE_ITEMS) {
-    return { selection, outcome: 'full' };
-  }
   return { selection: { kind, items: [...selection.items, item] }, outcome: 'added' };
 }
 
 /**
- * Pure: a selection of at most 3 offers of one kind, built from `items` (duplicates by id dropped).
+ * Pure: a selection of any number of offers of one kind, built from `items` (duplicates by id dropped).
  * An empty list gives the empty selection.
  */
 export function applyReplace(kind: CompareKind, items: readonly CompareItem[]): CompareSelection {
   const unique = items.filter((item, index) => items.findIndex((other) => other.id === item.id) === index);
-  const limited = unique.slice(0, MAX_COMPARE_ITEMS);
-  return limited.length === 0 ? EMPTY : { kind, items: limited };
+  return unique.length === 0 ? EMPTY : { kind, items: unique };
 }
 
 type CompareContextValue = {
   kind: CompareKind | null;
   items: CompareItem[];
   count: number;
-  isFull: boolean;
   /** Adds or removes the offer. Asks first when its kind differs from the current selection. */
   toggle: (item: CompareItem, kind: CompareKind) => Promise<ToggleResult>;
   /**
-   * Sets the selection to these offers (at most 3, one kind) in one step, without asking.
+   * Sets the selection to these offers (any number, one kind) in one step, without asking.
    * The caller asks first if it would replace a selection the user made.
    */
   replaceWith: (kind: CompareKind, items: readonly CompareItem[]) => void;
@@ -107,7 +100,6 @@ export function CompareProvider({ children }: { children: ReactNode }) {
       kind: selection.kind,
       items: selection.items,
       count: selection.items.length,
-      isFull: selection.items.length >= MAX_COMPARE_ITEMS,
       toggle,
       replaceWith: (kind, items) => setSelection(applyReplace(kind, items)),
       isSelected: (id) => selection.items.some((it) => it.id === id),

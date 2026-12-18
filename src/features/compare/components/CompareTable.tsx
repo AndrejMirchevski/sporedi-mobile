@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useStrings } from '@/i18n/LanguageProvider';
 import { borderWidth, colors, radius, spacing, typography } from '@/theme';
 import { BankAvatar } from '@/ui/BankAvatar';
 
+import type { ColumnScroll } from '../hooks/useColumnScroll';
 import type { CompareRow } from './compareRows';
 
 export type CompareColumn = { id: string; bankName: string; logoUri?: string };
@@ -13,9 +14,12 @@ type Props = {
   columns: CompareColumn[];
   rows: CompareRow[];
   onRemove: (id: string) => void;
+  /** Width of each bank column, from `compareColumnWidth`, and the scroll state shared with `CompareScrollbar`. */
+  scroll: ColumnScroll;
 };
 
-const LABEL_WIDTH = 96;
+/** Width of the fixed label column; the pinned scrollbar starts after it, under the bank columns. */
+export const LABEL_WIDTH = 96;
 const MIN_COLUMN_WIDTH = 112;
 /** Screen padding on each side (the Screen's scroll content). */
 const SCREEN_PADDING = spacing.lg;
@@ -28,16 +32,22 @@ const SUB_MIN_SCALE = 0.75;
 const CLOSE_SIZE = 44;
 const BEST_ICON_SIZE = 16;
 const CLOSE_ICON_SIZE = 20;
+/** One scroll event per frame keeps the pinned scrollbar in step with the table. */
+const SCROLL_THROTTLE = 16;
+
+/** Bank columns share the free width of the screen, but never get narrower than `MIN_COLUMN_WIDTH`. */
+export function compareColumnWidth(windowWidth: number, count: number): number {
+  const free = windowWidth - 2 * SCREEN_PADDING - 2 * borderWidth - LABEL_WIDTH;
+  return Math.max(MIN_COLUMN_WIDTH, Math.floor(free / Math.max(1, count)));
+}
 
 /**
- * Side-by-side table: a fixed label column and one column per offer.
- * Columns share the free width; with 3 offers on a small phone they scroll sideways.
+ * Side-by-side table: a fixed label column and one column per offer, for any number of offers.
+ * When the columns don't fit they scroll sideways, snapping to whole columns; `CompareScrollbar` shows where you are.
  */
-export function CompareTable({ columns, rows, onRemove }: Props) {
+export function CompareTable({ columns, rows, onRemove, scroll }: Props) {
   const t = useStrings();
-  const { width } = useWindowDimensions();
-  const free = width - 2 * SCREEN_PADDING - LABEL_WIDTH;
-  const columnWidth = Math.max(MIN_COLUMN_WIDTH, Math.floor(free / columns.length));
+  const { columnWidth, setScrollView, onScroll, onLayout } = scroll;
 
   return (
     <View style={styles.table}>
@@ -51,7 +61,17 @@ export function CompareTable({ columns, rows, onRemove }: Props) {
           </View>
         ))}
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroll}>
+      <ScrollView
+        ref={setScrollView}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={SCROLL_THROTTLE}
+        onLayout={onLayout}
+        snapToInterval={columnWidth}
+        decelerationRate="fast"
+        style={styles.scroll}
+      >
         {columns.map((column, c) => (
           <View key={column.id} style={{ width: columnWidth }}>
             <View style={styles.headerCell}>

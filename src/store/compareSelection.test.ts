@@ -61,15 +61,18 @@ describe('applyToggle', () => {
     expect(applyToggle(one, loan('a'), 'loan').selection).toEqual(empty);
   });
 
-  it('refuses a 4th offer', () => {
+  it('adds a 4th and a 5th offer', () => {
     let selection = empty;
     for (const id of ['a', 'b', 'c']) selection = applyToggle(selection, deposit(id), 'deposit').selection;
-    const result = applyToggle(selection, deposit('d'), 'deposit');
-    expect(result.outcome).toBe('full');
-    expect(result.selection.items).toHaveLength(3);
+    for (const id of ['d', 'e']) {
+      const result = applyToggle(selection, deposit(id), 'deposit');
+      expect(result.outcome).toBe('added');
+      selection = result.selection;
+    }
+    expect(selection.items.map((i) => i.id)).toEqual(['a', 'b', 'c', 'd', 'e']);
   });
 
-  it('still removes when the selection is full', () => {
+  it('still removes from a larger selection', () => {
     let selection = empty;
     for (const id of ['a', 'b', 'c']) selection = applyToggle(selection, deposit(id), 'deposit').selection;
     expect(applyToggle(selection, deposit('c'), 'deposit').outcome).toBe('removed');
@@ -90,12 +93,12 @@ describe('applyReplace', () => {
     expect(selection.items.map((i) => i.id)).toEqual(['a', 'b']);
   });
 
-  it('keeps at most 3 offers, the first ones', () => {
+  it('keeps all unique offers in order', () => {
     const selection = applyReplace('deposit', ['a', 'b', 'c', 'd'].map(deposit));
-    expect(selection.items.map((i) => i.id)).toEqual(['a', 'b', 'c']);
+    expect(selection.items.map((i) => i.id)).toEqual(['a', 'b', 'c', 'd']);
   });
 
-  it('drops duplicate ids before counting', () => {
+  it('drops duplicate ids', () => {
     const selection = applyReplace('deposit', ['a', 'a', 'b', 'c'].map(deposit));
     expect(selection.items.map((i) => i.id)).toEqual(['a', 'b', 'c']);
   });

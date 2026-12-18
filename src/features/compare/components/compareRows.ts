@@ -5,9 +5,22 @@ import { formatDate, formatMoney, formatPercent, formatTerm } from '@/lib/format
 import { reliableTotalCostRate } from '@/lib/loanCost';
 import type { CompareItem } from '@/store/compareSelection';
 
-/** `sub` is a small line under the text, e.g. the denar equivalent of a foreign amount. */
-export type CompareCell = { text: string; best: boolean; sub?: string };
-export type CompareRow = { label: string; cells: CompareCell[] };
+/**
+ * `sub` is a small line under the text, e.g. the denar equivalent of a foreign amount.
+ * `value` is the number the cell is sorted by (null = unknown); only main rows have it.
+ */
+export type CompareCell = { text: string; best: boolean; sub?: string; value?: number | null };
+/**
+ * `main` rows are the key numbers: the "by bank" view shows them in its first table and can sort by them,
+ * `sortFirst` in that direction on the first tap. `defaultSort` marks the row that view is sorted by at first.
+ */
+export type CompareRow = {
+  label: string;
+  cells: CompareCell[];
+  main?: boolean;
+  sortFirst?: 'asc' | 'desc';
+  defaultSort?: boolean;
+};
 
 const UNKNOWN = '—';
 
@@ -36,6 +49,16 @@ function row(label: string, texts: string[], best: number[] = [], subs: (string 
   return { label, cells: texts.map((text, index) => ({ text, best: best.includes(index), sub: subs[index] })) };
 }
 
+/** Makes `compareRow` a main row, sorted by `values` (one per cell; left out = the values the cells have). */
+function main(
+  compareRow: CompareRow,
+  sortFirst: 'asc' | 'desc',
+  { values, defaultSort = false }: { values?: readonly (number | null)[]; defaultSort?: boolean } = {},
+): CompareRow {
+  const cells = compareRow.cells.map((cell, index) => ({ ...cell, value: values ? (values[index] ?? null) : cell.value }));
+  return { ...compareRow, cells, main: true, sortFirst, defaultSort };
+}
+
 type Money = { amount: number | null; currency: string };
 
 /**
@@ -56,7 +79,9 @@ function amountRow(
     currency === 'MKD' || mkd[index] === null ? undefined : getStrings().compare.approx(formatMoney(mkd[index], 'MKD', 0)),
   );
   const best = prefer === null ? [] : bestIndexes(comparable, prefer);
-  return row(label, values.map(({ amount, currency }) => formatMoney(amount, currency)), best, subs);
+  const amounts = row(label, values.map(({ amount, currency }) => formatMoney(amount, currency)), best, subs);
+  // The sort value is the amount compared in `best`: in denars when the currencies differ.
+  return { ...amounts, cells: amounts.cells.map((cell, index) => ({ ...cell, value: comparable[index] })) };
 }
 
 function textOrDash(text: string): string {
@@ -74,15 +99,18 @@ function yesNo(value: boolean): string {
  */
 export function depositRows(deposits: readonly Deposit[], rates: ExchangeRates | null = null): CompareRow[] {
   const labels = getStrings().compare.rows;
+  const nominal = deposits.map((d) => d.nominalRate);
   return [
-    row(
-      labels.rate,
-      deposits.map((d) => formatPercent(d.nominalRate)),
-      bestIndexes(deposits.map((d) => d.nominalRate), 'max'),
-    ),
-    row(labels.term, deposits.map((d) => formatTerm(d.termMonths))),
+    main(row(labels.rate, nominal.map(formatPercent), bestIndexes(nominal, 'max')), 'desc', {
+      values: nominal,
+      defaultSort: true,
+    }),
+    // A sight deposit (no term) sorts first, as the shortest.
+    main(row(labels.term, deposits.map((d) => formatTerm(d.termMonths))), 'asc', {
+      values: deposits.map((d) => d.termMonths ?? 0),
+    }),
     row(labels.currency, deposits.map((d) => d.currency)),
-    amountRow(labels.minAmount, deposits.map((d) => ({ amount: d.minAmount, currency: d.currency })), null, rates),
+    main(amountRow(labels.minAmount, deposits.map((d) => ({ amount: d.minAmount, currency: d.currency })), null, rates), 'asc'),
     row(labels.rateType, deposits.map((d) => textOrDash(d.rateType))),
     row(labels.updated, deposits.map((d) => formatDate(d.updatedAt))),
   ];
@@ -95,18 +123,22 @@ export function depositRows(deposits: readonly Deposit[], rates: ExchangeRates |
  */
 export function loanRows(loans: readonly Loan[], rates: ExchangeRates | null = null): CompareRow[] {
   const labels = getStrings().compare.rows;
+  const nominal = loans.map((l) => l.nominalRate);
+  const totalCost = loans.map((l) => (l.totalCostRate > 0 ? l.totalCostRate : null));
   return [
-    row(
-      labels.rate,
-      loans.map((l) => formatPercent(l.nominalRate)),
-      bestIndexes(loans.map((l) => l.nominalRate), 'min'),
+    main(row(labels.rate, nominal.map(formatPercent), bestIndexes(nominal, 'min')), 'asc', { values: nominal }),
+    // Loans are ranked by СВТ everywhere in the app, so the "by bank" view starts sorted by it.
+    main(
+      row(
+        labels.totalCost,
+        totalCost.map((rate) => (rate === null ? UNKNOWN : formatPercent(rate))),
+        bestIndexes(loans.map(reliableTotalCostRate), 'min'),
+      ),
+      'asc',
+      // Sorted by the trustworthy СВТ, like the best mark: an impossible one (below the nominal rate) goes last.
+      { values: loans.map((l) => reliableTotalCostRate(l)), defaultSort: true },
     ),
-    row(
-      labels.totalCost,
-      loans.map((l) => (l.totalCostRate > 0 ? formatPercent(l.totalCostRate) : UNKNOWN)),
-      bestIndexes(loans.map(reliableTotalCostRate), 'min'),
-    ),
-    amountRow(labels.maxAmount, loans.map((l) => ({ amount: l.maxAmount, currency: l.currency })), 'max', rates),
+    main(amountRow(labels.maxAmount, loans.map((l) => ({ amount: l.maxAmount, currency: l.currency })), 'max', rates), 'desc'),
     row(labels.term, loans.map((l) => (l.termMonths ? formatTerm(l.termMonths) : UNKNOWN))),
     row(labels.currency, loans.map((l) => l.currency)),
     row(labels.rateType, loans.map((l) => textOrDash(l.rateType))),

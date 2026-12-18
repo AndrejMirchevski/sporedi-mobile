@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Alert, StyleSheet, Text } from 'react-native';
+import { useState } from 'react';
+import { Alert, ScrollView, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useBankLogos, useExchangeRates } from '@/api/queries';
@@ -12,17 +13,28 @@ import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
 import { StateMessage } from '@/ui/StateMessage';
 
+import { CompareByBank } from './components/CompareByBank';
 import { CompareCalculator } from './components/CompareCalculator';
 import { CompareExportButton } from './components/CompareExportButton';
-import { CompareTable } from './components/CompareTable';
+import { CompareScrollbar } from './components/CompareScrollbar';
+import { compareColumnWidth, CompareTable } from './components/CompareTable';
 import { depositRows, isDeposit, isLoan, loanRows } from './components/compareRows';
+import { ViewToggle, type CompareView } from './components/ViewToggle';
+import { useColumnScroll } from './hooks/useColumnScroll';
 
-/** Side-by-side table of the 1–3 offers picked in the lists, with one calculator for all of them. */
+/**
+ * The offers picked in the lists (any number), with one calculator for all of them. Shown as one table with a
+ * column per bank (default; a scrollbar pinned above the tab bar when the columns don't fit) or, from the switch
+ * at the top, as tables with a row per bank.
+ */
 export function CompareScreen() {
   const t = useStrings();
   const compare = useCompareSelection();
   const logos = useBankLogos();
   const rates = useExchangeRates().data ?? null;
+  const { width } = useWindowDimensions();
+  const [view, setView] = useState<CompareView>('table');
+  const scroll = useColumnScroll(compare.count, compareColumnWidth(width, compare.count));
 
   if (compare.count === 0) {
     return (
@@ -71,28 +83,57 @@ export function CompareScreen() {
     logoUri: logoFor(logos, item.bankId),
   }));
 
+  const openOffer = (id: string) =>
+    compare.kind === 'loan'
+      ? router.push({ pathname: '/loan/[id]', params: { id } })
+      : router.push({ pathname: '/deposit/[id]', params: { id } });
+
+  // With one offer there is nothing to switch between.
+  const byBank = view === 'byBank' && compare.count > 1;
+
   return (
-    <Screen title={t.compare.title} scroll>
-      <CompareTable columns={columns} rows={rows} onRemove={compare.remove} />
-      {compare.count > 1 ? (
-        <CompareExportButton
-          selection={compare.kind === 'loan' ? { kind: 'loan', offers: loans } : { kind: 'deposit', offers: deposits }}
+    <Screen title={t.compare.title}>
+      <ScrollView contentContainerStyle={styles.content}>
+        {compare.count > 1 ? <ViewToggle value={view} onChange={setView} /> : null}
+        {byBank ? (
+          // Keyed by kind: deposits and loans start sorted by a different row.
+          <CompareByBank key={compare.kind} columns={columns} rows={rows} onOpen={openOffer} />
+        ) : (
+          <CompareTable columns={columns} rows={rows} onRemove={compare.remove} scroll={scroll} />
+        )}
+        {compare.count > 1 ? (
+          <CompareExportButton
+            selection={compare.kind === 'loan' ? { kind: 'loan', offers: loans } : { kind: 'deposit', offers: deposits }}
+          />
+        ) : null}
+        {compare.count === 1 ? <Text style={styles.hint}>{t.compare.addOne}</Text> : null}
+        {compare.count > 1 && !canCalculate ? <Text style={styles.hint}>{t.compare.mixedCurrencies}</Text> : null}
+        {compare.count > 1 && canCalculate && compare.kind === 'loan' ? (
+          <CompareCalculator key={calculatorKey} kind="loan" offers={loans} rates={convertWith} />
+        ) : null}
+        {compare.count > 1 && canCalculate && compare.kind === 'deposit' ? (
+          <CompareCalculator key={calculatorKey} kind="deposit" offers={deposits} rates={convertWith} />
+        ) : null}
+        {/* The list of this kind is in selection mode while offers are picked, so a tap there adds one. */}
+        <Button
+          label={t.compare.addMore}
+          variant="secondary"
+          icon="add-circle-outline"
+          onPress={() => router.navigate(compare.kind === 'loan' ? '/loans' : '/deposits')}
         />
+        <Button label={t.compare.clearAll} variant="secondary" icon="trash-outline" onPress={confirmClear} />
+      </ScrollView>
+      {/* Outside the vertical scroll, so it stays just above the tab bar. */}
+      {!byBank && scroll.overflows ? (
+        <CompareScrollbar scroll={scroll} />
       ) : null}
-      {compare.count === 1 ? <Text style={styles.hint}>{t.compare.addOne}</Text> : null}
-      {compare.count > 1 && !canCalculate ? <Text style={styles.hint}>{t.compare.mixedCurrencies}</Text> : null}
-      {compare.count > 1 && canCalculate && compare.kind === 'loan' ? (
-        <CompareCalculator key={calculatorKey} kind="loan" offers={loans} rates={convertWith} />
-      ) : null}
-      {compare.count > 1 && canCalculate && compare.kind === 'deposit' ? (
-        <CompareCalculator key={calculatorKey} kind="deposit" offers={deposits} rates={convertWith} />
-      ) : null}
-      <Button label={t.compare.clearAll} variant="secondary" icon="trash-outline" onPress={confirmClear} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  // Same as `Screen scroll`, which this screen can't use because the scrollbar sits under the scroll view.
+  content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl },
   hint: { ...typography.body, color: colors.textMuted, paddingHorizontal: spacing.xs },
   emptyActions: { gap: spacing.md, paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl },
 });

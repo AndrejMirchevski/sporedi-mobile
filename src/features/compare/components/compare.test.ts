@@ -75,9 +75,10 @@ describe('depositRows', () => {
   it('marks only the highest rate and formats the cells', () => {
     const rows = depositRows([deposit('a', { nominalRate: 3.1 }), deposit('b', { nominalRate: 2.6, termMonths: null, isSight: true })]);
     expect(rows[0].cells).toEqual([
-      { text: '3,10%', best: true },
-      { text: '2,60%', best: false },
+      { text: '3,10%', best: true, value: 3.1 },
+      { text: '2,60%', best: false, value: 2.6 },
     ]);
+    expect(rows[0]).toMatchObject({ main: true, sortFirst: 'desc', defaultSort: true });
     expect(rows.slice(1).every((r) => r.cells.every((c) => !c.best))).toBe(true);
     expect(rows[1].cells[1].text).toBe('По видување');
   });
