@@ -48,7 +48,7 @@ export function LoanList({ state }: Props) {
   const logos = useBankLogos();
   // Re-render the rows when the language changes or a logo arrives.
   const rowsState = useMemo(() => ({ t, logos }), [t, logos]);
-  const { filters, setFilter, secured, setSecured, advanced, sort, setSort, reset } = state;
+  const { filters, setFilter, secured, setSecured, advanced, isFiltered, sort, setSort, reset } = state;
   const { data, isPending, isError, error, refetch, isRefetching, isPlaceholderData } = useLoans(filters);
   const compare = useCompareSelection();
 
@@ -103,6 +103,8 @@ export function LoanList({ state }: Props) {
         secured={secured}
         onSecuredChange={setSecured}
         advanced={advanced}
+        isFiltered={isFiltered}
+        onReset={reset}
         sort={sort}
         onSortChange={setSort}
       />
