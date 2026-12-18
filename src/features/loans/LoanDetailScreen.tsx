@@ -8,7 +8,7 @@ import { useStrings } from '@/i18n/LanguageProvider';
 import { logoFor } from '@/lib/bankLogo';
 import { resolveBankLink } from '@/lib/bankLink';
 import { mapsSearchUrl } from '@/lib/maps';
-import { formatDate, formatMoney, formatPercent, formatTerm } from '@/lib/format';
+import { formatDate, formatMoney, formatPercent, formatRateType, formatTerm } from '@/lib/format';
 import { colors, typography } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -104,7 +104,7 @@ export function LoanDetailScreen() {
         <DetailRow label={t.detail.totalCost} value={totalCost} hint={t.detail.totalCostHint} />
         <DetailRow label={t.detail.loanType} value={loan.loanType || NO_VALUE} />
         <DetailRow label={t.detail.incomeType} value={loan.incomeType || NO_VALUE} />
-        <DetailRow label={t.detail.rateType} value={loan.rateType || NO_VALUE} />
+        <DetailRow label={t.detail.rateType} value={loan.rateType ? formatRateType(loan.rateType) : NO_VALUE} />
         <DetailRow label={t.detail.currency} value={loan.currency || NO_VALUE} />
         <DetailRow label={t.detail.term} value={formatTerm(loan.termMonths)} />
         <DetailRow label={t.detail.maxAmount} value={formatMoney(loan.maxAmount, loan.currency)} />
@@ -122,7 +122,7 @@ export function LoanDetailScreen() {
         <CollapsibleText text={loan.info.trim() || NO_VALUE} />
       </Card>
 
-      <LoanCalculator loan={loan} />
+      <LoanCalculator loan={loan} onOpenBank={url ? () => openBankPage(url) : undefined} />
     </Screen>
   );
 }

@@ -8,7 +8,7 @@ import { useStrings } from '@/i18n/LanguageProvider';
 import { logoFor } from '@/lib/bankLogo';
 import { resolveBankLink } from '@/lib/bankLink';
 import { mapsSearchUrl } from '@/lib/maps';
-import { formatDate, formatMoney, formatTerm } from '@/lib/format';
+import { formatDate, formatMoney, formatRateType, formatTerm } from '@/lib/format';
 import { colors, typography } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -101,7 +101,7 @@ export function DepositDetailScreen() {
         <DetailRow label={t.detail.currency} value={deposit.currency || NO_VALUE} />
         <DetailRow label={t.detail.term} value={formatTerm(deposit.isSight ? null : deposit.termMonths)} />
         <DetailRow label={t.detail.minAmount} value={formatMoney(deposit.minAmount, deposit.currency)} />
-        <DetailRow label={t.detail.rateType} value={deposit.rateType || NO_VALUE} />
+        <DetailRow label={t.detail.rateType} value={deposit.rateType ? formatRateType(deposit.rateType) : NO_VALUE} />
         <DetailRow label={t.detail.sightDeposit} value={deposit.isSight ? t.detail.yes : t.detail.no} />
         <DetailRow label={t.detail.updated} value={formatDate(deposit.updatedAt)} />
       </Card>

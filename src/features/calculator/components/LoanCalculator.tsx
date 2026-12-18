@@ -2,13 +2,16 @@ import { useState } from 'react';
 
 import type { Loan } from '@/domain/types';
 import { useStrings } from '@/i18n/LanguageProvider';
-import { loanMonthlyPayment, loanTotalInterest, loanTotalPaid } from '@/lib/calc';
-import { formatMoney } from '@/lib/format';
+import { estimateLoan } from '@/lib/loanEstimate';
+import { formatMoney, formatTerm } from '@/lib/format';
+import { Button } from '@/ui/Button';
+import { NumberField, parseDigits } from '@/ui/NumberField';
 
 import { CalculatorShell } from './CalculatorShell';
-import { NumberField, parseDigits } from '@/ui/NumberField';
 import { LoanRealCost } from './LoanRealCost';
 import { ResultRow } from './ResultRow';
+import { VariableRateNotice } from './VariableRateNotice';
+import { VariableRateSheet } from './VariableRateSheet';
 
 const DEFAULT_AMOUNT_MKD = 300000;
 /** Default for EUR, USD and every other currency. */
@@ -21,28 +24,55 @@ function defaultAmount(loan: Loan): number {
   return loan.maxAmount && loan.maxAmount > 0 ? Math.min(typical, Math.floor(loan.maxAmount)) : typical;
 }
 
-type Props = { loan: Loan };
+/** Fixed-rate loans cannot change, so only the others get the "if the rate changes" button. */
+const canChange = (loan: Loan): boolean => !/^фикс/i.test(loan.rateType);
 
-/** Estimate of the monthly payment and total cost of a loan offer for an amount and term the user types. */
-export function LoanCalculator({ loan }: Props) {
+type Props = {
+  loan: Loan;
+  /** Opens the bank's page for the offer; the variable-rate notice offers it as the way to get exact terms. */
+  onOpenBank?: () => void;
+};
+
+/** Estimate of the monthly payment, hidden cost and real total of a loan offer for an amount and term the user types. */
+export function LoanCalculator({ loan, onOpenBank }: Props) {
   const t = useStrings();
   const [amountText, setAmountText] = useState(String(defaultAmount(loan)));
   const [termText, setTermText] = useState(String(loan.termMonths || DEFAULT_MONTHS));
+  const [variableOpen, setVariableOpen] = useState(false);
 
   const amount = parseDigits(amountText);
   const months = parseDigits(termText);
-  const monthly = loanMonthlyPayment(amount, loan.nominalRate, months);
-  const totalPaid = loanTotalPaid(amount, loan.nominalRate, months);
-  const totalInterest = loanTotalInterest(amount, loan.nominalRate, months);
+  const estimate = estimateLoan(loan, amount, months);
+  const money = (value: number | null) => formatMoney(value, loan.currency);
 
   return (
     <CalculatorShell title={t.compare.loanCalculatorTitle}>
       <NumberField onCard label={`${t.calculator.amount} (${loan.currency})`} value={amountText} onChange={setAmountText} />
       <NumberField onCard label={t.calculator.term} value={termText} onChange={setTermText} />
-      <ResultRow label={t.calculator.monthlyPayment} value={formatMoney(monthly, loan.currency)} strong />
-      <ResultRow label={t.calculator.totalPaid} value={formatMoney(totalPaid, loan.currency)} />
-      <ResultRow label={t.calculator.totalInterest} value={formatMoney(totalInterest, loan.currency)} />
-      <LoanRealCost loan={loan} amount={amount} months={months} />
+      {canChange(loan) ? <VariableRateNotice onOpenBank={onOpenBank} /> : null}
+      <ResultRow label={t.calculator.monthlyPayment} value={money(estimate?.firstPayment ?? null)} strong />
+      {estimate?.laterPayment != null ? (
+        <ResultRow
+          label={t.calculator.realCost.laterPayment(formatTerm(estimate.firstMonths))}
+          value={money(estimate.laterPayment)}
+        />
+      ) : null}
+      <ResultRow label={t.calculator.totalPaid} value={money(estimate?.totalNominal ?? null)} />
+      <ResultRow label={t.calculator.totalInterest} value={money(estimate ? estimate.totalNominal - amount : null)} />
+      <LoanRealCost estimate={estimate} currency={loan.currency} amount={amount} />
+      {estimate && canChange(loan) ? (
+        <>
+          <Button variant="secondary" icon="trending-up-outline" label={t.calculator.variable.button} onPress={() => setVariableOpen(true)} />
+          <VariableRateSheet
+            loan={loan}
+            amount={amount}
+            months={months}
+            estimate={estimate}
+            visible={variableOpen}
+            onClose={() => setVariableOpen(false)}
+          />
+        </>
+      ) : null}
     </CalculatorShell>
   );
 }

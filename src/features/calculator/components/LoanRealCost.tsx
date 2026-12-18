@@ -1,67 +1,95 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { Loan } from '@/domain/types';
+import type { LoanEstimate } from '@/lib/loanEstimate';
 import { useStrings } from '@/i18n/LanguageProvider';
-import { loanTotalInterest, loanTotalPaid, repaymentMultiple } from '@/lib/calc';
-import { formatMoney, formatMultiple } from '@/lib/format';
+import { repaymentMultiple } from '@/lib/calc';
+import { formatMoney, formatMultiple, formatPercent, formatTerm } from '@/lib/format';
 import { colors, radius, spacing, typography } from '@/theme';
 import { Chip } from '@/ui/Chip';
 
+import { ResultRow } from './ResultRow';
+
 type Props = {
-  loan: Loan;
+  estimate: LoanEstimate | null;
+  currency: string;
   amount: number;
-  months: number;
 };
 
 const BAR_HEIGHT = 12;
 const SWATCH = 10;
 
-/** What the loan really costs for the typed amount and term: total repaid, the interest part, and a principal/interest bar. */
-export function LoanRealCost({ loan, amount, months }: Props) {
+/**
+ * What the loan really costs for the typed amount and term: the hidden cost implied by СВТ, the real total,
+ * and a bar of principal, interest and hidden cost. Every figure is an estimate and says so.
+ */
+export function LoanRealCost({ estimate, currency, amount }: Props) {
   const t = useStrings();
   const text = t.calculator.realCost;
-  const totalPaid = loanTotalPaid(amount, loan.nominalRate, months);
-  const interest = loanTotalInterest(amount, loan.nominalRate, months);
-  const valid = totalPaid !== null && interest !== null;
+  const money = (value: number | null) => formatMoney(value, currency, 0);
 
-  const money = (value: number | null) => formatMoney(value, loan.currency, 0);
-  const summary = valid
-    ? text.summary(money(amount), money(totalPaid), formatMultiple(repaymentMultiple(amount, totalPaid)))
-    : t.format.empty;
-  const interestLine = valid ? text.interest(money(interest)) : t.format.empty;
+  if (estimate === null) {
+    return (
+      <View style={styles.wrap}>
+        <Chip label={t.calculator.estimate} />
+        <Text style={styles.summary}>{t.format.empty}</Text>
+      </View>
+    );
+  }
+
+  const total = estimate.totalReal ?? estimate.totalNominal;
+  const interest = Math.max(estimate.totalNominal - amount, 0);
+  const hidden = estimate.hidden !== null ? Math.max(estimate.hidden, 0) : 0;
+  const summary = text.summary(money(amount), money(total), formatMultiple(repaymentMultiple(amount, total)));
+  const note =
+    estimate.basis === 'fees' ? text.noteFees : estimate.basis === 'svt' ? text.noteSvt : text.noteNominal;
 
   return (
-    <View style={styles.wrap} accessible accessibilityLabel={`${t.calculator.estimate}: ${summary}. ${interestLine}`}>
+    <View style={styles.wrap} accessible accessibilityLabel={`${t.calculator.estimate}: ${summary}. ${note}`}>
       <Chip label={t.calculator.estimate} />
-      <Text style={styles.summary}>{summary}</Text>
-      <Text style={styles.interest}>{interestLine}</Text>
-      {valid ? (
-        <>
-          <View style={styles.bar}>
-            <View style={[styles.principal, { flex: amount }]} />
-            <View style={[styles.interestFill, { flex: Math.max(interest, 0) }]} />
-          </View>
-          <View style={styles.legend}>
-            <View style={styles.legendItem}>
-              <View style={[styles.swatch, styles.principal]} />
-              <Text style={styles.legendText}>{text.principal}</Text>
-            </View>
-            <View style={styles.legendItem}>
-              <View style={[styles.swatch, styles.interestFill]} />
-              <Text style={styles.legendText}>{text.interestLabel}</Text>
-            </View>
-          </View>
-        </>
+      {estimate.hidden !== null && estimate.hiddenShare !== null ? (
+        <View style={styles.hidden}>
+          <ResultRow label={text.hiddenCost} value={text.approx(money(estimate.hidden))} />
+          <Text style={styles.caption}>{text.hiddenShare(formatPercent(estimate.hiddenShare * 100))}</Text>
+        </View>
       ) : null}
-      <Text style={styles.note}>{text.note}</Text>
+      {estimate.totalReal !== null ? (
+        <View style={styles.hidden}>
+          <ResultRow label={text.totalReal} value={text.approx(money(estimate.totalReal))} strong />
+        </View>
+      ) : null}
+      <Text style={styles.summary}>{summary}</Text>
+      <View style={styles.bar}>
+        <View style={[styles.principal, { flex: amount }]} />
+        <View style={[styles.interestFill, { flex: interest }]} />
+        {hidden > 0 ? <View style={[styles.hiddenFill, { flex: hidden }]} /> : null}
+      </View>
+      <View style={styles.legend}>
+        <LegendItem style={styles.principal} label={text.principal} />
+        <LegendItem style={styles.interestFill} label={text.interestLabel} />
+        {hidden > 0 ? <LegendItem style={styles.hiddenFill} label={text.hiddenCost} /> : null}
+      </View>
+      <Text style={styles.note}>{note}</Text>
+      {estimate.termDiffers && estimate.basis !== 'nominal' ? (
+        <Text style={styles.note}>{text.termDiffers(formatTerm(estimate.calibrationMonths))}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+function LegendItem({ style, label }: { style: object; label: string }) {
+  return (
+    <View style={styles.legendItem}>
+      <View style={[styles.swatch, style]} />
+      <Text style={styles.legendText}>{label}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: spacing.sm, alignItems: 'flex-start' },
+  wrap: { gap: spacing.sm, alignItems: 'stretch' },
+  hidden: { gap: spacing.xs },
+  caption: { ...typography.caption, color: colors.textMuted },
   summary: { ...typography.subtitle, fontVariant: ['tabular-nums'], color: colors.primary },
-  interest: { ...typography.body, color: colors.text },
   bar: {
     flexDirection: 'row',
     alignSelf: 'stretch',
@@ -72,7 +100,8 @@ const styles = StyleSheet.create({
   principal: { backgroundColor: colors.primary },
   // Dark gold: it reads apart from navy and passes 3:1 on white, which the bright gold does not.
   interestFill: { backgroundColor: colors.accentDark },
-  legend: { flexDirection: 'row', gap: spacing.lg },
+  hiddenFill: { backgroundColor: colors.danger },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   swatch: { width: SWATCH, height: SWATCH, borderRadius: radius.sm / 2 },
   legendText: { ...typography.caption, color: colors.textMuted },

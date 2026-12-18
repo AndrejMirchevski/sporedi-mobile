@@ -2,7 +2,7 @@ import { StyleSheet, Text, View, type GestureResponderEvent } from 'react-native
 
 import type { Deposit } from '@/domain/types';
 import { useStrings } from '@/i18n/LanguageProvider';
-import { formatMoney, formatPercent, formatTerm } from '@/lib/format';
+import { formatMoney, formatPercent, formatRateType, formatTerm } from '@/lib/format';
 import { colors, spacing, typography } from '@/theme';
 import { BankAvatar } from '@/ui/BankAvatar';
 import { Card } from '@/ui/Card';
@@ -47,7 +47,7 @@ export function DepositCard({ deposit, logoUri, isBest = false, selected = false
         {isBest && <BestChip label={t.card.bestOffer} />}
         <Chip label={term} />
         <Chip label={deposit.currency} />
-        <Chip label={deposit.rateType} />
+        <Chip label={formatRateType(deposit.rateType)} />
       </View>
 
       <Text style={styles.amount}>

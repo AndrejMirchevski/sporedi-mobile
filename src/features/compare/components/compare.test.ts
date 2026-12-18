@@ -1,4 +1,5 @@
 import type { Deposit, ExchangeRates, Loan } from '@/domain/types';
+import { getStrings } from '@/i18n';
 
 import { bestLines, depositLines, loanLines } from './compareCalc';
 import { bestIndexes, depositRows, isDeposit, isLoan, loanRows } from './compareRows';
@@ -116,6 +117,18 @@ describe('loanRows with an impossible СВТ', () => {
   it('marks nothing when only one СВТ is trustworthy', () => {
     const rows = loanRows([loan('bad', { nominalRate: 5, totalCostRate: 0.28 }), loan('b', { totalCostRate: 7 })]);
     expect(rows[1].cells.map((c) => c.best)).toEqual([false, false]);
+  });
+});
+
+describe('loanRows hidden cost', () => {
+  it('shows the estimated hidden cost of each loan, and a dash when it cannot be estimated', () => {
+    const rows = loanRows([
+      loan('a', { nominalRate: 4.5, totalCostRate: 5.23, termMonths: 84 }),
+      loan('b', { nominalRate: 5, totalCostRate: 0 }),
+    ]);
+    const hidden = rows.find((r) => r.label === getStrings().compare.rows.hiddenCost);
+    expect(hidden?.cells.map((c) => c.text)).toEqual(['≈ 2,01%', '—']);
+    expect(hidden?.cells.map((c) => c.best)).toEqual([false, false]);
   });
 });
 

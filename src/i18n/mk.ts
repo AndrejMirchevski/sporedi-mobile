@@ -175,6 +175,7 @@ export const mk = {
     rows: {
       rate: 'Камата',
       totalCost: 'СВТ',
+      hiddenCost: 'Скриени трошоци (проценка, % од износот)',
       term: 'Рок',
       currency: 'Валута',
       minAmount: 'Мин. износ',
@@ -190,9 +191,38 @@ export const mk = {
       summary: (borrowed: string, repaid: string, multiple: string): string =>
         `Позајмувате ${borrowed}, вкупно враќате ${repaid} (${multiple})`,
       interest: (interest: string): string => `од тоа камата: ${interest}`,
-      note: 'Пресметано со номиналната стапка. СВТ ги вклучува и трошоците, па вистинската цена е малку повисока.',
       principal: 'Главница',
       interestLabel: 'Камата',
+      hiddenCost: 'Скриени трошоци',
+      approx: (value: string): string => `≈ ${value}`,
+      hiddenShare: (share: string): string => `${share} од позајмениот износ`,
+      totalReal: 'Вкупна реална цена',
+      laterPayment: (term: string): string => `Рата по ${term}`,
+      noteFees:
+        'Скриените трошоци се проценка од разликата меѓу номиналната стапка и СВТ. Банките не ги објавуваат поединечно.',
+      noteSvt:
+        'СВТ на оваа понуда вклучува и повисока стапка по фиксниот период, па трошоците не можат да се одделат. Вкупната цена е пресметана според СВТ.',
+      noteNominal: 'Банката нема објавено веродостојна СВТ, па реалната цена не е проценета. Прикажано е само според номиналната стапка.',
+      termDiffers: (term: string): string => `СВТ е објавена за рок од ${term}; за друг рок проценката е помалку точна.`,
+    },
+    variableNotice: {
+      title: 'Променлива стапка: проценката не е сигурна',
+      body: 'Проценката е според стапката што банката ја објавува денес, а не според променливата. Вистинската рата ќе се менува со стапката.',
+      nudge: (button: string): string => `За точни услови притиснете „${button}“.`,
+    },
+    variable: {
+      button: 'Ако стапката се промени',
+      title: 'Ако стапката се промени',
+      rate: 'Нова стапка (%)',
+      after: 'Важи по (месеци)',
+      plusPoints: (n: number): string => `+${n} п.п.`,
+      bankRate: (rate: string): string => `Според банката: ${rate}`,
+      bankMargin: (reference: string, points: string): string => `Според банката: ${reference} + ${points} п.п.`,
+      newPayment: 'Нова месечна рата',
+      paymentDiff: 'Разлика по месец',
+      newTotal: 'Вкупно за плаќање',
+      totalDiff: 'Разлика во вкупно',
+      note: 'Вредноста на референтната стапка (НРКС, ЕУРИБОР) не е во податоците од банките, па стапката ја избирате Вие. Ова е сценарио, не прогноза.',
     },
     estimate: 'Проценка',
     note: 'Вистинската пресметка на банката може да се разликува.',
@@ -504,6 +534,8 @@ export const mk = {
     month: 'месец',
     months: 'месеци',
     sight: 'По видување',
+    // Rate type names as the API writes them, lower case; any other name is shown as the API gives it.
+    rateTypes: { 'фиксна': 'Фиксна', 'варијабилна': 'Варијабилна', 'променлива': 'Променлива', 'комбинирана': 'Комбинирана' } as Record<string, string>,
   },
 };
 

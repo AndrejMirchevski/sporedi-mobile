@@ -2,7 +2,7 @@ import { StyleSheet, Text, View, type GestureResponderEvent } from 'react-native
 
 import type { Loan } from '@/domain/types';
 import { useStrings } from '@/i18n/LanguageProvider';
-import { formatMoney, formatPercent } from '@/lib/format';
+import { formatMoney, formatPercent, formatRateType } from '@/lib/format';
 import { colors, spacing, typography } from '@/theme';
 import { BankAvatar } from '@/ui/BankAvatar';
 import { Card } from '@/ui/Card';
@@ -55,7 +55,7 @@ export function LoanCard({ loan, logoUri, isBest = false, selected = false, onPr
         {isBest && <BestChip label={t.card.lowestTotalCost} />}
         <Chip label={loan.loanType} />
         <Chip label={loan.currency} />
-        <Chip label={loan.rateType} />
+        <Chip label={formatRateType(loan.rateType)} />
         {loan.fxClause && <Chip label={t.card.fxClause} />}
       </View>
 

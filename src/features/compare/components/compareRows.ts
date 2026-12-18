@@ -3,6 +3,7 @@ import { getStrings } from '@/i18n';
 import { toMkd } from '@/lib/currency';
 import { formatDate, formatMoney, formatPercent, formatTerm } from '@/lib/format';
 import { reliableTotalCostRate } from '@/lib/loanCost';
+import { offerHiddenShare } from '@/lib/loanEstimate';
 import type { CompareItem } from '@/store/compareSelection';
 
 /**
@@ -139,6 +140,14 @@ export function loanRows(loans: readonly Loan[], rates: ExchangeRates | null = n
       { values: loans.map((l) => reliableTotalCostRate(l)), defaultSort: true },
     ),
     main(amountRow(labels.maxAmount, loans.map((l) => ({ amount: l.maxAmount, currency: l.currency })), 'max', rates), 'desc'),
+    // Shares are worked out at each offer's own term, so they are not ranked or marked: a 12-month and a 20-year loan differ.
+    row(
+      labels.hiddenCost,
+      loans.map((l) => {
+        const share = offerHiddenShare(l);
+        return share === null ? UNKNOWN : `≈ ${formatPercent(share * 100)}`;
+      }),
+    ),
     row(labels.term, loans.map((l) => (l.termMonths ? formatTerm(l.termMonths) : UNKNOWN))),
     row(labels.currency, loans.map((l) => l.currency)),
     row(labels.rateType, loans.map((l) => textOrDash(l.rateType))),

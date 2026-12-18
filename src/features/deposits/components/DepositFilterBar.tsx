@@ -6,7 +6,7 @@ import type { DepositFilters, DepositSort, DepositSortKey, SortOrder } from '@/d
 import type { Strings } from '@/i18n';
 import { useStrings } from '@/i18n/LanguageProvider';
 import { countAdvancedFilters, type DepositAdvancedFilters } from '@/lib/advancedFilters';
-import { formatTerm } from '@/lib/format';
+import { formatRateType, formatTerm } from '@/lib/format';
 import { DEPOSIT_SORT_ORDERS } from '@/lib/sort';
 import { spacing } from '@/theme';
 import { ClearFiltersButton } from '@/ui/ClearFiltersButton';
@@ -71,7 +71,7 @@ export function DepositFilterBar({ filters, onFilterChange, advanced, isFiltered
         <Select
           label={t.filters.rateType}
           value={filters.rateTypeId ?? null}
-          options={rateTypes.map((type) => ({ id: type.id, label: type.name }))}
+          options={rateTypes.map((type) => ({ id: type.id, label: formatRateType(type.name) }))}
           onChange={(value) => onFilterChange('rateTypeId', value ?? undefined)}
           allowAll
         />

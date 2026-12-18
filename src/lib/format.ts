@@ -57,6 +57,11 @@ export function formatTerm(months: number | null): string {
   return `${months} ${months === 1 ? words.month : words.months}`;
 }
 
+/** A rate type the API names in Macedonian ("Фиксна") in the current language; unknown names are shown as given. */
+export function formatRateType(name: string): string {
+  return getStrings().format.rateTypes[name.trim().toLowerCase()] ?? name;
+}
+
 /**
  * ISO date → "dd.mm.yyyy". Reads the text directly instead of using `Date`,
  * so the result never depends on the phone's time zone.

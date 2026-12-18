@@ -1,4 +1,4 @@
-import { formatMoney, formatTerm } from '@/lib/format';
+import { formatMoney, formatRateType, formatTerm } from '@/lib/format';
 
 import { DEFAULT_LANGUAGE, getStrings, isLanguage, LANGUAGES, setCurrentLanguage, stringsFor } from './index';
 
@@ -9,6 +9,16 @@ function texts(value: unknown, path = ''): [string, string][] {
     return Object.entries(value).flatMap(([key, child]) => texts(child, `${path}.${key}`));
   }
   return [];
+}
+
+/** Every path in a strings object with its kind: text, or a function and how many arguments it takes. */
+function shape(value: unknown, path = ''): string[] {
+  if (typeof value === 'string') return [`${path}:text`];
+  if (typeof value === 'function') return [`${path}:fn(${value.length})`];
+  if (typeof value === 'object' && value !== null) {
+    return Object.entries(value).flatMap(([key, child]) => shape(child, `${path}.${key}`));
+  }
+  return [`${path}:other`];
 }
 
 afterEach(() => setCurrentLanguage(DEFAULT_LANGUAGE));
@@ -33,6 +43,23 @@ describe('languages', () => {
       const empty = texts(stringsFor(id)).filter(([, text]) => text.trim() === '');
       expect(empty).toEqual([]);
     }
+  });
+
+  it('has the same keys, and functions with the same arguments, in every language', () => {
+    const reference = shape(stringsFor(DEFAULT_LANGUAGE)).sort();
+    for (const { id } of LANGUAGES) {
+      expect(shape(stringsFor(id)).sort()).toEqual(reference);
+    }
+  });
+
+  it('names the rate types the API writes in Macedonian in the current language', () => {
+    expect(formatRateType('Фиксна')).toBe('Фиксна');
+    setCurrentLanguage('en');
+    expect(formatRateType('Комбинирана')).toBe('Combined');
+    expect(formatRateType(' Варијабилна ')).toBe('Variable');
+    expect(formatRateType('Нешто ново')).toBe('Нешто ново');
+    setCurrentLanguage('sq');
+    expect(formatRateType('Фиксна')).toBe('Fikse');
   });
 
   it('recognises only the three languages', () => {
