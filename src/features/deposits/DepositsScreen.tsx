@@ -12,7 +12,7 @@ export function DepositsScreen() {
 
   return (
     <Screen title={t.tabs.deposits}>
-      {/* Wait for the default currency, so the first request already has its filter. */}
+      {/* Wait for the saved filters, so the first request already has them. */}
       {state.ready ? <DepositList state={state} /> : <Loading inset />}
     </Screen>
   );

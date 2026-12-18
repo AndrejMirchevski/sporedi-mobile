@@ -12,7 +12,7 @@ export function LoansScreen() {
 
   return (
     <Screen title={t.tabs.loans}>
-      {/* Wait for the default currency, so the first request already has its filter. */}
+      {/* Wait for the saved filters, so the first request already has them. */}
       {state.ready ? <LoanList state={state} /> : <Loading inset />}
     </Screen>
   );

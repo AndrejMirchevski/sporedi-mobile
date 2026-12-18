@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { useCurrencies } from '@/api/queries';
 import type { LoanFilters, LoanSort, LoanSortKey, SortOrder } from '@/domain/types';
 import { countAdvancedFilters, type LoanAdvancedFilters } from '@/lib/advancedFilters';
 import { DEFAULT_LOAN_SORT } from '@/lib/sort';
 import { useAdvancedFilters } from '@/store/advancedFilters';
 import { loadPrefs, savePrefs } from '@/store/preferences';
 
-/** Like the NBRM website: MKD; every other filter starts as "Сите". */
-const DEFAULT_CURRENCY_CODE = 'MKD';
+/** Every filter starts as "Сите" (all values); the user narrows the list down. */
+const DEFAULTS: LoanFilters = {};
 
 export type LoanFilterState = {
   filters: LoanFilters;
@@ -31,18 +30,14 @@ export type LoanFilterState = {
   isFiltered: boolean;
   sort: LoanSort;
   setSort: (key: LoanSortKey, order: SortOrder) => void;
-  /** Back to the defaults (MKD, everything else "Сите", no advanced filters, sorted by nominal rate low → high). */
+  /** Back to the defaults (all values, no advanced filters, sorted by nominal rate low → high). */
   reset: () => void;
-  /**
-   * True once the default currency is applied (or the currency list failed, then there is no
-   * currency filter). Call `useLoans` only when ready, so the list never flashes all currencies.
-   */
+  /** True once the last choices are loaded. Call `useLoans` only when ready, so the defaults never flash. */
   ready: boolean;
 };
 
 /** Holds the loan filters and sort chosen by the user. */
 export function useLoanFilters(): LoanFilterState {
-  const currencies = useCurrencies();
   // Only what the user changed; everything else comes from the defaults.
   const [overrides, setOverrides] = useState<LoanFilters>({});
   const [secured, setSecured] = useState<boolean | undefined>(undefined);
@@ -75,26 +70,22 @@ export function useLoanFilters(): LoanFilterState {
     void savePrefs({ lastLoanFilters: { filters: overrides, secured, sort, advanced } });
   }, [loaded, overrides, secured, sort, advanced]);
 
-  const defaultCurrencyId = currencies.data?.find((c) => c.code === DEFAULT_CURRENCY_CODE)?.id;
-
   const termRangeActive = advanced.termMin !== undefined || advanced.termMax !== undefined;
-
-  const defaults = useMemo<LoanFilters>(() => ({ currencyId: defaultCurrencyId }), [defaultCurrencyId]);
 
   const filters = useMemo<LoanFilters>(
     () => ({
-      ...defaults,
+      ...DEFAULTS,
       ...overrides,
       // A term range replaces the exact term.
       ...(termRangeActive ? { termMonths: undefined } : {}),
     }),
-    [defaults, overrides, termRangeActive],
+    [overrides, termRangeActive],
   );
 
   const isFiltered =
     secured !== undefined ||
     countAdvancedFilters(advanced) > 0 ||
-    (Object.keys(overrides) as (keyof LoanFilters)[]).some((key) => overrides[key] !== defaults[key]);
+    (Object.keys(overrides) as (keyof LoanFilters)[]).some((key) => overrides[key] !== DEFAULTS[key]);
 
   const setFilter = useCallback<LoanFilterState['setFilter']>(
     (key, value) => {
@@ -126,6 +117,6 @@ export function useLoanFilters(): LoanFilterState {
     sort,
     setSort,
     reset,
-    ready: loaded && !currencies.isPending,
+    ready: loaded,
   };
 }
