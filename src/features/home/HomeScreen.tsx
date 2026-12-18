@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useBanks, useDeposits, useLoans } from '@/api/queries';
 import type { Strings } from '@/i18n';
+import { LanguageDropdown } from '@/ui/LanguageDropdown';
 import { useStrings } from '@/i18n/LanguageProvider';
 import { formatDate } from '@/lib/format';
 import { mapsSearchUrl } from '@/lib/maps';
@@ -113,6 +114,7 @@ export function HomeScreen() {
       </ScrollView>
       {/* FLOURISH(coinRefresh) */}
       <CoinRefreshIndicator refreshing={refreshing} top={insets.top + spacing.sm} />
+      <LanguageDropdown />
     </View>
   );
 }
