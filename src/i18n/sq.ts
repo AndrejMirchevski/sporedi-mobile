@@ -21,6 +21,7 @@ export const sq: Strings = {
     timeout: 'Kërkesa po zgjat shumë. Provoni përsëri.',
   },
   ui: {
+    language: 'Gjuha',
     clearSearch: 'Pastro kërkimin',
     all: 'Të gjitha',
     retry: 'Provo përsëri',

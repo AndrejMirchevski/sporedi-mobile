@@ -7,6 +7,7 @@ import { useStrings } from '@/i18n/LanguageProvider';
 import { borderWidth, colors, gradients, spacing, typography } from '@/theme';
 
 import { linearGradient } from './gradient';
+import { LanguageDropdown } from './LanguageDropdown';
 import { PressableScale } from './PressableScale';
 
 type Props = {
@@ -92,6 +93,7 @@ export function Screen({ title, scroll = false, onBack, footer, children }: Prop
       {footer ? (
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>{footer}</View>
       ) : null}
+      <LanguageDropdown />
     </View>
   );
 }
@@ -111,7 +113,7 @@ const styles = StyleSheet.create({
   },
   back: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   coin: { height: COIN_HEIGHT, width: COIN_HEIGHT * COIN_RATIO, marginRight: spacing.xs },
-  compactTitle: { ...typography.subtitle, flex: 1, color: colors.onPrimary, paddingRight: spacing.md },
+  compactTitle: { ...typography.subtitle, flex: 1, color: colors.onPrimary, paddingRight: spacing.xxl },
   goldLine: { height: GOLD_LINE, backgroundColor: colors.accent, backgroundImage: GOLD_FILL },
   content: { flex: 1 },
   footer: {

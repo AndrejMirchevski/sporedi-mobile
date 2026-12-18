@@ -18,6 +18,7 @@ export const en: Strings = {
     timeout: 'The request is taking too long. Please try again.',
   },
   ui: {
+    language: 'Language',
     clearSearch: 'Clear search',
     all: 'All',
     retry: 'Try again',
